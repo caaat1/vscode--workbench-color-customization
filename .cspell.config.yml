@@ -1,0 +1,14 @@
+---
+dictionaries: []
+dictionaryDefinitions: []
+ignorePaths: []
+ignoreWords: []
+import: []
+version: '0.2'
+words:
+  - depcheckrc
+  - ehthumbs
+  - esbuild
+  - eslintcache
+  - nodenext
+  - unwired

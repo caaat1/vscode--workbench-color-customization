@@ -1,0 +1,83 @@
+{
+  "activationEvents": [],
+  "author": "",
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "workbench-color-customization.helloWorld",
+        "title": "Hello World"
+      }
+    ]
+  },
+  "description": "GUI for editing VS Code's workbench.colorCustomizations.",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "license": "ISC",
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
+      "prettier --write",
+      "npm run lint:src:fix"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "main": "./out/extension.cjs",
+  "name": "workbench-color-customization",
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "compile:production": "node esbuild.js --production",
+    "dist:clean": "rimraf out",
+    "format:check": "prettier --check .",
+    "format:write": "prettier --write .",
+    "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
+    "lint:self": "npm run lint -- ./eslint.config.mjs \"./eslint.config/**/*.mjs\"",
+    "lint:self:fix": "npm run lint:self -- --fix",
+    "lint:src": "npm run lint -- ./src",
+    "lint:src:fix": "npm run lint:src -- --fix",
+    "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
+    "lint:src:no-cache": "npm run lint:src -- --no-cache",
+    "package": "vsce package",
+    "prepare": "husky",
+    "type-check": "tsc --noEmit",
+    "validate": "npm run type-check && npm run lint:src && npm run format:check",
+    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run format:write",
+    "vscode:prepublish": "npm run compile:production",
+    "watch": "node esbuild.js --watch"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/eslint-plugin-promise": "^7.3.0",
+    "@types/eslint-plugin-security": "^3.0.1",
+    "@types/node": "^26.1.1",
+    "@types/vscode": "^1.125.0",
+    "@typescript-eslint/eslint-plugin": "^8.64.0",
+    "@typescript-eslint/parser": "^8.64.0",
+    "@vscode/vsce": "^3.9.2",
+    "esbuild": "^0.28.1",
+    "eslint": "^10.7.0",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-promise": "^7.3.0",
+    "eslint-plugin-security": "^4.0.1",
+    "eslint-plugin-unicorn": "^72.0.0",
+    "find-up": "^8.0.0",
+    "globals": "^16.5.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8",
+    "prettier": "^3.9.5",
+    "rimraf": "^6.1.3",
+    "typescript": "^5.9.3"
+  }
+}
