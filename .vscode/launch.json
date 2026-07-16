@@ -1,16 +1,16 @@
 {
-  "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Extension",
-      "type": "extensionHost",
-      "request": "launch",
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}",
         "--disable-extension=codeium.codeium"
       ],
+      "name": "Run Extension",
       "outFiles": ["${workspaceFolder}/out/**/*.cjs"],
-      "preLaunchTask": "${defaultBuildTask}"
+      "preLaunchTask": "${defaultBuildTask}",
+      "request": "launch",
+      "type": "extensionHost"
     }
-  ]
+  ],
+  "version": "0.2.0"
 }

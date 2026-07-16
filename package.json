@@ -9,6 +9,10 @@
       {
         "command": "workbench-color-customization.helloWorld",
         "title": "Hello World"
+      },
+      {
+        "command": "workbench-color-customization.showColorBranches",
+        "title": "Show Color Branches"
       }
     ]
   },
