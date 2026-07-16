@@ -36,7 +36,6 @@
   "scripts": {
     "compile": "node esbuild.js",
     "compile:production": "node esbuild.js --production",
-    "dist:clean": "rimraf out",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
     "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
@@ -46,7 +45,8 @@
     "lint:src:fix": "npm run lint:src -- --fix",
     "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
     "lint:src:no-cache": "npm run lint:src -- --no-cache",
-    "package": "vsce package",
+    "out:clean": "rimraf out",
+    "package": "vsce package --out dist/vsix/",
     "prepare": "husky",
     "type-check": "tsc --noEmit",
     "validate": "npm run type-check && npm run lint:src && npm run format:check",

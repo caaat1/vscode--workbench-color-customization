@@ -11,6 +11,7 @@
 .vscode-test/**
 .vscode/**
 CLAUDE.md
+dist/**
 esbuild.js
 eslint.config.mjs
 eslint.config/**

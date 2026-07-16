@@ -8,7 +8,7 @@ GUI for editing VS Code's workbench.colorCustomizations.
 - `F5` — launch the Extension Development Host ("Run Extension")
 - `npm run validate` — type-check + lint + format check; must pass before push
 - `npm run compile` / `npm run compile:production` — one-shot esbuild bundle (dev / minified)
-- `npm run package` — `vsce package` a `.vsix` (runs `compile:production` first via `vscode:prepublish`)
+- `npm run package` — `vsce package` a `.vsix` into `dist/vsix/` (runs `compile:production` first via `vscode:prepublish`)
 - `npm run lint:src:fix` — lint with autofix over `./src`
 
 ## Conventions
@@ -21,3 +21,4 @@ GUI for editing VS Code's workbench.colorCustomizations.
 - `moduleDetection: "force"` — every file is a module; global augmentations must use `declare global {}`.
 - `"type": "module"` is set (required — `verbatimModuleSyntax` + `NodeNext` forbid `import`/`export` in a file TS treats as CommonJS). The bundled output is still CommonJS at runtime: `esbuild.js` emits `out/extension.cjs` (the `.cjs` extension forces CommonJS interpretation regardless of the package's own `"type"`), and `main` points there — the extension host needs a CommonJS entry.
 - `tsc` here is type-check only (`noEmit`); `esbuild.js` is the sole bundler/emitter.
+- `out/` is transpiled/bundled JS (`esbuild.js`'s output); `dist/vsix/` is packaged `.vsix` distributables (`vsce package`'s output) — same split as `lock-all-groups`. Neither is committed.
