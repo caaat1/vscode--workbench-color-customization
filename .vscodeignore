@@ -16,7 +16,8 @@ esbuild.js
 eslint.config.mjs
 eslint.config/**
 node_modules/**
-out/**/*.d.ts
 out/**/*.map
+out/**/*.tsbuildinfo
 src/**
+test/**
 tsconfig.json

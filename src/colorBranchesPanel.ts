@@ -3,6 +3,8 @@ import * as vscode from 'vscode'
 import {
   extractBranches,
   getBranchLeaves,
+  getCommitMode,
+  getDataSourceMode,
   loadColorData,
   saveColorData,
   withUpdatedLeafRgb,
@@ -31,7 +33,11 @@ async function handleWebviewMessage(
     }
     case 'branchClicked': {
       const leaves = getBranchLeaves(currentColorSource, message.branch)
-      colorBranchesPanel.webview.html = renderLeavesHtml(message.branch, leaves)
+      colorBranchesPanel.webview.html = renderLeavesHtml(
+        message.branch,
+        leaves,
+        getCommitMode()
+      )
       return
     }
     case 'leafEdited': {
@@ -58,13 +64,15 @@ export async function showColorBranches(
   try {
     currentColorSource = await loadColorData(context)
     const branches = extractBranches(currentColorSource)
+    const panelTitle = `Color Branches (${getDataSourceMode()})`
 
     if (colorBranchesPanel !== undefined) {
+      colorBranchesPanel.title = panelTitle
       colorBranchesPanel.reveal(vscode.ViewColumn.One)
     } else {
       colorBranchesPanel = vscode.window.createWebviewPanel(
         'colorBranches',
-        'Color Branches',
+        panelTitle,
         vscode.ViewColumn.One,
         { enableScripts: true }
       )

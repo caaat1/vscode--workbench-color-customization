@@ -6,6 +6,9 @@ export interface LeafColor {
   alpha: string
 }
 
+export type DataSourceMode = 'mock' | 'live'
+export type CommitMode = 'immediate' | 'onBlurOrEnter'
+
 const HEX_WITH_ALPHA_LENGTH = 9 // '#' + 6 rgb digits + 2 alpha digits
 const HEX_WITHOUT_ALPHA_LENGTH = 7 // '#' + 6 rgb digits
 const RGB_LENGTH = 6
@@ -27,20 +30,34 @@ const SAMPLE_FILE_SEGMENTS = ['media', 'colorCustomizations.sample.json']
 const JSON_INDENT = 2
 
 /**
- * Real `workbench.colorCustomizations` is a flat object keyed by
- * `"<branch>.<leaf>"` (e.g. `"statusBar.background"`) — the sample file
- * mirrors that shape, so branches/leaves below are derived by splitting each
- * key on its first `.`.
- *
- * Deliberately file-based, not `vscode.workspace.getConfiguration`: the
- * Extension Development Host has proven unreliable at attaching live
- * workspace configuration when the project folder is already open in
- * another window (see the profile's "Dev Host config note"). File I/O has
- * no such dependency and Just Works under F5. Swapping this for the real
- * setting is a deliberate later step, verified by running the extension for
- * real rather than through the Dev Host.
+ * `workbench-color-customization.dataSource` — deliberately a real setting,
+ * not a code-level flag, so it defaults to `'mock'` even in the Extension
+ * Development Host (no workspace attached there means no override reaches
+ * it, just the package.json schema default). Switch to `'live'` only in a
+ * packaged/installed extension — see the profile's "Dev Host config note"
+ * for why F5 can't be trusted to verify the live path.
  */
-export async function loadColorData(
+export function getDataSourceMode(): DataSourceMode {
+  const value = vscode.workspace
+    .getConfiguration('workbench-color-customization')
+    .get('dataSource')
+  return value === 'live' ? 'live' : 'mock'
+}
+
+/**
+ * `workbench-color-customization.commitMode` — a mode switch, not a two-way
+ * toggle, deliberately: more values (e.g. an explicit save action) may be
+ * added later without renaming or restructuring anything, so trying each
+ * option while feeling out the UX is cheap rather than a rewrite.
+ */
+export function getCommitMode(): CommitMode {
+  const value = vscode.workspace
+    .getConfiguration('workbench-color-customization')
+    .get('commitMode')
+  return value === 'onBlurOrEnter' ? 'onBlurOrEnter' : 'immediate'
+}
+
+async function loadMockColorData(
   context: vscode.ExtensionContext
 ): Promise<unknown> {
   const sampleUri = vscode.Uri.joinPath(
@@ -51,7 +68,7 @@ export async function loadColorData(
   return JSON.parse(Buffer.from(bytes).toString('utf8'))
 }
 
-export async function saveColorData(
+async function saveMockColorData(
   context: vscode.ExtensionContext,
   data: unknown
 ): Promise<void> {
@@ -64,6 +81,43 @@ export async function saveColorData(
     sampleUri,
     Buffer.from(`${json}\n`, 'utf8')
   )
+}
+
+function loadLiveColorData(): unknown {
+  return vscode.workspace
+    .getConfiguration('workbench')
+    .get('colorCustomizations')
+}
+
+async function saveLiveColorData(data: unknown): Promise<void> {
+  await vscode.workspace
+    .getConfiguration('workbench')
+    .update('colorCustomizations', data, vscode.ConfigurationTarget.Workspace)
+}
+
+/**
+ * Real `workbench.colorCustomizations` is a flat object keyed by
+ * `"<branch>.<leaf>"` (e.g. `"statusBar.background"`) — the sample file
+ * mirrors that shape exactly, so branches/leaves below are derived by
+ * splitting each key on its first `.` regardless of which source loaded it.
+ */
+export async function loadColorData(
+  context: vscode.ExtensionContext
+): Promise<unknown> {
+  return getDataSourceMode() === 'live'
+    ? loadLiveColorData()
+    : await loadMockColorData(context)
+}
+
+export async function saveColorData(
+  context: vscode.ExtensionContext,
+  data: unknown
+): Promise<void> {
+  if (getDataSourceMode() === 'live') {
+    await saveLiveColorData(data)
+  } else {
+    await saveMockColorData(context, data)
+  }
 }
 
 export function extractBranches(source: unknown): string[] {

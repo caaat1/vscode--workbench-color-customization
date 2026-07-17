@@ -14,7 +14,38 @@
         "command": "workbench-color-customization.showColorBranches",
         "title": "Show Color Branches"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "workbench-color-customization",
+      "properties": {
+        "workbench-color-customization.dataSource": {
+          "type": "string",
+          "enum": [
+            "mock",
+            "live"
+          ],
+          "enumDescriptions": [
+            "Read/write the bundled media/colorCustomizations.sample.json — safe, fast, F5-testable, no effect on real settings.",
+            "Read/write this workspace's actual workbench.colorCustomizations. Only verified via a packaged/installed extension, not the Extension Development Host."
+          ],
+          "default": "mock",
+          "description": "Which data source Show Color Branches reads and edits."
+        },
+        "workbench-color-customization.commitMode": {
+          "type": "string",
+          "enum": [
+            "immediate",
+            "onBlurOrEnter"
+          ],
+          "enumDescriptions": [
+            "Save on every keystroke, the instant a field's value becomes a valid 6-digit hex color.",
+            "Only update the local swatch preview while typing; save when the field loses focus or Enter is pressed."
+          ],
+          "default": "immediate",
+          "description": "When an edited color value is actually saved. More values may be added later (e.g. an explicit save action) — this is deliberately a mode switch, not a two-way toggle, so trying each is cheap."
+        }
+      }
+    }
   },
   "description": "GUI for editing VS Code's workbench.colorCustomizations.",
   "devDependencies": {
@@ -42,7 +73,7 @@
     "typescript": "^5.9.3"
   },
   "engines": {
-    "vscode": "^1.90.0"
+    "vscode": "^1.125.0"
   },
   "license": "ISC",
   "lint-staged": {
@@ -75,6 +106,7 @@
     "lint:src:no-cache": "npm run lint:src -- --no-cache",
     "out:clean": "rimraf out",
     "package": "vsce package --out dist/vsix/",
+    "package:bump": "npm version patch --no-git-tag-version && npm run package",
     "prepare": "husky",
     "type-check": "tsc --noEmit",
     "validate": "npm run type-check && npm run lint:src && npm run format:check",
@@ -83,5 +115,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.0"
+  "version": "0.1.2"
 }

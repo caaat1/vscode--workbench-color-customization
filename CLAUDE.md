@@ -8,7 +8,7 @@ GUI for editing VS Code's workbench.colorCustomizations.
 - `F5` — launch the Extension Development Host ("Run Extension")
 - `npm run validate` — type-check + lint + format check; must pass before push
 - `npm run compile` / `npm run compile:production` — one-shot esbuild bundle (dev / minified)
-- `npm run package` — `vsce package` a `.vsix` into `dist/vsix/` (runs `compile:production` first via `vscode:prepublish`)
+- `npm run package:bump` — patch-bump the version (no git commit/tag) then package; use this for every test install so the Extensions view visibly shows which build is running. `npm run package` alone (no bump) is for a deliberate release only.
 - `npm run lint:src:fix` — lint with autofix over `./src`
 
 ## Conventions

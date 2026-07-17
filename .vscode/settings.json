@@ -1,9 +1,10 @@
 {
+  "workbench-color-customization.dataSource": "live",
   "workbench.colorCustomizations": {
-    "editorGroupHeader.border": "#1a1a1aff", // Line below header
-    "editorGroupHeader.noTabsBackground": "#1a1a1aff", // When tabs are hidden ("workbench.editor.showTabs": "single")
-    "editorGroupHeader.tabsBackground": "#333333ff", // Tab strip background (including empty space)
-    "editorGroupHeader.tabsBorder": "#7a1ab3ff", // Thin line below tabs
+    "editorGroupHeader.border": "#1a1a1aff",
+    "editorGroupHeader.noTabsBackground": "#1a1a1aff",
+    "editorGroupHeader.tabsBackground": "#333333ff",
+    "editorGroupHeader.tabsBorder": "#7a1ab3ff",
     "sideBar.background": "#2a0f3dff",
     "statusBar.background": "#6a2f8aff",
     "statusBar.border": "#3c3c3cff",
@@ -15,7 +16,7 @@
     "tab.unfocusedInactiveBackground": "#222222ff",
     "titleBar.activeBackground": "#9a3fc0ff",
     "titleBar.activeForeground": "#ffffffff",
-    "titleBar.border": "#3c3c3cff",
+    "titleBar.border": "#ffffffff",
     "titleBar.inactiveBackground": "#3d3344ff",
     "titleBar.inactiveForeground": "#ccccccff"
   }

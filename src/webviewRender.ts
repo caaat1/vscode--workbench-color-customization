@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 
-import type { LeafColor } from './colorData.js'
+import type { CommitMode, LeafColor } from './colorData.js'
 
 function escapeHtml(value: string): string {
   return value
@@ -73,7 +73,33 @@ export function renderBranchesHtml(branches: string[]): string {
   return renderPage('Color Branches', body, script)
 }
 
-export function renderLeavesHtml(branch: string, leaves: LeafColor[]): string {
+function describeCommitMode(commitMode: CommitMode): string {
+  return commitMode === 'onBlurOrEnter'
+    ? 'saves on blur or Enter'
+    : 'saves immediately on every keystroke'
+}
+
+/** The wiring that differs by mode; `commit`/`updatePreview` are shared. */
+function commitWiring(commitMode: CommitMode): string {
+  if (commitMode === 'onBlurOrEnter') {
+    return `
+    input.addEventListener('input', updatePreview);
+    input.addEventListener('change', commit);
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        commit();
+      }
+    });`
+  }
+  return `
+    input.addEventListener('input', commit);`
+}
+
+export function renderLeavesHtml(
+  branch: string,
+  leaves: LeafColor[],
+  commitMode: CommitMode
+): string {
   const escapedBranch = escapeHtml(branch)
   const rows = leaves
     .map((leaf): string => {
@@ -86,7 +112,7 @@ export function renderLeavesHtml(branch: string, leaves: LeafColor[]): string {
 </li>`
     })
     .join('\n')
-  const body = `<div id="back" class="clickable" tabindex="0" role="button">&larr; Back</div>\n<h2>${escapedBranch}</h2>\n<ul>\n${rows}\n</ul>`
+  const body = `<div id="back" class="clickable" tabindex="0" role="button">&larr; Back</div>\n<h2>${escapedBranch}</h2>\n<p><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode)}</p>\n<ul>\n${rows}\n</ul>`
   const script = `
   const vscode = acquireVsCodeApi();
   const back = document.getElementById('back');
@@ -99,16 +125,22 @@ export function renderLeavesHtml(branch: string, leaves: LeafColor[]): string {
   });
   const hexPattern = /^[0-9a-fA-F]{6}$/;
   document.querySelectorAll('.rgb-input').forEach((input) => {
-    input.addEventListener('input', () => {
+    const updatePreview = () => {
       const valid = hexPattern.test(input.value);
       input.classList.toggle('invalid', !valid);
       if (!valid) {
-        return;
+        return false;
       }
       const li = input.closest('li');
       const swatch = li ? li.querySelector('.swatch') : null;
       if (swatch) {
         swatch.style.backgroundColor = '#' + input.value + input.dataset.alpha;
+      }
+      return true;
+    };
+    const commit = () => {
+      if (!updatePreview()) {
+        return;
       }
       vscode.postMessage({
         command: 'leafEdited',
@@ -116,7 +148,8 @@ export function renderLeavesHtml(branch: string, leaves: LeafColor[]): string {
         key: input.dataset.key,
         rgb: input.value,
       });
-    });
+    };
+    ${commitWiring(commitMode)}
   });`
   return renderPage(branch, body, script)
 }
