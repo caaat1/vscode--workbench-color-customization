@@ -89,7 +89,50 @@ function loadLiveColorData(): unknown {
     .get('colorCustomizations')
 }
 
+const BACKUP_FILE_NAME = 'settings.json.bak'
+
+function getWorkspaceSettingsUris():
+  { settings: vscode.Uri; backup: vscode.Uri } | undefined {
+  const folder = vscode.workspace.workspaceFolders?.[0]
+  if (folder === undefined) {
+    return undefined
+  }
+  return {
+    settings: vscode.Uri.joinPath(folder.uri, '.vscode', 'settings.json'),
+    backup: vscode.Uri.joinPath(folder.uri, '.vscode', BACKUP_FILE_NAME),
+  }
+}
+
+async function fileExists(uri: vscode.Uri): Promise<boolean> {
+  try {
+    await vscode.workspace.fs.stat(uri)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * `getConfiguration().update()` rewrites the whole `colorCustomizations`
+ * object as freshly-serialized JSON — any inline comments on keys it
+ * touches are gone the moment it runs, every time, not just on the edited
+ * key (see CLAUDE.md). This is the one safety net: back up the *entire*
+ * settings.json exactly once, before this profile's very first live write
+ * ever touches it, so there's one reliable "what it looked like before this
+ * tool existed" restore point. Silent and automatic — no per-edit prompt,
+ * since that would be unusable in `immediate` commit mode.
+ */
+async function ensureSettingsBackup(): Promise<void> {
+  const uris = getWorkspaceSettingsUris()
+  if (uris === undefined || (await fileExists(uris.backup))) {
+    return
+  }
+  const bytes = await vscode.workspace.fs.readFile(uris.settings)
+  await vscode.workspace.fs.writeFile(uris.backup, bytes)
+}
+
 async function saveLiveColorData(data: unknown): Promise<void> {
+  await ensureSettingsBackup()
   await vscode.workspace
     .getConfiguration('workbench')
     .update('colorCustomizations', data, vscode.ConfigurationTarget.Workspace)

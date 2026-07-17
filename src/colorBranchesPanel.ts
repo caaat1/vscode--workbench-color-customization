@@ -17,6 +17,16 @@ const RGB_PATTERN = /^[0-9a-f]{6}$/i
 let colorBranchesPanel: vscode.WebviewPanel | undefined
 let currentColorSource: unknown
 
+function getScriptUri(
+  context: vscode.ExtensionContext,
+  webview: vscode.Webview,
+  fileName: string
+): string {
+  return webview
+    .asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'media', fileName))
+    .toString()
+}
+
 async function handleWebviewMessage(
   context: vscode.ExtensionContext,
   message: unknown
@@ -26,17 +36,29 @@ async function handleWebviewMessage(
   }
   switch (message.command) {
     case 'backClicked': {
+      const scriptSrc = getScriptUri(
+        context,
+        colorBranchesPanel.webview,
+        'branchesView.js'
+      )
       colorBranchesPanel.webview.html = renderBranchesHtml(
-        extractBranches(currentColorSource)
+        extractBranches(currentColorSource),
+        scriptSrc
       )
       return
     }
     case 'branchClicked': {
       const leaves = getBranchLeaves(currentColorSource, message.branch)
+      const scriptSrc = getScriptUri(
+        context,
+        colorBranchesPanel.webview,
+        'leavesView.js'
+      )
       colorBranchesPanel.webview.html = renderLeavesHtml(
         message.branch,
         leaves,
-        getCommitMode()
+        getCommitMode(),
+        scriptSrc
       )
       return
     }
@@ -47,13 +69,22 @@ async function handleWebviewMessage(
       if (!RGB_PATTERN.test(message.rgb)) {
         return
       }
-      currentColorSource = withUpdatedLeafRgb(
+      const updated = withUpdatedLeafRgb(
         currentColorSource,
         message.branch,
         message.key,
         message.rgb
       )
-      await saveColorData(context, currentColorSource)
+      try {
+        await saveColorData(context, updated)
+        currentColorSource = updated
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error)
+        await vscode.window.showErrorMessage(
+          `Failed to save color: ${errorMessage}`
+        )
+      }
     }
   }
 }
@@ -74,7 +105,12 @@ export async function showColorBranches(
         'colorBranches',
         panelTitle,
         vscode.ViewColumn.One,
-        { enableScripts: true }
+        {
+          enableScripts: true,
+          localResourceRoots: [
+            vscode.Uri.joinPath(context.extensionUri, 'media'),
+          ],
+        }
       )
       colorBranchesPanel.onDidDispose((): void => {
         colorBranchesPanel = undefined
@@ -84,7 +120,12 @@ export async function showColorBranches(
           handleWebviewMessage(context, message)
       )
     }
-    colorBranchesPanel.webview.html = renderBranchesHtml(branches)
+    const scriptSrc = getScriptUri(
+      context,
+      colorBranchesPanel.webview,
+      'branchesView.js'
+    )
+    colorBranchesPanel.webview.html = renderBranchesHtml(branches, scriptSrc)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     await vscode.window.showErrorMessage(

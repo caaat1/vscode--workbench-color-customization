@@ -18,7 +18,7 @@ function createNonce(): string {
 function renderPage(
   title: string,
   bodyHtml: string,
-  scriptBody: string
+  scriptSrc: string
 ): string {
   const nonce = createNonce()
   return `<!DOCTYPE html>
@@ -40,14 +40,15 @@ function renderPage(
 </head>
 <body>
 ${bodyHtml}
-<script nonce="${nonce}">
-${scriptBody}
-</script>
+<script nonce="${nonce}" src="${scriptSrc}"></script>
 </body>
 </html>`
 }
 
-export function renderBranchesHtml(branches: string[]): string {
+export function renderBranchesHtml(
+  branches: string[],
+  scriptSrc: string
+): string {
   const body =
     branches.length === 0
       ? `<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
@@ -57,20 +58,7 @@ export function renderBranchesHtml(branches: string[]): string {
             return `<li class="clickable branch" data-branch="${escaped}" tabindex="0" role="button">${escaped}</li>`
           })
           .join('\n')}\n</ul>`
-  const script = `
-  const vscode = acquireVsCodeApi();
-  document.querySelectorAll('.branch').forEach((element) => {
-    const handleActivate = () => {
-      vscode.postMessage({ command: 'branchClicked', branch: element.dataset.branch });
-    };
-    element.addEventListener('click', handleActivate);
-    element.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        handleActivate();
-      }
-    });
-  });`
-  return renderPage('Color Branches', body, script)
+  return renderPage('Color Branches', body, scriptSrc)
 }
 
 function describeCommitMode(commitMode: CommitMode): string {
@@ -79,26 +67,11 @@ function describeCommitMode(commitMode: CommitMode): string {
     : 'saves immediately on every keystroke'
 }
 
-/** The wiring that differs by mode; `commit`/`updatePreview` are shared. */
-function commitWiring(commitMode: CommitMode): string {
-  if (commitMode === 'onBlurOrEnter') {
-    return `
-    input.addEventListener('input', updatePreview);
-    input.addEventListener('change', commit);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
-        commit();
-      }
-    });`
-  }
-  return `
-    input.addEventListener('input', commit);`
-}
-
 export function renderLeavesHtml(
   branch: string,
   leaves: LeafColor[],
-  commitMode: CommitMode
+  commitMode: CommitMode,
+  scriptSrc: string
 ): string {
   const escapedBranch = escapeHtml(branch)
   const rows = leaves
@@ -112,44 +85,13 @@ export function renderLeavesHtml(
 </li>`
     })
     .join('\n')
-  const body = `<div id="back" class="clickable" tabindex="0" role="button">&larr; Back</div>\n<h2>${escapedBranch}</h2>\n<p><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode)}</p>\n<ul>\n${rows}\n</ul>`
-  const script = `
-  const vscode = acquireVsCodeApi();
-  const back = document.getElementById('back');
-  const goBack = () => vscode.postMessage({ command: 'backClicked' });
-  back.addEventListener('click', goBack);
-  back.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      goBack();
-    }
-  });
-  const hexPattern = /^[0-9a-fA-F]{6}$/;
-  document.querySelectorAll('.rgb-input').forEach((input) => {
-    const updatePreview = () => {
-      const valid = hexPattern.test(input.value);
-      input.classList.toggle('invalid', !valid);
-      if (!valid) {
-        return false;
-      }
-      const li = input.closest('li');
-      const swatch = li ? li.querySelector('.swatch') : null;
-      if (swatch) {
-        swatch.style.backgroundColor = '#' + input.value + input.dataset.alpha;
-      }
-      return true;
-    };
-    const commit = () => {
-      if (!updatePreview()) {
-        return;
-      }
-      vscode.postMessage({
-        command: 'leafEdited',
-        branch: input.dataset.branch,
-        key: input.dataset.key,
-        rgb: input.value,
-      });
-    };
-    ${commitWiring(commitMode)}
-  });`
-  return renderPage(branch, body, script)
+  const body = `<div id="leaves-view" data-commit-mode="${escapeHtml(commitMode)}">
+<div id="back" class="clickable" tabindex="0" role="button">&larr; Back</div>
+<h2>${escapedBranch}</h2>
+<p><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode)}</p>
+<ul>
+${rows}
+</ul>
+</div>`
+  return renderPage(branch, body, scriptSrc)
 }

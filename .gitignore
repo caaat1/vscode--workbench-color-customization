@@ -24,6 +24,7 @@ package-lock.json
 .env.local
 
 # ===== BUILD & CACHE =====
+*.bak
 *.tsbuildinfo
 *.vsix
 .cache/

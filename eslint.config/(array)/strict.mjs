@@ -4,6 +4,7 @@ import {
   eslintConfigSelf,
   eslintConfigSelfTypeAware,
 } from '../(object)/self.mjs'
+import { eslintConfigWebviewScript } from '../(object)/webviewScript.mjs'
 
 export const eslintConfigStrict = [
   // Must stay first and ignores-only — see ignores.mjs's own header for why.
@@ -13,4 +14,7 @@ export const eslintConfigStrict = [
   eslintConfigSelf,
   eslintConfigSelfTypeAware,
   eslintConfigBase,
+  // vsc-extension-profile-specific addition — see webviewScript.mjs's own
+  // header for why this profile needs its own full ruleset here.
+  eslintConfigWebviewScript,
 ]
