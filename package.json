@@ -25,8 +25,8 @@
             "onBlurOrEnter"
           ],
           "enumDescriptions": [
-            "Save on every keystroke, the instant a field's value becomes a valid 6-digit hex color.",
-            "Only update the local swatch preview while typing; save when the field loses focus or Enter is pressed."
+            "Save shortly after typing settles (see immediateDebounceMs), or the instant a slider is released.",
+            "Only update the local swatch preview while typing or dragging; save when the field loses focus or Enter is pressed."
           ],
           "type": "string"
         },
@@ -42,6 +42,12 @@
             "Read/write this workspace's actual workbench.colorCustomizations. Only verified via a packaged/installed extension, not the Extension Development Host."
           ],
           "type": "string"
+        },
+        "workbench-color-customization.immediateDebounceMs": {
+          "default": 300,
+          "description": "In immediate commit mode, how long (ms) typing must pause before the hex field's value is saved — 0 saves the instant each keystroke produces a valid value. Only affects typing in the hex field; slider drags always commit on release regardless of this setting.",
+          "minimum": 0,
+          "type": "number"
         }
       },
       "title": "workbench-color-customization"
@@ -118,5 +124,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.14"
+  "version": "0.1.18"
 }

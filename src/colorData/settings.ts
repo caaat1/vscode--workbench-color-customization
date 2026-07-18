@@ -32,6 +32,25 @@ export function getCommitMode(): CommitMode {
   return value === 'onBlurOrEnter' ? 'onBlurOrEnter' : 'immediate'
 }
 
+const DEFAULT_IMMEDIATE_DEBOUNCE_MS = 300
+
+/**
+ * `workbench-color-customization.immediateDebounceMs` — how long typing
+ * must pause, in `immediate` commit mode, before the hex field's value is
+ * saved. Only tunes the text field; slider drags always commit on release
+ * regardless (a drag is one continuous gesture, not a sequence of discrete
+ * edits the way keystrokes are, so there's no equivalent "pause" to debounce
+ * against).
+ */
+export function getImmediateDebounceMs(): number {
+  const value = vscode.workspace
+    .getConfiguration('workbench-color-customization')
+    .get('immediateDebounceMs')
+  return typeof value === 'number' && value >= 0
+    ? value
+    : DEFAULT_IMMEDIATE_DEBOUNCE_MS
+}
+
 /**
  * `inspect()` reports which scope(s) currently hold an explicit value,
  * independent of any guessing about file paths. Used to warn when the only

@@ -7,6 +7,7 @@ import {
   getColorCustomizationsScope,
   getCommitMode,
   getDataSourceMode,
+  getImmediateDebounceMs,
   loadColorData,
   loadColorRegistry,
   saveColorData,
@@ -77,6 +78,7 @@ async function handleWebviewMessage(
         message.branch,
         leaves,
         getCommitMode(),
+        getImmediateDebounceMs(),
         scriptSrc
       )
       return

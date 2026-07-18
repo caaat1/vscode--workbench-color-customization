@@ -9,7 +9,9 @@ back.addEventListener('keydown', (event) => {
   }
 })
 
-const commitMode = document.getElementById('leaves-view').dataset.commitMode
+const leavesView = document.getElementById('leaves-view')
+const commitMode = leavesView.dataset.commitMode
+const immediateDebounceMs = Number(leavesView.dataset.immediateDebounceMs) || 0
 const shorthandPattern = /^[0-9a-fA-F]{3}$/
 const fullPattern = /^[0-9a-fA-F]{6}$/
 
@@ -25,6 +27,22 @@ function expandShorthand(value) {
 }
 
 document.querySelectorAll('.rgb-input').forEach((input) => {
+  const li = input.closest('li')
+  const sliders = li ? [...li.querySelectorAll('.channel-slider')] : []
+
+  // Sliders are rendered R, G, B in that order — reading/writing them by
+  // position avoids needing a separate channel-lookup attribute.
+  const syncSlidersFromHex = () => {
+    const expanded = expandShorthand(input.value)
+    if (!fullPattern.test(expanded)) {
+      return
+    }
+    sliders.forEach((slider, index) => {
+      const offset = index * 2
+      slider.value = String(parseInt(expanded.slice(offset, offset + 2), 16))
+    })
+  }
+
   const updatePreview = () => {
     const expanded = expandShorthand(input.value)
     const valid = fullPattern.test(expanded)
@@ -50,12 +68,89 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       rgb: expandShorthand(input.value),
     })
   }
+  let debounceTimer
   if (commitMode === 'onBlurOrEnter') {
+    // No independent commit trigger here — see the row-level focusout
+    // listener below, which treats the field and its sliders as one
+    // editing transaction.
     input.addEventListener('input', updatePreview)
-    input.addEventListener('change', commit)
   } else {
-    input.addEventListener('input', commit)
+    // Preview updates instantly regardless of the debounce, so typing never
+    // feels laggy even when the actual save is deferred; only the send
+    // itself waits for a pause. A drag has no equivalent "pause" to debounce
+    // against (see the sliders' own comment below), so this only applies to
+    // typed input.
+    input.addEventListener('input', () => {
+      updatePreview()
+      if (immediateDebounceMs <= 0) {
+        commit()
+        return
+      }
+      clearTimeout(debounceTimer)
+      debounceTimer = setTimeout(commit, immediateDebounceMs)
+    })
+    // Flush immediately on blur — whether from Enter (see below) or the
+    // user simply clicking/tabbing away — so navigating off the field never
+    // has to wait out whatever's left of the debounce window. But not if
+    // focus only moved to a sibling slider within the same row: revealing
+    // the sliders requires the field to have focus first, so grabbing one
+    // with the mouse always blurs the field on the way — that's not
+    // "leaving," and flushing there double-fires (once here, once more from
+    // the slider's own release).
+    input.addEventListener('blur', (event) => {
+      if (li && li.contains(event.relatedTarget)) {
+        return
+      }
+      clearTimeout(debounceTimer)
+      commit()
+    })
   }
+  // Keep the sliders following along when the hex field itself is typed
+  // into directly, regardless of commit mode.
+  input.addEventListener('input', syncSlidersFromHex)
+
+  const applySlidersToHex = () => {
+    input.value = sliders
+      .map((slider) => Number(slider.value).toString(16).padStart(2, '0'))
+      .join('')
+    updatePreview()
+  }
+  // Sliders always preview live while dragging (the 'input' event). In
+  // immediate mode they also commit on release (the 'change' event) — a
+  // single drag fires far more intermediate ticks than a keystroke ever
+  // does, and committing every tick would flood live mode with a save (and
+  // a backup snapshot) per pixel of drag. In onBlurOrEnter mode, release
+  // doesn't commit either — see the row-level focusout listener below.
+  sliders.forEach((slider) => {
+    slider.addEventListener('input', applySlidersToHex)
+    if (commitMode !== 'onBlurOrEnter') {
+      slider.addEventListener('change', commit)
+    }
+    // A slider position is always a legal value (unlike typed text), so no
+    // validity gate needed here — just blur, which bubbles into the
+    // row-level focusout check below in onBlurOrEnter mode. In immediate
+    // mode this is redundant (arrow-key adjustments already commit via
+    // 'change' on every press) but harmless.
+    slider.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        slider.blur()
+      }
+    })
+  })
+
+  // onBlurOrEnter mode treats the field and its sliders as one editing
+  // transaction: nothing commits from an individual control's own blur or
+  // release, only once focus leaves the row entirely (checked via
+  // relatedTarget, same technique as the immediate-mode blur-flush fix
+  // above) or Enter is pressed on whichever control currently has focus.
+  if (li && commitMode === 'onBlurOrEnter') {
+    li.addEventListener('focusout', (event) => {
+      if (!li.contains(event.relatedTarget)) {
+        commit()
+      }
+    })
+  }
+
   const shake = () => {
     input.classList.remove('shake')
     // Force a reflow so re-adding the class restarts the animation even on
@@ -69,14 +164,15 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       // updatePreview()'s own check means an invalid field is never
       // abandoned mid-edit (no blur, .invalid styling and cursor position
       // stay put, nothing to tab back to). When valid: in onBlurOrEnter
-      // mode that blur alone triggers the 'change' listener above (native
-      // browser behavior — no need to call commit() separately here, which
-      // would double-send); in immediate mode the value's already saved
-      // from the last keystroke, so blurring is just the natural "done"
-      // acknowledgment. When invalid, shake instead of doing nothing
-      // visibly — the border was likely already red from typing, so a
-      // rejected Enter needs its own momentary feedback or it reads as the
-      // keypress being silently ignored.
+      // mode that blur bubbles into the row-level focusout listener above
+      // (relatedTarget is null from a bare .blur() call, which reads as
+      // "left the row"); in immediate mode the value's already saved from
+      // the last keystroke (or is about to be, via the blur-flush above),
+      // so blurring is just the natural "done" acknowledgment. When
+      // invalid, shake instead of doing nothing visibly — the border was
+      // likely already red from typing, so a rejected Enter needs its own
+      // momentary feedback or it reads as the keypress being silently
+      // ignored.
       if (updatePreview()) {
         input.blur()
       } else {
@@ -93,9 +189,11 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       // values, so the revert has to commit too, to bring the saved state
       // back in sync with what's now shown.
       input.value = input.defaultValue
+      syncSlidersFromHex()
       if (commitMode === 'onBlurOrEnter') {
         updatePreview()
       } else {
+        clearTimeout(debounceTimer)
         commit()
       }
     }
