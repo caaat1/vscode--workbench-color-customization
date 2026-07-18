@@ -36,8 +36,15 @@ function renderPage(
   .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 2px; border: 1px solid var(--vscode-widget-border, #3c3c3c); vertical-align: middle; margin-right: 0.5rem; }
   .rgb-input { font-family: var(--vscode-editor-font-family, monospace); width: 4.5rem; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, transparent); border-radius: 2px; padding: 0.1rem 0.3rem; text-transform: lowercase; }
   .rgb-input.invalid { border-color: var(--vscode-inputValidation-errorBorder, #f14c4c); }
+  .rgb-input.shake { animation: rgbInputShake 0.3s; }
   .warning { border: 1px solid var(--vscode-inputValidation-warningBorder, #cca700); background: var(--vscode-inputValidation-warningBackground, transparent); padding: 0.5rem 0.75rem; border-radius: 2px; }
   li.unset { opacity: 0.5; }
+  @keyframes rgbInputShake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-3px); }
+    40%, 60% { transform: translateX(3px); }
+  }
 </style>
 </head>
 <body>

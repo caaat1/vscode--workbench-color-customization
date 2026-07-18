@@ -16,23 +16,10 @@
       }
     ],
     "configuration": {
-      "title": "workbench-color-customization",
       "properties": {
-        "workbench-color-customization.dataSource": {
-          "type": "string",
-          "enum": [
-            "mock",
-            "live"
-          ],
-          "enumDescriptions": [
-            "Read/write the bundled media/colorCustomizations.sample.json — safe, fast, F5-testable, no effect on real settings.",
-            "Read/write this workspace's actual workbench.colorCustomizations. Only verified via a packaged/installed extension, not the Extension Development Host."
-          ],
-          "default": "mock",
-          "description": "Which data source Show Color Branches reads and edits."
-        },
         "workbench-color-customization.commitMode": {
-          "type": "string",
+          "default": "immediate",
+          "description": "When an edited color value is actually saved. More values may be added later (e.g. an explicit save action) — this is deliberately a mode switch, not a two-way toggle, so trying each is cheap.",
           "enum": [
             "immediate",
             "onBlurOrEnter"
@@ -41,10 +28,23 @@
             "Save on every keystroke, the instant a field's value becomes a valid 6-digit hex color.",
             "Only update the local swatch preview while typing; save when the field loses focus or Enter is pressed."
           ],
-          "default": "immediate",
-          "description": "When an edited color value is actually saved. More values may be added later (e.g. an explicit save action) — this is deliberately a mode switch, not a two-way toggle, so trying each is cheap."
+          "type": "string"
+        },
+        "workbench-color-customization.dataSource": {
+          "default": "mock",
+          "description": "Which data source Show Color Branches reads and edits.",
+          "enum": [
+            "mock",
+            "live"
+          ],
+          "enumDescriptions": [
+            "Read/write the bundled media/colorCustomizations.sample.json — safe, fast, F5-testable, no effect on real settings.",
+            "Read/write this workspace's actual workbench.colorCustomizations. Only verified via a packaged/installed extension, not the Extension Development Host."
+          ],
+          "type": "string"
         }
-      }
+      },
+      "title": "workbench-color-customization"
     }
   },
   "description": "GUI for editing VS Code's workbench.colorCustomizations.",
@@ -118,5 +118,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.11"
+  "version": "0.1.14"
 }

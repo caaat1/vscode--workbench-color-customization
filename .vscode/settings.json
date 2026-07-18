@@ -1,4 +1,5 @@
 {
+  "workbench-color-customization.commitMode": "onBlurOrEnter",
   "workbench-color-customization.dataSource": "live",
   "workbench.colorCustomizations": {
     "editorGroupHeader.border": "#1a1a1aff",
