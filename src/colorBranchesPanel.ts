@@ -1,11 +1,14 @@
 import * as vscode from 'vscode'
 
+import type { ColorRegistry } from './colorData.js'
 import {
   extractBranches,
   getBranchLeaves,
+  getColorCustomizationsScope,
   getCommitMode,
   getDataSourceMode,
   loadColorData,
+  loadColorRegistry,
   saveColorData,
   withUpdatedLeafRgb,
 } from './colorData.js'
@@ -16,6 +19,17 @@ const RGB_PATTERN = /^[0-9a-f]{6}$/i
 
 let colorBranchesPanel: vscode.WebviewPanel | undefined
 let currentColorSource: unknown
+let currentColorRegistry: ColorRegistry = {}
+
+function getUserOnlyWarning(): string | undefined {
+  if (
+    getDataSourceMode() === 'live' &&
+    getColorCustomizationsScope() === 'userOnly'
+  ) {
+    return 'workbench.colorCustomizations is currently only set in your User settings. Editing here creates a new Workspace-scope override on top of it rather than changing the original.'
+  }
+  return undefined
+}
 
 function getScriptUri(
   context: vscode.ExtensionContext,
@@ -42,13 +56,18 @@ async function handleWebviewMessage(
         'branchesView.js'
       )
       colorBranchesPanel.webview.html = renderBranchesHtml(
-        extractBranches(currentColorSource),
-        scriptSrc
+        extractBranches(currentColorSource, currentColorRegistry),
+        scriptSrc,
+        getUserOnlyWarning()
       )
       return
     }
     case 'branchClicked': {
-      const leaves = getBranchLeaves(currentColorSource, message.branch)
+      const leaves = getBranchLeaves(
+        currentColorSource,
+        message.branch,
+        currentColorRegistry[message.branch] ?? []
+      )
       const scriptSrc = getScriptUri(
         context,
         colorBranchesPanel.webview,
@@ -94,7 +113,8 @@ export async function showColorBranches(
 ): Promise<void> {
   try {
     currentColorSource = await loadColorData(context)
-    const branches = extractBranches(currentColorSource)
+    currentColorRegistry = await loadColorRegistry(context)
+    const branches = extractBranches(currentColorSource, currentColorRegistry)
     const panelTitle = `Color Branches (${getDataSourceMode()})`
 
     if (colorBranchesPanel !== undefined) {
@@ -125,7 +145,11 @@ export async function showColorBranches(
       colorBranchesPanel.webview,
       'branchesView.js'
     )
-    colorBranchesPanel.webview.html = renderBranchesHtml(branches, scriptSrc)
+    colorBranchesPanel.webview.html = renderBranchesHtml(
+      branches,
+      scriptSrc,
+      getUserOnlyWarning()
+    )
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     await vscode.window.showErrorMessage(

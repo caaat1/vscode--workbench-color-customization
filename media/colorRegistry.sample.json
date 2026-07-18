@@ -1,0 +1,41 @@
+{
+  "activityBar": [
+    "activeBorder",
+    "background",
+    "border",
+    "foreground",
+    "inactiveForeground"
+  ],
+  "editorGroupHeader": [
+    "border",
+    "noTabsBackground",
+    "tabsBackground",
+    "tabsBorder"
+  ],
+  "sideBar": ["background", "border", "foreground"],
+  "statusBar": [
+    "background",
+    "border",
+    "debuggingBackground",
+    "debuggingForeground",
+    "foreground",
+    "noFolderBackground",
+    "prominentBackground",
+    "prominentForeground"
+  ],
+  "tab": [
+    "activeBackground",
+    "activeForeground",
+    "inactiveBackground",
+    "inactiveForeground",
+    "unfocusedActiveBackground",
+    "unfocusedInactiveBackground"
+  ],
+  "titleBar": [
+    "activeBackground",
+    "activeForeground",
+    "border",
+    "inactiveBackground",
+    "inactiveForeground"
+  ]
+}

@@ -36,6 +36,8 @@ function renderPage(
   .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 2px; border: 1px solid var(--vscode-widget-border, #3c3c3c); vertical-align: middle; margin-right: 0.5rem; }
   .rgb-input { font-family: var(--vscode-editor-font-family, monospace); width: 4.5rem; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, transparent); border-radius: 2px; padding: 0.1rem 0.3rem; text-transform: lowercase; }
   .rgb-input.invalid { border-color: var(--vscode-inputValidation-errorBorder, #f14c4c); }
+  .warning { border: 1px solid var(--vscode-inputValidation-warningBorder, #cca700); background: var(--vscode-inputValidation-warningBackground, transparent); padding: 0.5rem 0.75rem; border-radius: 2px; }
+  li.unset { opacity: 0.5; }
 </style>
 </head>
 <body>
@@ -47,12 +49,17 @@ ${bodyHtml}
 
 export function renderBranchesHtml(
   branches: string[],
-  scriptSrc: string
+  scriptSrc: string,
+  warningMessage?: string
 ): string {
+  const warningHtml =
+    warningMessage === undefined
+      ? ''
+      : `<p class="warning">${escapeHtml(warningMessage)}</p>\n`
   const body =
     branches.length === 0
-      ? `<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : `<h2>Color Branches</h2>\n<ul>\n${branches
+      ? `${warningHtml}<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
+      : `${warningHtml}<h2>Color Branches</h2>\n<ul>\n${branches
           .map((branch): string => {
             const escaped = escapeHtml(branch)
             return `<li class="clickable branch" data-branch="${escaped}" tabindex="0" role="button">${escaped}</li>`
@@ -79,8 +86,12 @@ export function renderLeavesHtml(
       const escapedKey = escapeHtml(leaf.key)
       const escapedRgb = escapeHtml(leaf.rgb)
       const escapedAlpha = escapeHtml(leaf.alpha)
-      return `<li>
-  <span class="swatch" style="background-color: #${escapedRgb}${escapedAlpha};"></span>${escapedKey}:
+      const liClass = leaf.isSet ? '' : ' class="unset"'
+      const swatchStyle = leaf.isSet
+        ? ` style="background-color: #${escapedRgb}${escapedAlpha};"`
+        : ''
+      return `<li${liClass}>
+  <span class="swatch"${swatchStyle}></span>${escapedKey}:
   <input type="text" class="rgb-input" data-branch="${escapedBranch}" data-key="${escapedKey}" data-alpha="${escapedAlpha}" value="${escapedRgb}" maxlength="6" spellcheck="false" />
 </li>`
     })
