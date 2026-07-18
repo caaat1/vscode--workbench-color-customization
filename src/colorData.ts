@@ -168,29 +168,17 @@ function getWorkspaceSettingsUri(): vscode.Uri | undefined {
     : vscode.Uri.joinPath(folder.uri, '.vscode', 'settings.json')
 }
 
-const BACKUP_FILE_EXTENSION = 'bak'
-const BACKUP_HISTORY_DIR_NAME = '.workbench-color-customization-backups'
+const BACKUP_HISTORY_DIR_NAME = '.workbench-color-customization-backup'
 const BACKUP_HISTORY_LIMIT = 3
+const GENESIS_FILE_PREFIX = 'genesis-'
 
-function getBackupUris(settingsUri: vscode.Uri): {
-  legacy: vscode.Uri
-  historyDir: vscode.Uri
-} {
+function getBackupHistoryDirUri(settingsUri: vscode.Uri): vscode.Uri {
   const dirUri = vscode.Uri.joinPath(settingsUri, '..')
-  const fileName = settingsUri.path.split('/').pop() ?? 'settings.json'
-  return {
-    legacy: vscode.Uri.joinPath(dirUri, `${fileName}.${BACKUP_FILE_EXTENSION}`),
-    historyDir: vscode.Uri.joinPath(dirUri, BACKUP_HISTORY_DIR_NAME),
-  }
+  return vscode.Uri.joinPath(dirUri, BACKUP_HISTORY_DIR_NAME)
 }
 
-async function fileExists(uri: vscode.Uri): Promise<boolean> {
-  try {
-    await vscode.workspace.fs.stat(uri)
-    return true
-  } catch {
-    return false
-  }
+function timestampForFilename(): string {
+  return new Date().toISOString().replaceAll(/[.:]/g, '-')
 }
 
 /**
@@ -200,25 +188,30 @@ async function fileExists(uri: vscode.Uri): Promise<boolean> {
  * key (see CLAUDE.md). This is the one safety net: back up the *entire*
  * settings file exactly once, before this profile's very first live write
  * ever touches it, so there's one reliable "what it looked like before this
- * tool existed" restore point. Silent and automatic — no per-edit prompt,
- * since that would be unusable in `immediate` commit mode.
+ * tool existed" restore point. Lives in the same backup folder as the
+ * rolling history below, marked by `GENESIS_FILE_PREFIX` so pruning always
+ * skips it — it's the one snapshot that's never deleted.
  */
-async function ensureLegacyBackup(
-  legacyBackupUri: vscode.Uri,
+async function ensureGenesisBackup(
+  historyDirUri: vscode.Uri,
   bytes: Uint8Array
 ): Promise<void> {
-  if (await fileExists(legacyBackupUri)) {
+  const entries = await vscode.workspace.fs.readDirectory(historyDirUri)
+  const hasGenesis = entries.some(([name]): boolean =>
+    name.startsWith(GENESIS_FILE_PREFIX)
+  )
+  if (hasGenesis) {
     return
   }
-  await vscode.workspace.fs.writeFile(legacyBackupUri, bytes)
-}
-
-function timestampForFilename(): string {
-  return new Date().toISOString().replaceAll(/[.:]/g, '-')
+  const genesisUri = vscode.Uri.joinPath(
+    historyDirUri,
+    `${GENESIS_FILE_PREFIX}${timestampForFilename()}.json`
+  )
+  await vscode.workspace.fs.writeFile(genesisUri, bytes)
 }
 
 /**
- * A short rolling history on top of the one-time legacy backup, for
+ * A short rolling history on top of the permanent genesis backup, for
  * recovering from the last few saves rather than only the very first one.
  * Capped at `BACKUP_HISTORY_LIMIT` snapshots — oldest ones are pruned on
  * every write, so this stays a lightweight safety net, not a full undo
@@ -228,19 +221,21 @@ async function writeRollingBackup(
   historyDirUri: vscode.Uri,
   bytes: Uint8Array
 ): Promise<void> {
-  await vscode.workspace.fs.createDirectory(historyDirUri)
   const snapshotUri = vscode.Uri.joinPath(
     historyDirUri,
     `${timestampForFilename()}.json`
   )
   await vscode.workspace.fs.writeFile(snapshotUri, bytes)
   const entries = await vscode.workspace.fs.readDirectory(historyDirUri)
-  const snapshotNames = entries
-    .filter(([, type]): boolean => type === vscode.FileType.File)
+  const rollingNames = entries
+    .filter(
+      ([name, type]): boolean =>
+        type === vscode.FileType.File && !name.startsWith(GENESIS_FILE_PREFIX)
+    )
     .map(([name]): string => name)
     .sort()
-  const excess = snapshotNames.length - BACKUP_HISTORY_LIMIT
-  for (const name of snapshotNames.slice(0, Math.max(excess, 0))) {
+  const excess = rollingNames.length - BACKUP_HISTORY_LIMIT
+  for (const name of rollingNames.slice(0, Math.max(excess, 0))) {
     await vscode.workspace.fs.delete(vscode.Uri.joinPath(historyDirUri, name))
   }
 }
@@ -250,10 +245,11 @@ async function saveLiveColorData(data: unknown): Promise<void> {
   if (settingsUri === undefined) {
     throw new Error('No workspace settings file to save colors into.')
   }
-  const backupUris = getBackupUris(settingsUri)
+  const historyDirUri = getBackupHistoryDirUri(settingsUri)
+  await vscode.workspace.fs.createDirectory(historyDirUri)
   const bytes = await vscode.workspace.fs.readFile(settingsUri)
-  await ensureLegacyBackup(backupUris.legacy, bytes)
-  await writeRollingBackup(backupUris.historyDir, bytes)
+  await ensureGenesisBackup(historyDirUri, bytes)
+  await writeRollingBackup(historyDirUri, bytes)
   await vscode.workspace
     .getConfiguration('workbench')
     .update('colorCustomizations', data, vscode.ConfigurationTarget.Workspace)
@@ -306,24 +302,37 @@ export async function saveColorData(
   }
 }
 
+export interface BranchSummary {
+  branch: string
+  isSet: boolean
+}
+
+function branchOf(key: string): string {
+  const dotIndex = key.indexOf('.')
+  return dotIndex === -1 ? key : key.slice(0, dotIndex)
+}
+
 export function extractBranches(
   source: unknown,
   registry: ColorRegistry = {}
-): string[] {
+): BranchSummary[] {
   const record =
     typeof source === 'object' && source !== null
       ? (source as Record<string, unknown>)
       : {}
-  const branches = new Set(
-    Object.keys(record).map((key): string => {
-      const dotIndex = key.indexOf('.')
-      return dotIndex === -1 ? key : key.slice(0, dotIndex)
-    })
+  const setBranches = new Set(
+    Object.entries(record)
+      .filter((pair): pair is [string, string] => typeof pair[1] === 'string')
+      .map(([key]): string => branchOf(key))
   )
-  for (const branch of Object.keys(registry)) {
-    branches.add(branch)
-  }
-  return [...branches].sort()
+  const allBranches = new Set([
+    ...Object.keys(record).map(branchOf),
+    ...Object.keys(registry),
+  ])
+  return [...allBranches].sort().map((branch): BranchSummary => ({
+    branch,
+    isSet: setBranches.has(branch),
+  }))
 }
 
 export function getBranchLeaves(

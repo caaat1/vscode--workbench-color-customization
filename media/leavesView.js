@@ -10,11 +10,24 @@ back.addEventListener('keydown', (event) => {
 })
 
 const commitMode = document.getElementById('leaves-view').dataset.commitMode
-const hexPattern = /^[0-9a-fA-F]{6}$/
+const shorthandPattern = /^[0-9a-fA-F]{3}$/
+const fullPattern = /^[0-9a-fA-F]{6}$/
+
+// CSS-style shorthand: 'f0a' means the same color as 'ff00aa'. Only ever
+// applied to the value we validate/preview/send, never written back into
+// the input while the user might still be mid-keystroke toward a full
+// 6-digit value — see leafEdited's handler in colorBranchesPanel.ts for the
+// matching expansion on the read side.
+function expandShorthand(value) {
+  return shorthandPattern.test(value)
+    ? [...value].map((digit) => digit + digit).join('')
+    : value
+}
 
 document.querySelectorAll('.rgb-input').forEach((input) => {
   const updatePreview = () => {
-    const valid = hexPattern.test(input.value)
+    const expanded = expandShorthand(input.value)
+    const valid = fullPattern.test(expanded)
     input.classList.toggle('invalid', !valid)
     if (!valid) {
       return false
@@ -22,7 +35,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
     const li = input.closest('li')
     const swatch = li ? li.querySelector('.swatch') : null
     if (swatch) {
-      swatch.style.backgroundColor = '#' + input.value + input.dataset.alpha
+      swatch.style.backgroundColor = '#' + expanded + input.dataset.alpha
     }
     return true
   }
@@ -34,7 +47,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       command: 'leafEdited',
       branch: input.dataset.branch,
       key: input.dataset.key,
-      rgb: input.value,
+      rgb: expandShorthand(input.value),
     })
   }
   if (commitMode === 'onBlurOrEnter') {

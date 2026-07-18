@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 
-import type { CommitMode, LeafColor } from './colorData.js'
+import type { BranchSummary, CommitMode, LeafColor } from './colorData.js'
 
 function escapeHtml(value: string): string {
   return value
@@ -48,7 +48,7 @@ ${bodyHtml}
 }
 
 export function renderBranchesHtml(
-  branches: string[],
+  branches: BranchSummary[],
   scriptSrc: string,
   warningMessage?: string
 ): string {
@@ -60,9 +60,12 @@ export function renderBranchesHtml(
     branches.length === 0
       ? `${warningHtml}<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
       : `${warningHtml}<h2>Color Branches</h2>\n<ul>\n${branches
-          .map((branch): string => {
+          .map(({ branch, isSet }): string => {
             const escaped = escapeHtml(branch)
-            return `<li class="clickable branch" data-branch="${escaped}" tabindex="0" role="button">${escaped}</li>`
+            const liClass = isSet
+              ? 'clickable branch'
+              : 'clickable branch unset'
+            return `<li class="${liClass}" data-branch="${escaped}" tabindex="0" role="button">${escaped}</li>`
           })
           .join('\n')}\n</ul>`
   return renderPage('Color Branches', body, scriptSrc)
