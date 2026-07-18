@@ -37,7 +37,7 @@ function getScriptUri(
   fileName: string
 ): string {
   return webview
-    .asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'media', fileName))
+    .asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'public', fileName))
     .toString()
 }
 
@@ -128,7 +128,7 @@ export async function showColorBranches(
         {
           enableScripts: true,
           localResourceRoots: [
-            vscode.Uri.joinPath(context.extensionUri, 'media'),
+            vscode.Uri.joinPath(context.extensionUri, 'public'),
           ],
         }
       )

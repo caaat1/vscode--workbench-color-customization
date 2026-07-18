@@ -53,12 +53,17 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
   if (commitMode === 'onBlurOrEnter') {
     input.addEventListener('input', updatePreview)
     input.addEventListener('change', commit)
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
-        commit()
-      }
-    })
   } else {
     input.addEventListener('input', commit)
   }
+  // Enter always blurs, regardless of commit mode: in onBlurOrEnter mode
+  // that alone triggers the 'change' listener above (native browser
+  // behavior — no need to call commit() separately here, which would
+  // double-send); in immediate mode the value's already saved from the
+  // last keystroke, so blurring is just the natural "done" acknowledgment.
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      input.blur()
+    }
+  })
 })

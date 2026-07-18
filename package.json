@@ -80,7 +80,7 @@
     "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
       "prettier --write",
       "npm run lint:src:fix",
-      "npm run lint:media:fix"
+      "npm run lint:public:fix"
     ],
     "*.{json,md,yml,yaml}": [
       "prettier --write"
@@ -99,8 +99,8 @@
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
     "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
-    "lint:media": "npm run lint -- ./media",
-    "lint:media:fix": "npm run lint:media -- --fix",
+    "lint:public": "npm run lint -- ./public",
+    "lint:public:fix": "npm run lint:public -- --fix",
     "lint:self": "npm run lint -- ./eslint.config.mjs \"./eslint.config/**/*.mjs\"",
     "lint:self:fix": "npm run lint:self -- --fix",
     "lint:src": "npm run lint -- ./src",
@@ -112,11 +112,11 @@
     "package:bump": "npm version patch --no-git-tag-version && npm run package",
     "prepare": "husky",
     "type-check": "tsc --noEmit",
-    "validate": "npm run type-check && npm run lint:src && npm run lint:media && npm run format:check",
-    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run lint:media:fix && npm run format:write",
+    "validate": "npm run type-check && npm run lint:src && npm run lint:public && npm run format:check",
+    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run lint:public:fix && npm run format:write",
     "vscode:prepublish": "npm run compile:production",
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.10"
+  "version": "0.1.11"
 }

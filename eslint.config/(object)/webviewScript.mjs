@@ -10,7 +10,7 @@ import globals from 'globals'
 // ruleset rather than just globals.
 /** @type {import('eslint').Linter.Config} */
 export const eslintConfigWebviewScript = {
-  files: ['media/**/*.js'],
+  files: ['public/**/*.js'],
   languageOptions: {
     globals: {
       ...globals.browser,

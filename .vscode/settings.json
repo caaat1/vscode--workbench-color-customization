@@ -1,7 +1,7 @@
 {
   "workbench-color-customization.dataSource": "live",
   "workbench.colorCustomizations": {
-    "editorGroupHeader.border": "#11aaddff",
+    "editorGroupHeader.border": "#1a1a1aff",
     "editorGroupHeader.noTabsBackground": "#1a1a1aff",
     "editorGroupHeader.tabsBackground": "#333333ff",
     "editorGroupHeader.tabsBorder": "#7a1ab3ff",
