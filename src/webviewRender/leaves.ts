@@ -38,7 +38,8 @@ export function renderLeavesHtml(
   leaves: LeafColor[],
   commitMode: CommitMode,
   immediateDebounceMs: number,
-  scriptSrc: string
+  scriptSrc: string,
+  styleSrc: string
 ): string {
   const escapedBranch = escapeHtml(branch)
   const rows = leaves
@@ -70,5 +71,5 @@ export function renderLeavesHtml(
 ${rows}
 </ul>
 </div>`
-  return renderPage(branch, body, scriptSrc)
+  return renderPage(branch, body, scriptSrc, styleSrc)
 }

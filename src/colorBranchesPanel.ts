@@ -33,7 +33,7 @@ function getUserOnlyWarning(): string | undefined {
   return undefined
 }
 
-function getScriptUri(
+function getPublicResourceUri(
   context: vscode.ExtensionContext,
   webview: vscode.Webview,
   fileName: string
@@ -52,14 +52,20 @@ async function handleWebviewMessage(
   }
   switch (message.command) {
     case 'backClicked': {
-      const scriptSrc = getScriptUri(
+      const scriptSrc = getPublicResourceUri(
         context,
         colorBranchesPanel.webview,
         'branchesView.js'
       )
+      const styleSrc = getPublicResourceUri(
+        context,
+        colorBranchesPanel.webview,
+        'page.css'
+      )
       colorBranchesPanel.webview.html = renderBranchesHtml(
         extractBranches(currentColorSource, currentColorRegistry),
         scriptSrc,
+        styleSrc,
         getUserOnlyWarning()
       )
       return
@@ -70,17 +76,23 @@ async function handleWebviewMessage(
         message.branch,
         currentColorRegistry[message.branch] ?? []
       )
-      const scriptSrc = getScriptUri(
+      const scriptSrc = getPublicResourceUri(
         context,
         colorBranchesPanel.webview,
         'leavesView.js'
+      )
+      const styleSrc = getPublicResourceUri(
+        context,
+        colorBranchesPanel.webview,
+        'page.css'
       )
       colorBranchesPanel.webview.html = renderLeavesHtml(
         message.branch,
         leaves,
         getCommitMode(),
         getImmediateDebounceMs(),
-        scriptSrc
+        scriptSrc,
+        styleSrc
       )
       return
     }
@@ -162,14 +174,20 @@ export async function showColorBranches(
           handleWebviewMessage(context, message)
       )
     }
-    const scriptSrc = getScriptUri(
+    const scriptSrc = getPublicResourceUri(
       context,
       colorBranchesPanel.webview,
       'branchesView.js'
     )
+    const styleSrc = getPublicResourceUri(
+      context,
+      colorBranchesPanel.webview,
+      'page.css'
+    )
     colorBranchesPanel.webview.html = renderBranchesHtml(
       branches,
       scriptSrc,
+      styleSrc,
       getUserOnlyWarning()
     )
   } catch (error) {
