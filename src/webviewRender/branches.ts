@@ -42,7 +42,9 @@ export function renderBranchesHtml(
   const body =
     branches.length === 0
       ? `${warningHtml}<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : `${warningHtml}<h2>Color Branches</h2>\n${groupByFirstLetter(branches)
+      : `${warningHtml}<h2>Color Branches</h2>\n<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
+          branches
+        )
           .map(([letter, group]): string => {
             const items = group.map(renderBranchItem).join('\n')
             return `<details class="letter-group">

@@ -68,21 +68,20 @@ export function getBranchLeaves(
   })
 }
 
-const OPAQUE_ALPHA = 'ff'
-
 /**
- * Updates `branch.key`'s rgb if it already exists (preserving whatever
- * alpha it already had); adds it as a new, fully-opaque entry if it
- * doesn't. The latter is how editing a leaf the registry knows about but
- * the source never held a value for turns it into a real, persisted
- * customization — `source` itself only ever contains what's actually set,
- * same shape either way.
+ * Updates `branch.key`'s stored color to `hex` (8 hex digits: RRGGBBAA,
+ * alpha always explicit — the webview's color input carries both together)
+ * if the key already exists, or adds it as a new entry if it doesn't. The
+ * latter is how editing a leaf the registry knows about but the source
+ * never held a value for turns it into a real, persisted customization —
+ * `source` itself only ever contains what's actually set, same shape
+ * either way.
  */
-export function withUpdatedLeafRgb(
+export function withUpdatedLeafColor(
   source: unknown,
   branch: string,
   key: string,
-  rgb: string
+  hex: string
 ): unknown {
   const record =
     typeof source === 'object' && source !== null
@@ -91,17 +90,16 @@ export function withUpdatedLeafRgb(
   const fullKey = `${branch}.${key}`
   let found = false
   const updatedEntries = Object.entries(record).map(
-    ([entryKey, hex]): [string, unknown] => {
-      if (entryKey !== fullKey || typeof hex !== 'string') {
-        return [entryKey, hex]
+    ([entryKey, value]): [string, unknown] => {
+      if (entryKey !== fullKey) {
+        return [entryKey, value]
       }
       found = true
-      const { alpha } = splitHex(hex)
-      return [entryKey, `#${rgb}${alpha}`]
+      return [entryKey, `#${hex}`]
     }
   )
   if (!found) {
-    updatedEntries.push([fullKey, `#${rgb}${OPAQUE_ALPHA}`])
+    updatedEntries.push([fullKey, `#${hex}`])
   }
   return Object.fromEntries(updatedEntries)
 }

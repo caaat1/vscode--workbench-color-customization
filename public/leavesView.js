@@ -12,28 +12,39 @@ back.addEventListener('keydown', (event) => {
 const leavesView = document.getElementById('leaves-view')
 const commitMode = leavesView.dataset.commitMode
 const immediateDebounceMs = Number(leavesView.dataset.immediateDebounceMs) || 0
-const shorthandPattern = /^[0-9a-fA-F]{3}$/
-const fullPattern = /^[0-9a-fA-F]{6}$/
+const shorthandPattern = /^[0-9a-fA-F]{3,4}$/
+const bareRgbPattern = /^[0-9a-fA-F]{6}$/
+const fullPattern = /^[0-9a-fA-F]{8}$/
 
-// CSS-style shorthand: 'f0a' means the same color as 'ff00aa'. Only ever
-// applied to the value we validate/preview/send, never written back into
-// the input while the user might still be mid-keystroke toward a full
-// 6-digit value — see leafEdited's handler in colorBranchesPanel.ts for the
-// matching expansion on the read side.
+// CSS-style shorthand: 'f0a' means 'ff00aa', 'f0a8' means 'ff00aa88' — each
+// digit stands for itself twice. Only ever applied to the value we
+// validate/preview/send, never written back into the input while the user
+// might still be mid-keystroke toward a full value.
 function expandShorthand(value) {
   return shorthandPattern.test(value)
     ? [...value].map((digit) => digit + digit).join('')
     : value
 }
 
+// A bare 6-digit RGB (typed directly, or a 3-digit shorthand already
+// expanded above) implies fully opaque — the same default this project has
+// always used for a freshly-set leaf that never specified alpha.
+function normalizeAlpha(value) {
+  return bareRgbPattern.test(value) ? value + 'ff' : value
+}
+
+function normalize(value) {
+  return normalizeAlpha(expandShorthand(value))
+}
+
 document.querySelectorAll('.rgb-input').forEach((input) => {
   const li = input.closest('li')
   const sliders = li ? [...li.querySelectorAll('.channel-slider')] : []
 
-  // Sliders are rendered R, G, B in that order — reading/writing them by
+  // Sliders are rendered R, G, B, A in that order — reading/writing them by
   // position avoids needing a separate channel-lookup attribute.
   const syncSlidersFromHex = () => {
-    const expanded = expandShorthand(input.value)
+    const expanded = normalize(input.value)
     if (!fullPattern.test(expanded)) {
       return
     }
@@ -62,7 +73,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       })
       return false
     }
-    const expanded = expandShorthand(input.value)
+    const expanded = normalize(input.value)
     const valid = fullPattern.test(expanded)
     input.classList.toggle('invalid', !valid)
     if (!valid) {
@@ -74,7 +85,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       li.classList.remove('unset')
     }
     if (swatch) {
-      swatch.style.backgroundColor = '#' + expanded + input.dataset.alpha
+      swatch.style.backgroundColor = '#' + expanded
     }
     return true
   }
@@ -95,7 +106,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       command: 'leafEdited',
       branch: input.dataset.branch,
       key: input.dataset.key,
-      rgb: expandShorthand(input.value),
+      hex: normalize(input.value),
     })
   }
   let debounceTimer

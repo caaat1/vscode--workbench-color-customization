@@ -4,21 +4,22 @@ import { escapeHtml, renderPage } from './page.js'
 
 const CHANNEL_HEX_LENGTH = 2
 const CHANNEL_RADIX = 16
-const RGB_CHANNEL_COUNT = 3
+const CHANNEL_LABELS = ['R', 'G', 'B', 'A']
 
-function hexToChannels(rgb: string): [number, number, number] {
-  const normalized = /^[0-9a-fA-F]{6}$/.test(rgb) ? rgb : '000000'
-  const channels = Array.from(
-    { length: RGB_CHANNEL_COUNT },
-    (_unused, index): number => {
-      const start = index * CHANNEL_HEX_LENGTH
-      return Number.parseInt(
-        normalized.slice(start, start + CHANNEL_HEX_LENGTH),
-        CHANNEL_RADIX
-      )
-    }
-  )
-  return channels as [number, number, number]
+// Fully-opaque black — the same "freshly-activated leaf" default this
+// project has always used, just spelled out now that alpha has its own
+// visible slider instead of living unseen in a data attribute.
+const UNSET_HEX = '000000ff'
+
+function hexToChannels(hex: string): number[] {
+  const normalized = /^[0-9a-fA-F]{8}$/.test(hex) ? hex : UNSET_HEX
+  return Array.from(CHANNEL_LABELS, (_unused, index): number => {
+    const start = index * CHANNEL_HEX_LENGTH
+    return Number.parseInt(
+      normalized.slice(start, start + CHANNEL_HEX_LENGTH),
+      CHANNEL_RADIX
+    )
+  })
 }
 
 function describeCommitMode(
@@ -45,20 +46,22 @@ export function renderLeavesHtml(
   const rows = leaves
     .map((leaf): string => {
       const escapedKey = escapeHtml(leaf.key)
-      const escapedRgb = escapeHtml(leaf.rgb)
-      const escapedAlpha = escapeHtml(leaf.alpha)
+      const escapedHex = escapeHtml(leaf.rgb + leaf.alpha)
       const liClass = leaf.isSet ? '' : ' class="unset"'
       const swatchStyle = leaf.isSet
-        ? ` style="background-color: #${escapedRgb}${escapedAlpha};"`
+        ? ` style="background-color: #${escapedHex};"`
         : ''
-      const [r, g, b] = hexToChannels(leaf.rgb)
+      const sliders = hexToChannels(escapedHex)
+        .map(
+          (value, index): string =>
+            `<label>${CHANNEL_LABELS.at(index)}<input type="range" class="channel-slider" min="0" max="255" value="${value}" /></label>`
+        )
+        .join('\n    ')
       return `<li${liClass}>
   <span class="swatch"${swatchStyle}></span>${escapedKey}:
-  <input type="text" class="rgb-input" data-branch="${escapedBranch}" data-key="${escapedKey}" data-alpha="${escapedAlpha}" value="${escapedRgb}" maxlength="6" spellcheck="false" />
+  <input type="text" class="rgb-input" data-branch="${escapedBranch}" data-key="${escapedKey}" value="${escapedHex}" maxlength="8" spellcheck="false" />
   <span class="sliders">
-    <label>R<input type="range" class="channel-slider" min="0" max="255" value="${r}" /></label>
-    <label>G<input type="range" class="channel-slider" min="0" max="255" value="${g}" /></label>
-    <label>B<input type="range" class="channel-slider" min="0" max="255" value="${b}" /></label>
+    ${sliders}
   </span>
 </li>`
     })

@@ -12,12 +12,12 @@ import {
   loadColorRegistry,
   saveColorData,
   withRemovedLeaf,
-  withUpdatedLeafRgb,
+  withUpdatedLeafColor,
 } from './colorData.js'
 import { isWebviewMessage } from './webviewMessages.js'
 import { renderBranchesHtml, renderLeavesHtml } from './webviewRender.js'
 
-const RGB_PATTERN = /^[0-9a-f]{6}$/i
+const HEX_PATTERN = /^[0-9a-f]{8}$/i
 
 let colorBranchesPanel: vscode.WebviewPanel | undefined
 let currentColorSource: unknown
@@ -100,14 +100,14 @@ async function handleWebviewMessage(
       // No re-render: the webview already updated its own swatch/input
       // locally, and regenerating the HTML here would blow away the
       // input's focus/cursor mid-typing. Just persist the edit.
-      if (!RGB_PATTERN.test(message.rgb)) {
+      if (!HEX_PATTERN.test(message.hex)) {
         return
       }
-      const updated = withUpdatedLeafRgb(
+      const updated = withUpdatedLeafColor(
         currentColorSource,
         message.branch,
         message.key,
-        message.rgb
+        message.hex
       )
       try {
         await saveColorData(context, updated)
