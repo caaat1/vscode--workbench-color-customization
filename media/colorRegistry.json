@@ -359,12 +359,36 @@
   ],
   "charts": [
     {
+      "name": "blue",
+      "description": "The blue color used in chart visualizations."
+    },
+    {
+      "name": "foreground",
+      "description": "The foreground color used in charts."
+    },
+    {
       "name": "green",
       "description": "The green color used in chart visualizations."
     },
     {
+      "name": "lines",
+      "description": "The color used for horizontal lines in charts."
+    },
+    {
+      "name": "orange",
+      "description": "The orange color used in chart visualizations."
+    },
+    {
       "name": "purple",
       "description": "The purple color used in chart visualizations."
+    },
+    {
+      "name": "red",
+      "description": "The red color used in chart visualizations."
+    },
+    {
+      "name": "yellow",
+      "description": "The yellow color used in chart visualizations."
     }
   ],
   "chat": [
@@ -373,8 +397,16 @@
       "description": "The background color of a chat avatar."
     },
     {
+      "name": "avatarForeground",
+      "description": "The foreground color of a chat avatar."
+    },
+    {
       "name": "checkpointSeparator",
       "description": "Chat checkpoint separator color."
+    },
+    {
+      "name": "editedFileForeground",
+      "description": "The foreground color of a chat edited file in the edited file list."
     },
     {
       "name": "inputWorkingBorderColor1",
@@ -410,6 +442,11 @@
       "description": "The border color of a chat request."
     },
     {
+      "name": "requestBubbleBackground",
+      "description": "Background color of the chat request bubble.",
+      "needsTransparency": true
+    },
+    {
       "name": "requestBubbleHoverBackground",
       "description": "Background color of the chat request bubble on hover.",
       "needsTransparency": true
@@ -433,6 +470,36 @@
       "needsTransparency": true
     }
   ],
+  "checkbox": [
+    {
+      "name": "background",
+      "description": "Background color of checkbox widget."
+    },
+    {
+      "name": "border",
+      "description": "Border color of checkbox widget."
+    },
+    {
+      "name": "disabled.background",
+      "description": "Background of a disabled checkbox."
+    },
+    {
+      "name": "disabled.foreground",
+      "description": "Foreground of a disabled checkbox."
+    },
+    {
+      "name": "foreground",
+      "description": "Foreground color of checkbox widget."
+    },
+    {
+      "name": "selectBackground",
+      "description": "Background color of checkbox widget when the element it's in is selected."
+    },
+    {
+      "name": "selectBorder",
+      "description": "Border color of checkbox widget when the element it's in is selected."
+    }
+  ],
   "commandCenter": [
     {
       "name": "activeBackground",
@@ -443,12 +510,33 @@
       "description": "Active border color of the command center"
     },
     {
+      "name": "activeForeground",
+      "description": "Active foreground color of the command center"
+    },
+    {
       "name": "background",
       "description": "Background color of the command center"
     },
     {
       "name": "border",
       "description": "Border color of the command center"
+    },
+    {
+      "name": "debuggingBackground",
+      "description": "Command center background color when a program is being debugged",
+      "needsTransparency": true
+    },
+    {
+      "name": "foreground",
+      "description": "Foreground color of the command center"
+    },
+    {
+      "name": "inactiveBorder",
+      "description": "Border color of the command center when the window is inactive"
+    },
+    {
+      "name": "inactiveForeground",
+      "description": "Foreground color of the command center when the window is inactive"
     }
   ],
   "commentsView": [
