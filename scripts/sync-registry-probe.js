@@ -13,7 +13,7 @@ const PLACEHOLDER = '#ff00ffff'
 const registry = JSON.parse(readFileSync(registryPath, 'utf8'))
 const knownKeys = new Set()
 for (const [branch, leaves] of Object.entries(registry)) {
-  for (const leaf of leaves) knownKeys.add(`${branch}.${leaf}`)
+  for (const leaf of leaves) knownKeys.add(`${branch}.${leaf.name}`)
 }
 
 let pendingKeys = []

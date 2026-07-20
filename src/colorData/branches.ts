@@ -1,5 +1,5 @@
 import { splitHex } from './hex.js'
-import type { ColorRegistry } from './registry.js'
+import type { ColorRegistry, LeafMeta } from './registry.js'
 
 export interface LeafColor {
   key: string
@@ -44,7 +44,7 @@ export function extractBranches(
 export function getBranchLeaves(
   source: unknown,
   branch: string,
-  registryLeafKeys: string[] = []
+  registryLeaves: LeafMeta[] = []
 ): LeafColor[] {
   const record =
     typeof source === 'object' && source !== null
@@ -59,7 +59,10 @@ export function getBranchLeaves(
       )
       .map(([key, hex]): [string, string] => [key.slice(prefix.length), hex])
   )
-  const allKeys = new Set([...setValues.keys(), ...registryLeafKeys])
+  const allKeys = new Set([
+    ...setValues.keys(),
+    ...registryLeaves.map((leaf): string => leaf.name),
+  ])
   return [...allKeys].sort().map((key): LeafColor => {
     const hex = setValues.get(key)
     return hex === undefined
