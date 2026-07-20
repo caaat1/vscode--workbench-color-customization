@@ -25,7 +25,7 @@
     "resolveJsonModule": true,
     "rootDir": "./",
     "types": ["node"],
-    "typeRoots": ["src/types", "./node_modules/@types"],
+    "typeRoots": ["types", "./node_modules/@types"],
 
     // Emit
 
@@ -73,5 +73,5 @@
     "node_modules",
     "out"
   ],
-  "include": ["src", "test"]
+  "include": ["src", "test", "types"]
 }
