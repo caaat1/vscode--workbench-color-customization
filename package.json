@@ -90,6 +90,9 @@
     ],
     "*.{json,md,yml,yaml}": [
       "prettier --write"
+    ],
+    "media/colorRegistry.json": [
+      "node scripts/sync-registry-probe.js"
     ]
   },
   "main": "./out/extension.cjs",
@@ -117,6 +120,7 @@
     "package": "vsce package --out dist/vsix/",
     "package:bump": "npm version patch --no-git-tag-version && npm run package",
     "prepare": "husky",
+    "probe:sync": "node scripts/sync-registry-probe.js",
     "type-check": "tsc --noEmit",
     "validate": "npm run type-check && npm run lint:src && npm run lint:public && npm run format:check",
     "validate:fix": "npm run type-check && npm run lint:src:fix && npm run lint:public:fix && npm run format:write",

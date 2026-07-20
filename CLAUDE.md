@@ -10,6 +10,7 @@ GUI for editing VS Code's workbench.colorCustomizations.
 - `npm run compile` / `npm run compile:production` — one-shot esbuild bundle (dev / minified)
 - `npm run package:bump` — patch-bump the version (no git commit/tag) then package; use this for every test install so the Extensions view visibly shows which build is running. `npm run package` alone (no bump) is for a deliberate release only.
 - `npm run lint:src:fix` — lint with autofix over `./src`
+- `npm run probe:sync` — regenerate `-registry-probe/.vscode/settings.json` from the current `media/colorRegistry.json`; also runs automatically pre-commit (via `lint-staged`) whenever `colorRegistry.json` is staged, so the probe file can't silently drift stale. Preserves any hand-added keys not yet in the registry as a "Pending" section rather than deleting them — see `scripts/sync-registry-probe.js`.
 
 ## Conventions
 
