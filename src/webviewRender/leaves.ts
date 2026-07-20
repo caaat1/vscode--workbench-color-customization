@@ -11,6 +11,12 @@ const CHANNEL_LABELS = ['R', 'G', 'B', 'A']
 // visible slider instead of living unseen in a data attribute.
 const UNSET_HEX = '000000ff'
 
+// VS Code's own wording for its needsTransparency flag (confirmed against a
+// real hover in the installed IDE) — not per-leaf data, just the fixed
+// message VS Code itself shows for any color carrying that flag.
+const TRANSPARENCY_HINT =
+  'This color must be transparent or it will obscure content'
+
 function hexToChannels(hex: string): number[] {
   const normalized = /^[0-9a-fA-F]{8}$/.test(hex) ? hex : UNSET_HEX
   return Array.from(CHANNEL_LABELS, (_unused, index): number => {
@@ -57,8 +63,11 @@ export function renderLeavesHtml(
             `<label>${CHANNEL_LABELS.at(index)}<input type="range" class="channel-slider" min="0" max="255" value="${value}" /></label>`
         )
         .join('\n    ')
+      const transparencyHint = leaf.needsTransparency
+        ? ` <span class="transparency-hint" title="${escapeHtml(TRANSPARENCY_HINT)}">ⓘ</span>`
+        : ''
       return `<li${liClass}>
-  <span class="swatch"${swatchStyle}></span>${escapedKey}:
+  <span class="swatch"${swatchStyle}></span>${escapedKey}:${transparencyHint}
   <input type="text" class="rgb-input" data-branch="${escapedBranch}" data-key="${escapedKey}" value="${escapedHex}" maxlength="8" spellcheck="false" />
   <span class="sliders">
     ${sliders}

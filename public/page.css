@@ -38,8 +38,8 @@ li {
 .clickable {
   cursor: pointer;
 }
-.clickable:hover,
-.clickable:focus {
+.clickable:focus,
+.clickable:hover {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
 }
@@ -82,8 +82,8 @@ li {
   padding-right: var(--collapse-all-padding-horizontal);
   padding-top: var(--collapse-all-padding-vertical);
 }
-#collapse-all:hover,
-#collapse-all:focus {
+#collapse-all:focus,
+#collapse-all:hover {
   background-color: var(
     --vscode-button-secondaryHoverBackground,
     var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
@@ -99,8 +99,8 @@ li {
   padding-right: 0;
   padding-top: var(--letter-group-summary-padding-vertical);
 }
-.letter-group summary:hover,
-.letter-group summary:focus {
+.letter-group summary:focus,
+.letter-group summary:hover {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
 }
@@ -117,16 +117,8 @@ li {
 
 /* Leaves list: swatch, hex input, unset state */
 
-.swatch {
-  border-color: var(--widget-border);
-  border-radius: var(--radius);
-  border-style: solid;
-  border-width: var(--border-width);
-  display: inline-block;
-  height: var(--swatch-size);
-  margin-right: 0.5em;
-  vertical-align: middle;
-  width: var(--swatch-size);
+li.unset {
+  opacity: 0.5;
 }
 .rgb-input {
   --rgb-input-padding-horizontal: 0.3em;
@@ -155,8 +147,20 @@ li {
   animation-duration: 0.3s;
   animation-name: rgbInputShake;
 }
-li.unset {
-  opacity: 0.5;
+.swatch {
+  border-color: var(--widget-border);
+  border-radius: var(--radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  display: inline-block;
+  height: var(--swatch-size);
+  margin-right: 0.5em;
+  vertical-align: middle;
+  width: var(--swatch-size);
+}
+.transparency-hint {
+  color: var(--muted-foreground);
+  cursor: help;
 }
 
 /* Leaves list: R/G/B/A sliders */

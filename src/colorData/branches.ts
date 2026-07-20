@@ -6,6 +6,7 @@ export interface LeafColor {
   rgb: string
   alpha: string
   isSet: boolean
+  needsTransparency: boolean
 }
 
 export interface BranchSummary {
@@ -59,15 +60,16 @@ export function getBranchLeaves(
       )
       .map(([key, hex]): [string, string] => [key.slice(prefix.length), hex])
   )
-  const allKeys = new Set([
-    ...setValues.keys(),
-    ...registryLeaves.map((leaf): string => leaf.name),
-  ])
+  const metaByName = new Map(
+    registryLeaves.map((leaf): [string, LeafMeta] => [leaf.name, leaf])
+  )
+  const allKeys = new Set([...setValues.keys(), ...metaByName.keys()])
   return [...allKeys].sort().map((key): LeafColor => {
     const hex = setValues.get(key)
+    const needsTransparency = metaByName.get(key)?.needsTransparency ?? false
     return hex === undefined
-      ? { key, rgb: '', alpha: '', isSet: false }
-      : { key, isSet: true, ...splitHex(hex) }
+      ? { key, rgb: '', alpha: '', isSet: false, needsTransparency }
+      : { key, isSet: true, needsTransparency, ...splitHex(hex) }
   })
 }
 
