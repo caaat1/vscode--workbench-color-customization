@@ -66,8 +66,12 @@ export function renderLeavesHtml(
       const transparencyHint = leaf.needsTransparency
         ? ` <span class="transparency-hint" title="${escapeHtml(TRANSPARENCY_HINT)}">ⓘ</span>`
         : ''
+      const deprecationHint =
+        leaf.deprecationMessage === undefined
+          ? ''
+          : ` <span class="deprecation-hint" title="${escapeHtml(leaf.deprecationMessage)}">⚠</span>`
       return `<li${liClass}>
-  <span class="swatch"${swatchStyle}></span>${escapedKey}:${transparencyHint}
+  <span class="swatch"${swatchStyle}></span>${escapedKey}:${transparencyHint}${deprecationHint}
   <input type="text" class="rgb-input" data-branch="${escapedBranch}" data-key="${escapedKey}" value="${escapedHex}" maxlength="8" spellcheck="false" />
   <span class="sliders">
     ${sliders}

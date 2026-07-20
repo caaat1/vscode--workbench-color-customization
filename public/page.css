@@ -4,6 +4,10 @@
   --muted-foreground: var(--vscode-descriptionForeground, oklch(68.3% 0 0 / 1));
   --radius: calc(var(--base-unit) * 1);
   --swatch-size: calc(var(--base-unit) * 7);
+  --warning-color: var(
+    --vscode-inputValidation-warningBorder,
+    oklch(74% 0.152 92.8 / 1)
+  );
   --widget-border: var(--vscode-widget-border, oklch(35.6% 0 0 / 1));
 }
 
@@ -50,10 +54,7 @@ li {
     --vscode-inputValidation-warningBackground,
     oklch(0% 0 0 / 0)
   );
-  border-color: var(
-    --vscode-inputValidation-warningBorder,
-    oklch(74% 0.152 92.8 / 1)
-  );
+  border-color: var(--warning-color);
   border-radius: var(--radius);
   border-style: solid;
   border-width: var(--border-width);
@@ -161,6 +162,10 @@ li.unset {
   margin-right: 0.5em;
   vertical-align: middle;
   width: var(--swatch-size);
+}
+.deprecation-hint {
+  color: var(--warning-color);
+  cursor: help;
 }
 .transparency-hint {
   color: var(--muted-foreground);

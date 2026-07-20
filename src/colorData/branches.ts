@@ -7,6 +7,7 @@ export interface LeafColor {
   alpha: string
   isSet: boolean
   needsTransparency: boolean
+  deprecationMessage?: string
 }
 
 export interface BranchSummary {
@@ -66,10 +67,30 @@ export function getBranchLeaves(
   const allKeys = new Set([...setValues.keys(), ...metaByName.keys()])
   return [...allKeys].sort().map((key): LeafColor => {
     const hex = setValues.get(key)
-    const needsTransparency = metaByName.get(key)?.needsTransparency ?? false
+    const meta = metaByName.get(key)
+    const needsTransparency = meta?.needsTransparency ?? false
+    // exactOptionalPropertyTypes forbids assigning `undefined` to an
+    // optional field directly — spread it in only when it's really there.
+    const deprecation =
+      meta?.deprecationMessage === undefined
+        ? {}
+        : { deprecationMessage: meta.deprecationMessage }
     return hex === undefined
-      ? { key, rgb: '', alpha: '', isSet: false, needsTransparency }
-      : { key, isSet: true, needsTransparency, ...splitHex(hex) }
+      ? {
+          key,
+          rgb: '',
+          alpha: '',
+          isSet: false,
+          needsTransparency,
+          ...deprecation,
+        }
+      : {
+          key,
+          isSet: true,
+          needsTransparency,
+          ...deprecation,
+          ...splitHex(hex),
+        }
   })
 }
 
