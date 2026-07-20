@@ -329,19 +329,34 @@
     "debuggingForeground",
     "focusBorder",
     "foreground",
-    "noFolderBackground",
-    "prominentBackground",
-    "prominentForeground"
+    "noFolderBackground"
   ],
   "statusBarItem": [
     "activeBackground",
     "compactHoverBackground",
     "errorBackground",
+    "errorForeground",
+    "errorHoverBackground",
+    "errorHoverForeground",
     "focusBorder",
     "hoverBackground",
+    "hoverForeground",
+    "offlineBackground",
+    "offlineForeground",
     "offlineHoverBackground",
+    "offlineHoverForeground",
+    "prominentBackground",
+    "prominentForeground",
+    "prominentHoverBackground",
+    "prominentHoverForeground",
+    "remoteBackground",
+    "remoteForeground",
     "remoteHoverBackground",
-    "warningBackground"
+    "remoteHoverForeground",
+    "warningBackground",
+    "warningForeground",
+    "warningHoverBackground",
+    "warningHoverForeground"
   ],
   "symbolIcon": [
     "classForeground",
