@@ -19,6 +19,7 @@ eslint.config/**
 node_modules/**
 out/**/*.map
 out/**/*.tsbuildinfo
+scripts/**
 src/**
 test/**
 tsconfig.json
