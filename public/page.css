@@ -1,10 +1,10 @@
 :root {
   --base-unit: 2px;
   --border-width: calc(var(--base-unit) * 0.5);
-  --muted-foreground: var(--vscode-descriptionForeground, #999);
+  --muted-foreground: var(--vscode-descriptionForeground, oklch(68.3% 0 0 / 1));
   --radius: calc(var(--base-unit) * 1);
   --swatch-size: calc(var(--base-unit) * 7);
-  --widget-border: var(--vscode-widget-border, #3c3c3c);
+  --widget-border: var(--vscode-widget-border, oklch(35.6% 0 0 / 1));
 }
 
 /* Base */
@@ -48,9 +48,12 @@ li {
   --warning-padding-vertical: 0.5em;
   background-color: var(
     --vscode-inputValidation-warningBackground,
-    transparent
+    oklch(0% 0 0 / 0)
   );
-  border-color: var(--vscode-inputValidation-warningBorder, #cca700);
+  border-color: var(
+    --vscode-inputValidation-warningBorder,
+    oklch(74% 0.152 92.8 / 1)
+  );
   border-radius: var(--radius);
   border-style: solid;
   border-width: var(--border-width);
@@ -65,7 +68,7 @@ li {
 #collapse-all {
   --collapse-all-padding-horizontal: 0.6em;
   --collapse-all-padding-vertical: 0.2em;
-  background-color: var(--vscode-button-secondaryBackground, transparent);
+  background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
   border-color: var(--vscode-button-border, var(--widget-border));
   border-radius: var(--radius);
   border-style: solid;
@@ -83,7 +86,7 @@ li {
 #collapse-all:focus {
   background-color: var(
     --vscode-button-secondaryHoverBackground,
-    var(--vscode-button-secondaryBackground, transparent)
+    var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
   );
   outline-style: none;
 }
@@ -129,7 +132,7 @@ li {
   --rgb-input-padding-horizontal: 0.3em;
   --rgb-input-padding-vertical: 0.1em;
   background-color: var(--vscode-input-background);
-  border-color: var(--vscode-input-border, transparent);
+  border-color: var(--vscode-input-border, oklch(0% 0 0 / 0));
   border-radius: var(--radius);
   border-style: solid;
   border-width: var(--border-width);
@@ -143,7 +146,10 @@ li {
   width: 5.5em;
 }
 .rgb-input.invalid {
-  border-color: var(--vscode-inputValidation-errorBorder, #f14c4c);
+  border-color: var(
+    --vscode-inputValidation-errorBorder,
+    oklch(64.9% 0.202 24.7 / 1)
+  );
 }
 .rgb-input.shake {
   animation-duration: 0.3s;
@@ -173,7 +179,7 @@ li:focus-within .sliders {
   row-gap: 0.2em;
 }
 .channel-slider {
-  accent-color: var(--vscode-button-background, #0e639c);
+  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
   width: 4em;
 }
 
