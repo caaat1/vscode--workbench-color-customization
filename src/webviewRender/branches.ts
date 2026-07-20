@@ -2,9 +2,37 @@ import type { BranchSummary } from '../colorData.js'
 
 import { escapeHtml, renderPage } from './page.js'
 
+function renderBranchItem({ branch, isSet }: BranchSummary): string {
+  const escaped = escapeHtml(branch)
+  const liClass = isSet ? 'clickable branch' : 'clickable branch unset'
+  return `<li class="${liClass}" data-branch="${escaped}" tabindex="0" role="button">${escaped}</li>`
+}
+
+/**
+ * Branches arrive pre-sorted (see extractBranches), so same-first-letter
+ * entries are already contiguous — a single linear pass groups them
+ * without re-sorting.
+ */
+function groupByFirstLetter(
+  branches: BranchSummary[]
+): [string, BranchSummary[]][] {
+  const groups: [string, BranchSummary[]][] = []
+  for (const summary of branches) {
+    const letter = summary.branch.charAt(0).toUpperCase()
+    const currentGroup = groups.at(-1)
+    if (currentGroup?.[0] === letter) {
+      currentGroup[1].push(summary)
+    } else {
+      groups.push([letter, [summary]])
+    }
+  }
+  return groups
+}
+
 export function renderBranchesHtml(
   branches: BranchSummary[],
   scriptSrc: string,
+  styleSrc: string,
   warningMessage?: string
 ): string {
   const warningHtml =
@@ -14,14 +42,16 @@ export function renderBranchesHtml(
   const body =
     branches.length === 0
       ? `${warningHtml}<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : `${warningHtml}<h2>Color Branches</h2>\n<ul>\n${branches
-          .map(({ branch, isSet }): string => {
-            const escaped = escapeHtml(branch)
-            const liClass = isSet
-              ? 'clickable branch'
-              : 'clickable branch unset'
-            return `<li class="${liClass}" data-branch="${escaped}" tabindex="0" role="button">${escaped}</li>`
+      : `${warningHtml}<h2>Color Branches</h2>\n${groupByFirstLetter(branches)
+          .map(([letter, group]): string => {
+            const items = group.map(renderBranchItem).join('\n')
+            return `<details class="letter-group">
+<summary>${letter} <span class="count">${group.length}</span></summary>
+<ul>
+${items}
+</ul>
+</details>`
           })
-          .join('\n')}\n</ul>`
-  return renderPage('Color Branches', body, scriptSrc)
+          .join('\n')}`
+  return renderPage('Color Branches', body, scriptSrc, styleSrc)
 }
