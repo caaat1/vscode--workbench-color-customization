@@ -43,21 +43,51 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
     })
   }
 
+  const swatch = li ? li.querySelector('.swatch') : null
+
   const updatePreview = () => {
+    if (input.value === '') {
+      // Cleared deliberately, not a malformed value mid-typing — no red
+      // border for a legitimate "remove this color" gesture. Rendered the
+      // same as a genuinely-unset leaf so it doesn't look half-finished.
+      input.classList.remove('invalid')
+      if (li) {
+        li.classList.add('unset')
+      }
+      if (swatch) {
+        swatch.style.backgroundColor = ''
+      }
+      sliders.forEach((slider) => {
+        slider.value = '0'
+      })
+      return false
+    }
     const expanded = expandShorthand(input.value)
     const valid = fullPattern.test(expanded)
     input.classList.toggle('invalid', !valid)
     if (!valid) {
       return false
     }
-    const li = input.closest('li')
-    const swatch = li ? li.querySelector('.swatch') : null
+    // A previously-unset leaf just got a real value — undim the row rather
+    // than waiting for the branch to be reopened to notice.
+    if (li) {
+      li.classList.remove('unset')
+    }
     if (swatch) {
       swatch.style.backgroundColor = '#' + expanded + input.dataset.alpha
     }
     return true
   }
   const commit = () => {
+    if (input.value === '') {
+      updatePreview()
+      vscode.postMessage({
+        command: 'leafRemoved',
+        branch: input.dataset.branch,
+        key: input.dataset.key,
+      })
+      return
+    }
     if (!updatePreview()) {
       return
     }
@@ -160,20 +190,22 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
   }
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
-      // Enter blurs only when the current value is valid — reusing
-      // updatePreview()'s own check means an invalid field is never
+      // Enter blurs when the value is valid OR empty — reusing
+      // updatePreview()'s own check means a malformed field is never
       // abandoned mid-edit (no blur, .invalid styling and cursor position
-      // stay put, nothing to tab back to). When valid: in onBlurOrEnter
-      // mode that blur bubbles into the row-level focusout listener above
-      // (relatedTarget is null from a bare .blur() call, which reads as
-      // "left the row"); in immediate mode the value's already saved from
-      // the last keystroke (or is about to be, via the blur-flush above),
-      // so blurring is just the natural "done" acknowledgment. When
-      // invalid, shake instead of doing nothing visibly — the border was
-      // likely already red from typing, so a rejected Enter needs its own
-      // momentary feedback or it reads as the keypress being silently
-      // ignored.
-      if (updatePreview()) {
+      // stay put, nothing to tab back to), but a deliberately-cleared field
+      // is a complete, legitimate action (remove this color), not an error,
+      // so it blurs same as a valid one rather than shaking. When valid or
+      // empty: in onBlurOrEnter mode that blur bubbles into the row-level
+      // focusout listener above (relatedTarget is null from a bare .blur()
+      // call, which reads as "left the row"); in immediate mode the value's
+      // already saved from the last keystroke (or is about to be, via the
+      // blur-flush above), so blurring is just the natural "done"
+      // acknowledgment. Only a non-empty, malformed value shakes — the
+      // border was likely already red from typing, so a rejected Enter
+      // needs its own momentary feedback or it reads as the keypress being
+      // silently ignored.
+      if (updatePreview() || input.value === '') {
         input.blur()
       } else {
         shake()

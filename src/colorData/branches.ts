@@ -68,25 +68,62 @@ export function getBranchLeaves(
   })
 }
 
+const OPAQUE_ALPHA = 'ff'
+
+/**
+ * Updates `branch.key`'s rgb if it already exists (preserving whatever
+ * alpha it already had); adds it as a new, fully-opaque entry if it
+ * doesn't. The latter is how editing a leaf the registry knows about but
+ * the source never held a value for turns it into a real, persisted
+ * customization — `source` itself only ever contains what's actually set,
+ * same shape either way.
+ */
 export function withUpdatedLeafRgb(
   source: unknown,
   branch: string,
   key: string,
   rgb: string
 ): unknown {
-  if (typeof source !== 'object' || source === null) {
-    return source
-  }
-  const record = source as Record<string, unknown>
+  const record =
+    typeof source === 'object' && source !== null
+      ? (source as Record<string, unknown>)
+      : {}
   const fullKey = `${branch}.${key}`
+  let found = false
   const updatedEntries = Object.entries(record).map(
     ([entryKey, hex]): [string, unknown] => {
       if (entryKey !== fullKey || typeof hex !== 'string') {
         return [entryKey, hex]
       }
+      found = true
       const { alpha } = splitHex(hex)
       return [entryKey, `#${rgb}${alpha}`]
     }
   )
+  if (!found) {
+    updatedEntries.push([fullKey, `#${rgb}${OPAQUE_ALPHA}`])
+  }
   return Object.fromEntries(updatedEntries)
+}
+
+/**
+ * The opposite of adding: drops `branch.key` from `source` entirely,
+ * reverting that leaf to unset rather than storing any particular value
+ * for it. Removing a key that was never there is a harmless no-op — the
+ * filter just keeps everything unchanged.
+ */
+export function withRemovedLeaf(
+  source: unknown,
+  branch: string,
+  key: string
+): unknown {
+  const record =
+    typeof source === 'object' && source !== null
+      ? (source as Record<string, unknown>)
+      : {}
+  const fullKey = `${branch}.${key}`
+  const remainingEntries = Object.entries(record).filter(
+    ([entryKey]): boolean => entryKey !== fullKey
+  )
+  return Object.fromEntries(remainingEntries)
 }

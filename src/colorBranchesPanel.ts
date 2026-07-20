@@ -11,6 +11,7 @@ import {
   loadColorData,
   loadColorRegistry,
   saveColorData,
+  withRemovedLeaf,
   withUpdatedLeafRgb,
 } from './colorData.js'
 import { isWebviewMessage } from './webviewMessages.js'
@@ -104,6 +105,25 @@ async function handleWebviewMessage(
           error instanceof Error ? error.message : String(error)
         await vscode.window.showErrorMessage(
           `Failed to save color: ${errorMessage}`
+        )
+      }
+      return
+    }
+    case 'leafRemoved': {
+      // Same no-re-render reasoning as leafEdited above.
+      const updated = withRemovedLeaf(
+        currentColorSource,
+        message.branch,
+        message.key
+      )
+      try {
+        await saveColorData(context, updated)
+        currentColorSource = updated
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error)
+        await vscode.window.showErrorMessage(
+          `Failed to remove color: ${errorMessage}`
         )
       }
     }

@@ -14,8 +14,17 @@ export interface LeafEditedMessage {
   rgb: string
 }
 
+export interface LeafRemovedMessage {
+  command: 'leafRemoved'
+  branch: string
+  key: string
+}
+
 export type WebviewMessage =
-  BranchClickedMessage | BackClickedMessage | LeafEditedMessage
+  | BranchClickedMessage
+  | BackClickedMessage
+  | LeafEditedMessage
+  | LeafRemovedMessage
 
 export function isWebviewMessage(value: unknown): value is WebviewMessage {
   if (typeof value !== 'object' || value === null || !('command' in value)) {
@@ -35,6 +44,14 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
       typeof value.key === 'string' &&
       'rgb' in value &&
       typeof value.rgb === 'string'
+    )
+  }
+  if (value.command === 'leafRemoved') {
+    return (
+      'branch' in value &&
+      typeof value.branch === 'string' &&
+      'key' in value &&
+      typeof value.key === 'string'
     )
   }
   return false
