@@ -15,9 +15,16 @@ export interface BranchSummary {
   isSet: boolean
 }
 
+// A handful of VS Code's own color IDs have no branch at all (contrastBorder,
+// focusBorder, foreground, ...) — grouped under this reserved pseudo-branch
+// rather than each becoming its own one-leaf top-level branch. "(base)" can't
+// collide with a real branch name (none contain parentheses) and sorts
+// first, ahead of every real branch.
+export const BASE_BRANCH = '(base)'
+
 function branchOf(key: string): string {
   const dotIndex = key.indexOf('.')
-  return dotIndex === -1 ? key : key.slice(0, dotIndex)
+  return dotIndex === -1 ? BASE_BRANCH : key.slice(0, dotIndex)
 }
 
 export function extractBranches(
@@ -52,14 +59,19 @@ export function getBranchLeaves(
     typeof source === 'object' && source !== null
       ? (source as Record<string, unknown>)
       : {}
+  const isBaseBranch = branch === BASE_BRANCH
   const prefix = `${branch}.`
   const setValues = new Map(
     Object.entries(record)
       .filter(
         (pair): pair is [string, string] =>
-          pair[0].startsWith(prefix) && typeof pair[1] === 'string'
+          typeof pair[1] === 'string' &&
+          (isBaseBranch ? !pair[0].includes('.') : pair[0].startsWith(prefix))
       )
-      .map(([key, hex]): [string, string] => [key.slice(prefix.length), hex])
+      .map(([key, hex]): [string, string] => [
+        isBaseBranch ? key : key.slice(prefix.length),
+        hex,
+      ])
   )
   const metaByName = new Map(
     registryLeaves.map((leaf): [string, LeafMeta] => [leaf.name, leaf])
@@ -113,7 +125,7 @@ export function withUpdatedLeafColor(
     typeof source === 'object' && source !== null
       ? (source as Record<string, unknown>)
       : {}
-  const fullKey = `${branch}.${key}`
+  const fullKey = branch === BASE_BRANCH ? key : `${branch}.${key}`
   let found = false
   const updatedEntries = Object.entries(record).map(
     ([entryKey, value]): [string, unknown] => {
@@ -145,7 +157,7 @@ export function withRemovedLeaf(
     typeof source === 'object' && source !== null
       ? (source as Record<string, unknown>)
       : {}
-  const fullKey = `${branch}.${key}`
+  const fullKey = branch === BASE_BRANCH ? key : `${branch}.${key}`
   const remainingEntries = Object.entries(record).filter(
     ([entryKey]): boolean => entryKey !== fullKey
   )

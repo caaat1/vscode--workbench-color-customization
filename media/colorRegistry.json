@@ -1,4 +1,38 @@
 {
+  "(base)": [
+    {
+      "name": "contrastActiveBorder",
+      "description": "An extra border around active elements to separate them from others for greater contrast."
+    },
+    {
+      "name": "contrastBorder",
+      "description": "An extra border around elements to separate them from others for greater contrast."
+    },
+    {
+      "name": "descriptionForeground",
+      "description": "Foreground color for description text providing additional information, for example for a label."
+    },
+    {
+      "name": "disabledForeground",
+      "description": "Overall foreground for disabled elements. This color is only used if not overridden by a component."
+    },
+    {
+      "name": "errorForeground",
+      "description": "Overall foreground color for error messages. This color is only used if not overridden by a component."
+    },
+    {
+      "name": "focusBorder",
+      "description": "Overall border color for focused elements. This color is only used if not overridden by a component."
+    },
+    {
+      "name": "foreground",
+      "description": "Overall foreground color. This color is only used if not overridden by a component."
+    },
+    {
+      "name": "strongForeground",
+      "description": "Highest-contrast foreground color, intended for text or icons that need maximum legibility across various backgrounds. This color is only used if not overridden by a component."
+    }
+  ],
   "actionBar": [
     {
       "name": "toggledBackground",
