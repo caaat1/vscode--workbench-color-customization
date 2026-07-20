@@ -16,6 +16,7 @@ dist/**
 esbuild.js
 eslint.config.mjs
 eslint.config/**
+media/.cspell.config.yml
 node_modules/**
 out/**/*.map
 out/**/*.tsbuildinfo
