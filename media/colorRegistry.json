@@ -145,7 +145,12 @@
     "wordHighlightStrongBackground"
   ],
   "editorActiveLineNumber": ["foreground"],
-  "editorBracketHighlight": ["foreground1", "foreground2", "foreground3"],
+  "editorBracketHighlight": [
+    "foreground1",
+    "foreground2",
+    "foreground3",
+    "unexpectedBracket.foreground"
+  ],
   "editorBracketMatch": ["background", "border"],
   "editorCodeLens": ["foreground"],
   "editorCommentsWidget": ["resolvedBorder", "unresolvedBorder"],
@@ -263,6 +268,7 @@
     "currentHeaderBackground",
     "incomingHeaderBackground"
   ],
+  "mergeEditor": ["changeBase.background"],
   "minimap": ["errorHighlight", "infoHighlight", "warningHighlight"],
   "multiDiffEditor": ["border", "headerBackground"],
   "notebook": [
@@ -413,6 +419,7 @@
     "tableOddRowsBackground"
   ],
   "walkThrough": ["embeddedEditorBackground"],
+  "walkthrough": ["stepTitle.foreground"],
   "welcomePage": ["tileBackground", "tileBorder", "tileHoverBackground"],
   "widget": ["border", "shadow"],
   "window": ["activeBorder", "inactiveBorder"]
