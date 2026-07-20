@@ -31,6 +31,7 @@ function groupByFirstLetter(
 
 export function renderBranchesHtml(
   branches: BranchSummary[],
+  leafCount: number,
   scriptSrc: string,
   styleSrc: string,
   warningMessage?: string
@@ -39,10 +40,11 @@ export function renderBranchesHtml(
     warningMessage === undefined
       ? ''
       : `<p class="warning">${escapeHtml(warningMessage)}</p>\n`
+  const coverageHtml = `<p class="coverage-count">${branches.length} branches, ${leafCount} properties covered</p>\n`
   const body =
     branches.length === 0
       ? `${warningHtml}<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : `${warningHtml}<h2>Color Branches</h2>\n<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
+      : `${warningHtml}<h2>Color Branches</h2>\n${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
           branches
         )
           .map(([letter, group]): string => {

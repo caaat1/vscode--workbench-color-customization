@@ -65,6 +65,10 @@ li {
 
 /* Branches list: letter groups + collapse-all */
 
+.coverage-count {
+  color: var(--muted-foreground);
+  font-size: 0.8em;
+}
 #collapse-all {
   --collapse-all-padding-horizontal: 0.6em;
   --collapse-all-padding-vertical: 0.2em;

@@ -33,6 +33,13 @@ function getUserOnlyWarning(): string | undefined {
   return undefined
 }
 
+function countLeaves(registry: ColorRegistry): number {
+  return Object.values(registry).reduce(
+    (total, leaves): number => total + leaves.length,
+    0
+  )
+}
+
 function getPublicResourceUri(
   context: vscode.ExtensionContext,
   webview: vscode.Webview,
@@ -64,6 +71,7 @@ async function handleWebviewMessage(
       )
       colorBranchesPanel.webview.html = renderBranchesHtml(
         extractBranches(currentColorSource, currentColorRegistry),
+        countLeaves(currentColorRegistry),
         scriptSrc,
         styleSrc,
         getUserOnlyWarning()
@@ -186,6 +194,7 @@ export async function showColorBranches(
     )
     colorBranchesPanel.webview.html = renderBranchesHtml(
       branches,
+      countLeaves(currentColorRegistry),
       scriptSrc,
       styleSrc,
       getUserOnlyWarning()
