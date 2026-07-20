@@ -57,6 +57,7 @@
     "foreground"
   ],
   "breadcrumbPicker": ["background"],
+  "browser": ["border"],
   "button": [
     "background",
     "border",
