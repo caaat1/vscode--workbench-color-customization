@@ -10,7 +10,7 @@ import * as vscode from 'vscode'
  */
 export type ColorRegistry = Record<string, string[]>
 
-const REGISTRY_FILE_SEGMENTS = ['media', 'colorRegistry.sample.json']
+const REGISTRY_FILE_SEGMENTS = ['media', 'colorRegistry.json']
 
 function isStringArray(value: unknown): value is string[] {
   return (

@@ -1,0 +1,103 @@
+{
+  "actionBar": ["toggledBackground"],
+  "activeSessionView": ["background", "foreground"],
+  "activityBar": [
+    "activeBackground",
+    "activeBorder",
+    "activeFocusBorder",
+    "background",
+    "border",
+    "dropBorder",
+    "foreground",
+    "inactiveForeground"
+  ],
+  "activityBarBadge": ["background", "foreground"],
+  "activityBarTop": [
+    "activeBackground",
+    "activeBorder",
+    "background",
+    "dropBorder",
+    "foreground",
+    "inactiveForeground"
+  ],
+  "activityErrorBadge": ["background", "foreground"],
+  "activityWarningBadge": ["background", "foreground"],
+  "agentFeedbackEditorWidget": ["background", "border"],
+  "agentFeedbackInputWidget": ["border"],
+  "agentSessionReadIndicator": ["foreground"],
+  "agentSessionSelectedBadge": ["border"],
+  "agentSessionSelectedUnfocusedBadge": ["border"],
+  "agentStatusIndicator": ["background"],
+  "agents": ["background"],
+  "agentsBadge": ["background", "foreground"],
+  "agentsChatInput": [
+    "background",
+    "border",
+    "focusBorder",
+    "foreground",
+    "placeholderForeground"
+  ],
+  "agentsGradient": ["tintColor"],
+  "agentsNewSessionButton": [
+    "background",
+    "border",
+    "foreground",
+    "hoverBackground"
+  ],
+  "agentsPanel": ["background", "border", "foreground"],
+  "agentsUnreadBadge": ["background", "foreground"],
+  "agentsUpdateButton": ["downloadedBackground", "downloadingBackground"],
+  "agentsVoice": ["speakingBackground", "speakingForeground"],
+  "badge": ["background", "foreground"],
+  "banner": ["background", "foreground", "iconForeground"],
+  "breadcrumb": [
+    "activeSelectionForeground",
+    "background",
+    "focusForeground",
+    "foreground"
+  ],
+  "breadcrumbPicker": ["background"],
+  "button": [
+    "background",
+    "border",
+    "foreground",
+    "hoverBackground",
+    "secondaryBackground",
+    "secondaryBorder",
+    "secondaryForeground",
+    "secondaryHoverBackground",
+    "separator"
+  ],
+  "editorGroupHeader": [
+    "border",
+    "noTabsBackground",
+    "tabsBackground",
+    "tabsBorder"
+  ],
+  "sideBar": ["background", "border", "foreground"],
+  "statusBar": [
+    "background",
+    "border",
+    "debuggingBackground",
+    "debuggingForeground",
+    "foreground",
+    "noFolderBackground",
+    "prominentBackground",
+    "prominentForeground"
+  ],
+  "tab": [
+    "activeBackground",
+    "activeForeground",
+    "inactiveBackground",
+    "inactiveForeground",
+    "unfocusedActiveBackground",
+    "unfocusedInactiveBackground"
+  ],
+  "titleBar": [
+    "activeBackground",
+    "activeForeground",
+    "border",
+    "inactiveBackground",
+    "inactiveForeground"
+  ]
+}
