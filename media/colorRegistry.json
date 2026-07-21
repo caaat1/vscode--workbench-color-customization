@@ -585,16 +585,16 @@
   ],
   "debugConsole": [
     {
-      "name": "errorForeground",
-      "description": "Foreground color for error messages in debug REPL console."
+      "description": "Foreground color for error messages in debug REPL console.",
+      "name": "errorForeground"
     },
     {
       "description": "Foreground color for info messages in debug REPL console.",
       "name": "infoForeground"
     },
     {
-      "name": "sourceForeground",
-      "description": "Foreground color for source filenames in debug REPL console."
+      "description": "Foreground color for source filenames in debug REPL console.",
+      "name": "sourceForeground"
     },
     {
       "description": "Foreground color for warning messages in debug REPL console.",
@@ -603,8 +603,8 @@
   ],
   "debugConsoleInputIcon": [
     {
-      "name": "foreground",
-      "description": "Foreground color for debug console input marker icon."
+      "description": "Foreground color for debug console input marker icon.",
+      "name": "foreground"
     }
   ],
   "debugExceptionWidget": [
@@ -613,8 +613,8 @@
       "name": "background"
     },
     {
-      "name": "border",
-      "description": "Exception widget border color."
+      "description": "Exception widget border color.",
+      "name": "border"
     }
   ],
   "debugIcon": [
@@ -623,20 +623,20 @@
       "name": "breakpointCurrentStackframeForeground"
     },
     {
-      "name": "breakpointDisabledForeground",
-      "description": "Icon color for disabled breakpoints."
+      "description": "Icon color for disabled breakpoints.",
+      "name": "breakpointDisabledForeground"
     },
     {
-      "name": "breakpointForeground",
-      "description": "Icon color for breakpoints."
+      "description": "Icon color for breakpoints.",
+      "name": "breakpointForeground"
     },
     {
-      "name": "breakpointStackframeForeground",
-      "description": "Icon color for all breakpoint stack frames."
+      "description": "Icon color for all breakpoint stack frames.",
+      "name": "breakpointStackframeForeground"
     },
     {
-      "name": "breakpointUnverifiedForeground",
-      "description": "Icon color for unverified breakpoints."
+      "description": "Icon color for unverified breakpoints.",
+      "name": "breakpointUnverifiedForeground"
     },
     {
       "description": "Debug toolbar icon for continue.",
@@ -715,8 +715,8 @@
       "name": "background"
     },
     {
-      "name": "border",
-      "description": "Debug toolbar border color."
+      "description": "Debug toolbar border color.",
+      "name": "border"
     }
   ],
   "debugView": [
@@ -729,16 +729,16 @@
       "name": "exceptionLabelForeground"
     },
     {
-      "name": "stateLabelBackground",
-      "description": "Background color for a label in the CALL STACK view showing the current session's or thread's state."
+      "description": "Background color for a label in the CALL STACK view showing the current session's or thread's state.",
+      "name": "stateLabelBackground"
     },
     {
-      "name": "stateLabelForeground",
-      "description": "Foreground color for a label in the CALL STACK view showing the current session's or thread's state."
+      "description": "Foreground color for a label in the CALL STACK view showing the current session's or thread's state.",
+      "name": "stateLabelForeground"
     },
     {
-      "name": "valueChangedHighlight",
-      "description": "Color used to highlight value changes in the debug views (ie. in the Variables view)."
+      "description": "Color used to highlight value changes in the debug views (ie. in the Variables view).",
+      "name": "valueChangedHighlight"
     }
   ],
   "diffEditor": [
@@ -765,12 +765,12 @@
       "name": "insertedTextBorder"
     },
     {
-      "name": "move.border",
-      "description": "The border color for text that got moved in the diff editor."
+      "description": "The border color for text that got moved in the diff editor.",
+      "name": "move.border"
     },
     {
-      "name": "moveActive.border",
-      "description": "The active border color for text that got moved in the diff editor."
+      "description": "The active border color for text that got moved in the diff editor.",
+      "name": "moveActive.border"
     },
     {
       "description": "Background color for lines that got removed. The color must not be opaque so as not to hide underlying decorations.",
@@ -791,12 +791,12 @@
       "name": "unchangedCodeBackground"
     },
     {
-      "name": "unchangedRegionBackground",
-      "description": "The background color of unchanged blocks in the diff editor."
+      "description": "The background color of unchanged blocks in the diff editor.",
+      "name": "unchangedRegionBackground"
     },
     {
-      "name": "unchangedRegionForeground",
-      "description": "The foreground color of unchanged blocks in the diff editor."
+      "description": "The foreground color of unchanged blocks in the diff editor.",
+      "name": "unchangedRegionForeground"
     },
     {
       "description": "The color of the shadow around unchanged region widgets.",
@@ -805,22 +805,22 @@
   ],
   "diffEditorGutter": [
     {
-      "name": "insertedLineBackground",
-      "description": "Background color for the margin where lines got inserted."
+      "description": "Background color for the margin where lines got inserted.",
+      "name": "insertedLineBackground"
     },
     {
-      "name": "removedLineBackground",
-      "description": "Background color for the margin where lines got removed."
+      "description": "Background color for the margin where lines got removed.",
+      "name": "removedLineBackground"
     }
   ],
   "diffEditorOverview": [
     {
-      "name": "insertedForeground",
-      "description": "Diff overview ruler foreground for inserted content."
+      "description": "Diff overview ruler foreground for inserted content.",
+      "name": "insertedForeground"
     },
     {
-      "name": "removedForeground",
-      "description": "Diff overview ruler foreground for removed content."
+      "description": "Diff overview ruler foreground for removed content.",
+      "name": "removedForeground"
     }
   ],
   "dropdown": [
@@ -843,6 +843,40 @@
   ],
   "editor": [
     {
+      "description": "Editor background color.",
+      "name": "background"
+    },
+    {
+      "description": "The border color for an IME composition.",
+      "name": "compositionBorder"
+    },
+    {
+      "description": "Color of the current search match.",
+      "name": "findMatchBackground"
+    },
+    {
+      "description": "Border color of the current search match.",
+      "name": "findMatchBorder"
+    },
+    {
+      "description": "Text color of the current search match.",
+      "name": "findMatchForeground"
+    },
+    {
+      "description": "Color of the other search matches. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "findMatchHighlightBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Border color of the other search matches.",
+      "name": "findMatchHighlightBorder"
+    },
+    {
+      "description": "Foreground color of the other search matches.",
+      "name": "findMatchHighlightForeground",
+      "needsTransparency": true
+    },
+    {
       "description": "Color of the range limiting the search. The color must not be opaque so as not to hide underlying decorations.",
       "name": "findRangeHighlightBackground",
       "needsTransparency": true
@@ -857,8 +891,43 @@
       "name": "focusedStackFrameHighlightBackground"
     },
     {
+      "description": "Background color behind folded ranges. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "foldBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Color of the collapsed text after the first line of a folded range.",
+      "name": "foldPlaceholderForeground"
+    },
+    {
+      "description": "Editor default foreground color.",
+      "name": "foreground"
+    },
+    {
+      "description": "Highlight below the word for which a hover is shown. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "hoverHighlightBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Background color for the highlight of line at the cursor position when the editor is not focused.",
+      "name": "inactiveLineHighlightBackground"
+    },
+    {
+      "description": "Color of the selection in an inactive editor. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "inactiveSelectionBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Color for the debug inline value background.",
+      "name": "inlineValuesBackground"
+    },
+    {
       "description": "Color for the debug inline value text.",
       "name": "inlineValuesForeground"
+    },
+    {
+      "description": "Background color for the highlight of line at the cursor position.",
+      "name": "lineHighlightBackground"
     },
     {
       "description": "Background color for the border around the line at the cursor position.",
@@ -867,6 +936,10 @@
     {
       "description": "Background color when the editor auto renames on type.",
       "name": "linkedEditingBackground"
+    },
+    {
+      "description": "Foreground color of the placeholder text in the editor.",
+      "name": "placeholder.foreground"
     },
     {
       "description": "Background color of highlighted ranges, like by quick open and find features. The color must not be opaque so as not to hide underlying decorations.",
@@ -878,12 +951,37 @@
       "name": "rangeHighlightBorder"
     },
     {
+      "description": "Color of the editor selection.",
+      "name": "selectionBackground"
+    },
+    {
+      "description": "Color of the selected text for high contrast.",
+      "name": "selectionForeground"
+    },
+    {
+      "description": "Color for regions with the same content as the selection. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "selectionHighlightBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Border color for regions with the same content as the selection.",
+      "name": "selectionHighlightBorder"
+    },
+    {
+      "description": "Highlight background color of the final tabstop of a snippet.",
+      "name": "snippetFinalTabstopHighlightBackground"
+    },
+    {
       "description": "Highlight border color of the final tabstop of a snippet.",
       "name": "snippetFinalTabstopHighlightBorder"
     },
     {
       "description": "Highlight background color of a snippet tabstop.",
       "name": "snippetTabstopHighlightBackground"
+    },
+    {
+      "description": "Highlight border color of a snippet tabstop.",
+      "name": "snippetTabstopHighlightBorder"
     },
     {
       "description": "Background color for the highlight of line at the top stack frame position.",
@@ -904,9 +1002,44 @@
       "needsTransparency": true
     },
     {
+      "description": "Border color of a symbol during read-access, like reading a variable.",
+      "name": "wordHighlightBorder"
+    },
+    {
       "description": "Background color of a symbol during write-access, like writing to a variable. The color must not be opaque so as not to hide underlying decorations.",
       "name": "wordHighlightStrongBackground",
       "needsTransparency": true
+    },
+    {
+      "description": "Border color of a symbol during write-access, like writing to a variable.",
+      "name": "wordHighlightStrongBorder"
+    },
+    {
+      "description": "Background color of a textual occurrence for a symbol. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "wordHighlightTextBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Border color of a textual occurrence for a symbol.",
+      "name": "wordHighlightTextBorder"
+    }
+  ],
+  "editorActionList": [
+    {
+      "description": "Action List background color.",
+      "name": "background"
+    },
+    {
+      "description": "Action List background color for the focused item.",
+      "name": "focusBackground"
+    },
+    {
+      "description": "Action List foreground color for the focused item.",
+      "name": "focusForeground"
+    },
+    {
+      "description": "Action List foreground color.",
+      "name": "foreground"
     }
   ],
   "editorActiveLineNumber": [
@@ -930,6 +1063,18 @@
       "name": "foreground3"
     },
     {
+      "description": "Foreground color of brackets (4). Requires enabling bracket pair colorization.",
+      "name": "foreground4"
+    },
+    {
+      "description": "Foreground color of brackets (5). Requires enabling bracket pair colorization.",
+      "name": "foreground5"
+    },
+    {
+      "description": "Foreground color of brackets (6). Requires enabling bracket pair colorization.",
+      "name": "foreground6"
+    },
+    {
       "description": "Foreground color of unexpected brackets.",
       "name": "unexpectedBracket.foreground"
     }
@@ -942,6 +1087,60 @@
     {
       "description": "Color for matching brackets boxes",
       "name": "border"
+    },
+    {
+      "description": "Foreground color for matching brackets",
+      "name": "foreground"
+    }
+  ],
+  "editorBracketPairGuide": [
+    {
+      "description": "Background color of active bracket pair guides (1). Requires enabling bracket pair guides.",
+      "name": "activeBackground1"
+    },
+    {
+      "description": "Background color of active bracket pair guides (2). Requires enabling bracket pair guides.",
+      "name": "activeBackground2"
+    },
+    {
+      "description": "Background color of active bracket pair guides (3). Requires enabling bracket pair guides.",
+      "name": "activeBackground3"
+    },
+    {
+      "description": "Background color of active bracket pair guides (4). Requires enabling bracket pair guides.",
+      "name": "activeBackground4"
+    },
+    {
+      "description": "Background color of active bracket pair guides (5). Requires enabling bracket pair guides.",
+      "name": "activeBackground5"
+    },
+    {
+      "description": "Background color of active bracket pair guides (6). Requires enabling bracket pair guides.",
+      "name": "activeBackground6"
+    },
+    {
+      "description": "Background color of inactive bracket pair guides (1). Requires enabling bracket pair guides.",
+      "name": "background1"
+    },
+    {
+      "description": "Background color of inactive bracket pair guides (2). Requires enabling bracket pair guides.",
+      "name": "background2"
+    },
+    {
+      "description": "Background color of inactive bracket pair guides (3). Requires enabling bracket pair guides.",
+      "name": "background3"
+    },
+    {
+      "description": "Background color of inactive bracket pair guides (4). Requires enabling bracket pair guides.",
+      "name": "background4"
+    },
+    {
+      "description": "Background color of inactive bracket pair guides (5). Requires enabling bracket pair guides.",
+      "name": "background5"
+    },
+    {
+      "description": "Background color of inactive bracket pair guides (6). Requires enabling bracket pair guides.",
+      "name": "background6"
     }
   ],
   "editorCodeLens": [
@@ -951,6 +1150,18 @@
     }
   ],
   "editorCommentsWidget": [
+    {
+      "description": "Color of background for currently selected or hovered comment range.",
+      "name": "rangeActiveBackground"
+    },
+    {
+      "description": "Color of background for comment ranges.",
+      "name": "rangeBackground"
+    },
+    {
+      "description": "Background color for comment reply input box.",
+      "name": "replyInputBackground"
+    },
     {
       "description": "Color of borders and arrow for resolved comments.",
       "name": "resolvedBorder"
@@ -962,11 +1173,20 @@
   ],
   "editorCursor": [
     {
+      "description": "The background color of the editor cursor. Allows customizing the color of a character overlapped by a block cursor.",
+      "name": "background"
+    },
+    {
       "description": "Color of the editor cursor.",
       "name": "foreground"
     }
   ],
   "editorError": [
+    {
+      "description": "Background color of error text in the editor. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "background",
+      "needsTransparency": true
+    },
     {
       "description": "If set, color of double underlines for errors in the editor.",
       "name": "border"
@@ -977,6 +1197,10 @@
     }
   ],
   "editorGhostText": [
+    {
+      "description": "Background color of the ghost text in the editor.",
+      "name": "background"
+    },
     {
       "description": "Border color of ghost text in the editor.",
       "name": "border"
@@ -996,8 +1220,20 @@
       "name": "dropBackground"
     },
     {
+      "description": "Background color of text shown over editors when dragging files. This text informs the user that they can hold shift to drop into the editor.",
+      "name": "dropIntoPromptBackground"
+    },
+    {
       "description": "Border color of text shown over editors when dragging files. This text informs the user that they can hold shift to drop into the editor.",
       "name": "dropIntoPromptBorder"
+    },
+    {
+      "description": "Foreground color of text shown over editors when dragging files. This text informs the user that they can hold shift to drop into the editor.",
+      "name": "dropIntoPromptForeground"
+    },
+    {
+      "description": "Background color of an empty editor group. Editor groups are the containers of editors.",
+      "name": "emptyBackground"
     },
     {
       "description": "Border color of an empty editor group that is focused. Editor groups are the containers of editors.",
@@ -1032,6 +1268,14 @@
       "name": "addedSecondaryBackground"
     },
     {
+      "description": "Background color of the editor gutter. The gutter contains the glyph margins and the line numbers.",
+      "name": "background"
+    },
+    {
+      "description": "Editor gutter decoration color for commenting glyphs for comment threads with draft comments.",
+      "name": "commentDraftGlyphForeground"
+    },
+    {
       "description": "Editor gutter decoration color for commenting glyphs.",
       "name": "commentGlyphForeground"
     },
@@ -1040,8 +1284,20 @@
       "name": "commentRangeForeground"
     },
     {
+      "description": "Editor gutter decoration color for commenting glyphs for unresolved comment threads.",
+      "name": "commentUnresolvedGlyphForeground"
+    },
+    {
+      "description": "Editor gutter background color for lines that are deleted.",
+      "name": "deletedBackground"
+    },
+    {
       "description": "Editor gutter secondary background color for lines that are deleted.",
       "name": "deletedSecondaryBackground"
+    },
+    {
+      "description": "Color of the folding control in the editor gutter.",
+      "name": "foldingControlForeground"
     },
     {
       "description": "Editor gutter decoration color for gutter item background. This color should be opaque.",
@@ -1072,11 +1328,92 @@
   ],
   "editorHoverWidget": [
     {
+      "description": "Background color of the editor hover.",
+      "name": "background"
+    },
+    {
+      "description": "Border color of the editor hover.",
+      "name": "border"
+    },
+    {
+      "description": "Foreground color of the editor hover.",
+      "name": "foreground"
+    },
+    {
+      "description": "Foreground color of the active item in the parameter hint.",
+      "name": "highlightForeground"
+    },
+    {
       "description": "Background color of the editor hover status bar.",
       "name": "statusBarBackground"
     }
   ],
+  "editorIndentGuide": [
+    {
+      "deprecationMessage": "'editorIndentGuide.activeBackground' is deprecated. Use 'editorIndentGuide.activeBackground1' instead.",
+      "description": "Color of the active editor indentation guides.",
+      "name": "activeBackground"
+    },
+    {
+      "description": "Color of the active editor indentation guides (1).",
+      "name": "activeBackground1"
+    },
+    {
+      "description": "Color of the active editor indentation guides (2).",
+      "name": "activeBackground2"
+    },
+    {
+      "description": "Color of the active editor indentation guides (3).",
+      "name": "activeBackground3"
+    },
+    {
+      "description": "Color of the active editor indentation guides (4).",
+      "name": "activeBackground4"
+    },
+    {
+      "description": "Color of the active editor indentation guides (5).",
+      "name": "activeBackground5"
+    },
+    {
+      "description": "Color of the active editor indentation guides (6).",
+      "name": "activeBackground6"
+    },
+    {
+      "deprecationMessage": "'editorIndentGuide.background' is deprecated. Use 'editorIndentGuide.background1' instead.",
+      "description": "Color of the editor indentation guides.",
+      "name": "background"
+    },
+    {
+      "description": "Color of the editor indentation guides (1).",
+      "name": "background1"
+    },
+    {
+      "description": "Color of the editor indentation guides (2).",
+      "name": "background2"
+    },
+    {
+      "description": "Color of the editor indentation guides (3).",
+      "name": "background3"
+    },
+    {
+      "description": "Color of the editor indentation guides (4).",
+      "name": "background4"
+    },
+    {
+      "description": "Color of the editor indentation guides (5).",
+      "name": "background5"
+    },
+    {
+      "description": "Color of the editor indentation guides (6).",
+      "name": "background6"
+    }
+  ],
   "editorInfo": [
+    {
+      "description": "Background color of info text in the editor. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "background",
+      "needsTransparency": true
+    },
     {
       "description": "If set, color of double underlines for infos in the editor.",
       "name": "border"
@@ -1094,11 +1431,33 @@
     {
       "description": "Foreground color of inline hints",
       "name": "foreground"
+    },
+    {
+      "description": "Background color of inline hints for parameters",
+      "name": "parameterBackground"
+    },
+    {
+      "description": "Foreground color of inline hints for parameters",
+      "name": "parameterForeground"
+    },
+    {
+      "description": "Background color of inline hints for types",
+      "name": "typeBackground"
+    },
+    {
+      "description": "Foreground color of inline hints for types",
+      "name": "typeForeground"
     }
   ],
   "editorLightBulb": [
     {
       "description": "The color used for the lightbulb actions icon.",
+      "name": "foreground"
+    }
+  ],
+  "editorLightBulbAi": [
+    {
+      "description": "The color used for the lightbulb AI icon.",
       "name": "foreground"
     }
   ],
@@ -1110,6 +1469,14 @@
   ],
   "editorLineNumber": [
     {
+      "description": "Color of editor active line number",
+      "name": "activeForeground"
+    },
+    {
+      "description": "Color of the final editor line when editor.renderFinalNewline is set to dimmed.",
+      "name": "dimmedForeground"
+    },
+    {
       "description": "Color of editor line numbers.",
       "name": "foreground"
     }
@@ -1118,6 +1485,12 @@
     {
       "description": "Color of active links.",
       "name": "activeForeground"
+    }
+  ],
+  "editorMarkerNavigation": [
+    {
+      "description": "Editor marker navigation widget background.",
+      "name": "background"
     }
   ],
   "editorMarkerNavigationError": [
@@ -1156,10 +1529,52 @@
       "name": "inlineChatInserted"
     }
   ],
+  "editorMultiCursor": [
+    {
+      "description": "The background color of the primary editor cursor when multiple cursors are present. Allows customizing the color of a character overlapped by a block cursor.",
+      "name": "primary.background"
+    },
+    {
+      "description": "Color of the primary editor cursor when multiple cursors are present.",
+      "name": "primary.foreground"
+    },
+    {
+      "description": "The background color of secondary editor cursors when multiple cursors are present. Allows customizing the color of a character overlapped by a block cursor.",
+      "name": "secondary.background"
+    },
+    {
+      "description": "Color of secondary editor cursors when multiple cursors are present.",
+      "name": "secondary.foreground"
+    }
+  ],
   "editorOverviewRuler": [
+    {
+      "description": "Overview ruler marker color for added content.",
+      "name": "addedForeground"
+    },
+    {
+      "description": "Background color of the editor overview ruler.",
+      "name": "background"
+    },
     {
       "description": "Color of the overview ruler border.",
       "name": "border"
+    },
+    {
+      "description": "Overview ruler marker color for matching brackets.",
+      "name": "bracketMatchForeground"
+    },
+    {
+      "description": "Editor overview ruler decoration color for comment threads with draft comments. This color should be opaque.",
+      "name": "commentDraftForeground"
+    },
+    {
+      "description": "Editor overview ruler decoration color for resolved comments. This color should be opaque.",
+      "name": "commentForeground"
+    },
+    {
+      "description": "Editor overview ruler decoration color for unresolved comments. This color should be opaque.",
+      "name": "commentUnresolvedForeground"
     },
     {
       "description": "Common ancestor overview ruler foreground for inline merge-conflicts.",
@@ -1168,6 +1583,10 @@
     {
       "description": "Current overview ruler foreground for inline merge-conflicts.",
       "name": "currentContentForeground"
+    },
+    {
+      "description": "Overview ruler marker color for deleted content.",
+      "name": "deletedForeground"
     },
     {
       "description": "Overview ruler marker color for errors.",
@@ -1195,8 +1614,43 @@
       "name": "inlineChatRemoved"
     },
     {
+      "description": "Overview ruler marker color for modified content.",
+      "name": "modifiedForeground"
+    },
+    {
+      "description": "Overview ruler marker color for range highlights. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "rangeHighlightForeground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Overview ruler marker color for selection highlights. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "selectionHighlightForeground",
+      "needsTransparency": true
+    },
+    {
       "description": "Overview ruler marker color for warnings.",
       "name": "warningForeground"
+    },
+    {
+      "description": "Overview ruler marker color for symbol highlights. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "wordHighlightForeground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Overview ruler marker color for write-access symbol highlights. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "wordHighlightStrongForeground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Overview ruler marker color of a textual occurrence for a symbol. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "wordHighlightTextForeground",
+      "needsTransparency": true
+    }
+  ],
+  "editorPane": [
+    {
+      "description": "Background color of the editor pane visible on the left and right side of the centered editor layout.",
+      "name": "background"
     }
   ],
   "editorRuler": [
@@ -1207,14 +1661,78 @@
   ],
   "editorStickyScroll": [
     {
+      "description": "Background color of sticky scroll in the editor",
+      "name": "background"
+    },
+    {
       "description": "Border color of sticky scroll in the editor",
       "name": "border"
+    },
+    {
+      "description": "Shadow color of sticky scroll in the editor",
+      "name": "shadow"
+    }
+  ],
+  "editorStickyScrollGutter": [
+    {
+      "description": "Background color of the gutter part of sticky scroll in the editor",
+      "name": "background"
     }
   ],
   "editorStickyScrollHover": [
     {
       "description": "Background color of sticky scroll on hover in the editor",
       "name": "background"
+    }
+  ],
+  "editorSuggestWidget": [
+    {
+      "description": "Background color of the suggest widget.",
+      "name": "background"
+    },
+    {
+      "description": "Border color of the suggest widget.",
+      "name": "border"
+    },
+    {
+      "description": "Color of the match highlights in the suggest widget when an item is focused.",
+      "name": "focusHighlightForeground"
+    },
+    {
+      "description": "Foreground color of the suggest widget.",
+      "name": "foreground"
+    },
+    {
+      "description": "Color of the match highlights in the suggest widget.",
+      "name": "highlightForeground"
+    },
+    {
+      "description": "Background color of the selected entry in the suggest widget.",
+      "name": "selectedBackground"
+    },
+    {
+      "description": "Foreground color of the selected entry in the suggest widget.",
+      "name": "selectedForeground"
+    },
+    {
+      "description": "Icon foreground color of the selected entry in the suggest widget.",
+      "name": "selectedIconForeground"
+    }
+  ],
+  "editorSuggestWidgetStatus": [
+    {
+      "description": "Foreground color of the suggest widget status.",
+      "name": "foreground"
+    }
+  ],
+  "editorUnicodeHighlight": [
+    {
+      "description": "Background color used to highlight unicode characters.",
+      "name": "background"
+    },
+    {
+      "description": "Border color used to highlight unicode characters.",
+      "name": "border"
     }
   ],
   "editorUnnecessaryCode": [
@@ -1228,6 +1746,11 @@
     }
   ],
   "editorWarning": [
+    {
+      "description": "Background color of warning text in the editor. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "background",
+      "needsTransparency": true
+    },
     {
       "description": "If set, color of double underlines for warnings in the editor.",
       "name": "border"
@@ -1251,6 +1774,24 @@
     {
       "description": "Border color of editor widgets. The color is only used if the widget chooses to have a border and if the color is not overridden by a widget.",
       "name": "border"
+    },
+    {
+      "description": "Foreground color of editor widgets, such as find/replace.",
+      "name": "foreground"
+    },
+    {
+      "description": "Border color of the resize bar of editor widgets. The color is only used if the widget chooses to have a resize border and if the color is not overridden by a widget.",
+      "name": "resizeBorder"
+    }
+  ],
+  "extensionBadge": [
+    {
+      "description": "Background color for the remote badge in the extensions view.",
+      "name": "remoteBackground"
+    },
+    {
+      "description": "Foreground color for the remote badge in the extensions view.",
+      "name": "remoteForeground"
     }
   ],
   "extensionButton": [
@@ -1281,6 +1822,10 @@
     {
       "description": "Button background hover color for extension actions that stand out (e.g. install button).",
       "name": "prominentHoverBackground"
+    },
+    {
+      "description": "Button separator color for extension actions",
+      "name": "separator"
     }
   ],
   "extensionIcon": [
@@ -1291,6 +1836,18 @@
     {
       "description": "The icon color for private extensions.",
       "name": "privateForeground"
+    },
+    {
+      "description": "The icon color for extension sponsor.",
+      "name": "sponsorForeground"
+    },
+    {
+      "description": "The icon color for extension ratings.",
+      "name": "starForeground"
+    },
+    {
+      "description": "The icon color for extension verified publisher.",
+      "name": "verifiedForeground"
     }
   ],
   "icon": [
