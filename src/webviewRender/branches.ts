@@ -106,8 +106,21 @@ ${items}
   // commit-mode settings from whichever page's copy of it is present, since
   // (base) leaves are now edited right here rather than needing a second
   // tier to carry them.
+  // Placeholders only — search is a separate end-to-end feature still to
+  // come, and the settings menu's contents haven't been decided yet. Both
+  // controls stay disabled until there's real behavior to wire up; the
+  // sticky footer itself is the actual decision being made now, so a long
+  // letter list never scrolls these out of reach.
+  const serviceAreaHtml = `<footer class="service-area">
+<span class="search-wrapper">
+<svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
+<input type="search" class="search-input" placeholder="Search colors… (coming soon)" disabled />
+</span>
+<button type="button" class="settings-button" title="Settings (coming soon)" disabled>&#9881;</button>
+</footer>`
   const body = `<div id="color-editor" data-commit-mode="${escapeHtml(commitMode)}" data-immediate-debounce-ms="${immediateDebounceMs}">
 ${content}
-</div>`
+</div>
+${serviceAreaHtml}`
   return renderPage('Color Branches', body, scriptSrcs, styleSrc)
 }

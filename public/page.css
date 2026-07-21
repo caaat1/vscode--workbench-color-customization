@@ -22,13 +22,6 @@ body {
   padding-right: var(--body-padding-horizontal);
   padding-top: 0;
 }
-ul {
-  list-style-type: none;
-  padding-bottom: 0;
-  padding-left: 0;
-  padding-right: 0;
-  padding-top: 0;
-}
 li {
   --li-padding-vertical: 0.25em;
   border-bottom-color: var(--widget-border);
@@ -38,6 +31,13 @@ li {
   padding-left: 4em;
   padding-right: 0;
   padding-top: var(--li-padding-vertical);
+}
+ul {
+  list-style-type: none;
+  padding-bottom: 0;
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0;
 }
 .clickable {
   cursor: pointer;
@@ -118,6 +118,64 @@ li {
   margin-left: 0;
   margin-right: 0;
   margin-top: 0;
+}
+
+/* Service area: search + settings, pinned under the letter list */
+
+.service-area {
+  align-items: center;
+  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  border-top-color: var(--widget-border);
+  border-top-style: solid;
+  border-top-width: var(--border-width);
+  bottom: 0;
+  column-gap: 0.75em;
+  display: flex;
+  min-height: 3.5em;
+  padding-bottom: 0.75em;
+  padding-top: 0.75em;
+  position: sticky;
+}
+.search-wrapper {
+  flex-grow: 1;
+  position: relative;
+}
+.search-icon {
+  color: var(--muted-foreground);
+  height: 0.9em;
+  left: 0.6em;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.9em;
+}
+.search-input {
+  background-color: var(--vscode-input-background);
+  border-color: var(--vscode-input-border, oklch(0% 0 0 / 0));
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  box-sizing: border-box;
+  color: var(--vscode-input-foreground);
+  padding-bottom: 0.3em;
+  padding-left: 2em;
+  padding-right: 0.5em;
+  padding-top: 0.3em;
+  width: 100%;
+}
+.settings-button {
+  background-color: transparent;
+  border-style: none;
+  color: var(--vscode-foreground);
+  font-size: 1.2em;
+  padding-bottom: 0;
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0;
+}
+.settings-button:not(:disabled) {
+  cursor: pointer;
 }
 
 /* Leaves list: swatch, hex input, unset state */
