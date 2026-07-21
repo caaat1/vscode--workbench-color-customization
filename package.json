@@ -128,5 +128,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.22"
+  "version": "0.1.29"
 }
