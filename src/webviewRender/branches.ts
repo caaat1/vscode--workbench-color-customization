@@ -1,42 +1,41 @@
-import { BASE_BRANCH } from '../colorData/branches.js'
-import type { BranchSummary, CommitMode, LeafColor } from '../colorData.js'
+import type { CommitMode, LeafColor, TierBranch } from '../colorData.js'
 
-import { renderLeafRow } from './leaves.js'
+import { describeCommitMode, renderLeafRow } from './leaves.js'
 import { escapeHtml, renderPage } from './page.js'
+
+const BREADCRUMB_SEPARATOR = ' › '
 
 interface SortableEntry {
   sortKey: string
   html: string
 }
 
-function renderBranchItem({ branch, isSet }: BranchSummary): string {
-  const escaped = escapeHtml(branch)
+function renderBranchItem({ segment, isSet }: TierBranch): string {
+  const escaped = escapeHtml(segment)
   const liClass = isSet ? 'clickable branch' : 'clickable branch unset'
-  return `<li class="${liClass}" data-branch="${escaped}" tabindex="0" role="button">${escaped}</li>`
+  return `<li class="${liClass}" data-segment="${escaped}" tabindex="0" role="button">${escaped}</li>`
 }
 
 /**
- * BASE_BRANCH itself never appears in the list — it has no second tier to
- * navigate into, so each of its leaves becomes its own first-tier entry
- * instead (via renderLeafRow, the same swatch/input/sliders row leaves get
- * on a real branch's page), sorted alongside real branches by its own name
- * rather than clustered together under one "(base)" heading.
+ * Every tier mixes two kinds of children: a branch button leading one tier
+ * deeper, and a leaf row that terminates right here (see getTierContents) —
+ * interleaved alphabetically by their own segment/key name, the same
+ * treatment `(base)` properties always got at the root, now general to
+ * every tier.
  */
 function toEntries(
-  branches: BranchSummary[],
-  baseLeaves: LeafColor[]
+  branches: TierBranch[],
+  leaves: LeafColor[]
 ): SortableEntry[] {
-  const branchEntries = branches
-    .filter((summary): boolean => summary.branch !== BASE_BRANCH)
-    .map((summary): SortableEntry => ({
-      sortKey: summary.branch,
-      html: renderBranchItem(summary),
-    }))
-  const baseLeafEntries = baseLeaves.map((leaf): SortableEntry => ({
-    sortKey: leaf.key,
-    html: renderLeafRow(BASE_BRANCH, leaf),
+  const branchEntries = branches.map((branch): SortableEntry => ({
+    sortKey: branch.segment,
+    html: renderBranchItem(branch),
   }))
-  return [...branchEntries, ...baseLeafEntries].sort((a, b): number =>
+  const leafEntries = leaves.map((leaf): SortableEntry => ({
+    sortKey: leaf.key,
+    html: renderLeafRow(leaf),
+  }))
+  return [...branchEntries, ...leafEntries].sort((a, b): number =>
     a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : 0
   )
 }
@@ -44,7 +43,8 @@ function toEntries(
 /**
  * Entries arrive pre-sorted (see toEntries), so same-first-letter entries
  * are already contiguous — a single linear pass groups them without
- * re-sorting.
+ * re-sorting. Root-only: deeper tiers are small enough that a flat list
+ * reads fine without a letter index.
  */
 function groupByFirstLetter(
   entries: SortableEntry[]
@@ -62,9 +62,18 @@ function groupByFirstLetter(
   return groups
 }
 
-export function renderBranchesHtml(
-  branches: BranchSummary[],
-  baseLeaves: LeafColor[],
+/**
+ * The single render entry point for every tier of the property tree, from
+ * the root (path []) to however many segments deep a chain like
+ * mergeEditor.conflict.handled.border goes. The root gets the full
+ * letter-indexed browsing UI (coverage count, collapse-all); any deeper
+ * tier gets a `Back` button and a plain alphabetized list instead — its
+ * child count is always small enough not to need letter grouping.
+ */
+export function renderTierHtml(
+  path: string[],
+  branches: TierBranch[],
+  leaves: LeafColor[],
   leafCount: number,
   commitMode: CommitMode,
   immediateDebounceMs: number,
@@ -72,40 +81,49 @@ export function renderBranchesHtml(
   styleSrc: string,
   warningMessage?: string
 ): string {
+  const isRoot = path.length === 0
+  const heading = isRoot ? 'Color Branches' : path.join(BREADCRUMB_SEPARATOR)
   const warningHtml =
     warningMessage === undefined
       ? ''
       : `<p class="warning">${escapeHtml(warningMessage)}</p>\n`
-  const realBranchCount = branches.filter(
-    (summary): boolean => summary.branch !== BASE_BRANCH
-  ).length
-  // realBranchCount + baseLeaves.length is what the letter groups below
-  // actually sum to (base leaves render as their own first-tier rows), but
-  // "branches" on its own only ever means real branches — spelling out the
-  // base-property count here too so the two figures don't look inconsistent
-  // with each other.
-  const coverageHtml = `<p class="coverage-count">${realBranchCount} branches + ${baseLeaves.length} base properties, ${leafCount} properties covered</p>\n`
-  const entries = toEntries(branches, baseLeaves)
-  const content =
+  const backHtml = isRoot
+    ? ''
+    : '<div id="back" class="clickable" tabindex="0" role="button">&larr; Back</div>\n'
+  const commitModeHtml = isRoot
+    ? ''
+    : `<p><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
+  // branches.length + leaves.length is what the letter groups below actually
+  // sum to (leaves render as their own first-tier rows right alongside
+  // branch buttons), but "branches" on its own only ever means real
+  // branches — spelling out the base-property count here too so the two
+  // figures don't look inconsistent with each other.
+  const coverageHtml = isRoot
+    ? `<p class="coverage-count">${branches.length} branches + ${leaves.length} base properties, ${leafCount} properties covered</p>\n`
+    : ''
+  const entries = toEntries(branches, leaves)
+  const listHtml =
     entries.length === 0
-      ? `${warningHtml}<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : `${warningHtml}<h2>Color Branches</h2>\n${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
-          entries
-        )
-          .map(([letter, group]): string => {
-            const items = group.map((entry): string => entry.html).join('\n')
-            return `<details class="letter-group">
+      ? `<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
+      : isRoot
+        ? `${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
+            entries
+          )
+            .map(([letter, group]): string => {
+              const items = group.map((entry): string => entry.html).join('\n')
+              return `<details class="letter-group">
 <summary>${letter} <span class="count">${group.length}</span></summary>
 <ul>
 ${items}
 </ul>
 </details>`
-          })
-          .join('\n')}`
-  // Same #color-editor wrapper renderLeavesHtml uses — leavesView.js reads
-  // commit-mode settings from whichever page's copy of it is present, since
-  // (base) leaves are now edited right here rather than needing a second
-  // tier to carry them.
+            })
+            .join('\n')}`
+        : `<ul>
+${entries.map((entry): string => entry.html).join('\n')}
+</ul>`
+  const content = `${warningHtml}${backHtml}<h2>${escapeHtml(heading)}</h2>
+${commitModeHtml}${listHtml}`
   // Placeholders only — search is a separate end-to-end feature still to
   // come, and the settings menu's contents haven't been decided yet. Both
   // controls stay disabled until there's real behavior to wire up; the
@@ -122,5 +140,5 @@ ${items}
 ${content}
 </div>
 ${serviceAreaHtml}`
-  return renderPage('Color Branches', body, scriptSrcs, styleSrc)
+  return renderPage(heading, body, scriptSrcs, styleSrc)
 }

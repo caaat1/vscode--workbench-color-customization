@@ -3,6 +3,7 @@ import type { ColorRegistry, LeafMeta } from './registry.js'
 
 export interface LeafColor {
   key: string
+  fullKey: string
   rgb: string
   alpha: string
   isSet: boolean
@@ -12,92 +13,114 @@ export interface LeafColor {
   deprecationMessage?: string
 }
 
-export interface BranchSummary {
-  branch: string
+export interface TierBranch {
+  segment: string
   isSet: boolean
 }
 
+export interface TierContents {
+  branches: TierBranch[]
+  leaves: LeafColor[]
+}
+
 // A handful of VS Code's own color IDs have no branch at all (contrastBorder,
-// focusBorder, foreground, ...) — grouped under this reserved pseudo-branch
-// rather than each becoming its own one-leaf top-level branch. "(base)" can't
-// collide with a real branch name (none contain parentheses) and sorts
-// first, ahead of every real branch.
-export const BASE_BRANCH = '(base)'
+// focusBorder, foreground, ...) — the registry file groups these under this
+// reserved key rather than each getting its own one-leaf top-level branch.
+// It's purely a detail of how media/colorRegistry.json is laid out on disk:
+// at runtime it's just the special case of the general rule below (a key
+// with zero dots terminates immediately, so it's a leaf right at path []),
+// so nothing outside this file needs to know the sentinel exists.
+const BASE_BRANCH = '(base)'
 
-function branchOf(key: string): string {
-  const dotIndex = key.indexOf('.')
-  return dotIndex === -1 ? BASE_BRANCH : key.slice(0, dotIndex)
+function registryFullKeys(registry: ColorRegistry): Map<string, LeafMeta> {
+  const map = new Map<string, LeafMeta>()
+  for (const [branch, leaves] of Object.entries(registry)) {
+    for (const leaf of leaves) {
+      const fullKey =
+        branch === BASE_BRANCH ? leaf.name : `${branch}.${leaf.name}`
+      map.set(fullKey, leaf)
+    }
+  }
+  return map
 }
 
-export function extractBranches(
-  source: unknown,
-  registry: ColorRegistry = {}
-): BranchSummary[] {
+function sourceFullKeys(source: unknown): Map<string, string> {
   const record =
     typeof source === 'object' && source !== null
       ? (source as Record<string, unknown>)
       : {}
-  const setBranches = new Set(
-    Object.entries(record)
-      .filter((pair): pair is [string, string] => typeof pair[1] === 'string')
-      .map(([key]): string => branchOf(key))
-  )
-  const allBranches = new Set([
-    ...Object.keys(record).map(branchOf),
-    ...Object.keys(registry),
-  ])
-  return [...allBranches].sort().map((branch): BranchSummary => ({
-    branch,
-    isSet: setBranches.has(branch),
-  }))
+  const map = new Map<string, string>()
+  for (const [key, value] of Object.entries(record)) {
+    if (typeof value === 'string') {
+      map.set(key, value)
+    }
+  }
+  return map
 }
 
-export function getBranchLeaves(
+/**
+ * The single navigation primitive: given how far `path` has already drilled
+ * in (`[]` at the root), partitions every key known either from `source` or
+ * `registry` and sharing that path as a prefix into two buckets — a key that
+ * terminates exactly at this depth becomes a real editable leaf right here
+ * (the same treatment `(base)` properties always got at the root, now
+ * general to any depth); a key with more segments beyond this point groups
+ * by its next segment into a branch button leading one tier deeper.
+ */
+export function getTierContents(
   source: unknown,
-  branch: string,
-  registryLeaves: LeafMeta[] = []
-): LeafColor[] {
-  const record =
-    typeof source === 'object' && source !== null
-      ? (source as Record<string, unknown>)
-      : {}
-  const isBaseBranch = branch === BASE_BRANCH
-  const prefix = `${branch}.`
-  const setValues = new Map(
-    Object.entries(record)
-      .filter(
-        (pair): pair is [string, string] =>
-          typeof pair[1] === 'string' &&
-          (isBaseBranch ? !pair[0].includes('.') : pair[0].startsWith(prefix))
-      )
-      .map(([key, hex]): [string, string] => [
-        isBaseBranch ? key : key.slice(prefix.length),
-        hex,
-      ])
+  registry: ColorRegistry,
+  path: string[]
+): TierContents {
+  const prefix = path.length === 0 ? '' : `${path.join('.')}.`
+  const meta = registryFullKeys(registry)
+  const values = sourceFullKeys(source)
+  const allKeys = new Set([...meta.keys(), ...values.keys()])
+  const relevantKeys = [...allKeys].filter((key): boolean =>
+    key.startsWith(prefix)
   )
-  const metaByName = new Map(
-    registryLeaves.map((leaf): [string, LeafMeta] => [leaf.name, leaf])
-  )
-  const allKeys = new Set([...setValues.keys(), ...metaByName.keys()])
-  return [...allKeys].sort().map((key): LeafColor => {
-    const hex = setValues.get(key)
-    const meta = metaByName.get(key)
-    const needsTransparency = meta?.needsTransparency ?? false
+
+  const branchIsSet = new Map<string, boolean>()
+  const leafKeys: string[] = []
+  for (const fullKey of relevantKeys) {
+    const rest = fullKey.slice(prefix.length)
+    const dotIndex = rest.indexOf('.')
+    if (dotIndex === -1) {
+      leafKeys.push(fullKey)
+      continue
+    }
+    const segment = rest.slice(0, dotIndex)
+    const isSet = values.has(fullKey) || (branchIsSet.get(segment) ?? false)
+    branchIsSet.set(segment, isSet)
+  }
+
+  const branches = [...branchIsSet.entries()]
+    .sort(([a], [b]): number => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([segment, isSet]): TierBranch => ({ segment, isSet }))
+
+  const leaves = leafKeys.sort().map((fullKey): LeafColor => {
+    const key = fullKey.slice(prefix.length)
+    const hex = values.get(fullKey)
+    const leafMeta = meta.get(fullKey)
+    const needsTransparency = leafMeta?.needsTransparency ?? false
     // exactOptionalPropertyTypes forbids assigning `undefined` to an
     // optional field directly — spread each in only when it's really there.
     const defaultAlpha =
-      meta?.defaultAlpha === undefined
+      leafMeta?.defaultAlpha === undefined
         ? {}
-        : { defaultAlpha: meta.defaultAlpha }
+        : { defaultAlpha: leafMeta.defaultAlpha }
     const description =
-      meta?.description === undefined ? {} : { description: meta.description }
-    const deprecation =
-      meta?.deprecationMessage === undefined
+      leafMeta?.description === undefined
         ? {}
-        : { deprecationMessage: meta.deprecationMessage }
+        : { description: leafMeta.description }
+    const deprecation =
+      leafMeta?.deprecationMessage === undefined
+        ? {}
+        : { deprecationMessage: leafMeta.deprecationMessage }
     return hex === undefined
       ? {
           key,
+          fullKey,
           rgb: '',
           alpha: '',
           isSet: false,
@@ -108,6 +131,7 @@ export function getBranchLeaves(
         }
       : {
           key,
+          fullKey,
           isSet: true,
           needsTransparency,
           ...defaultAlpha,
@@ -116,12 +140,14 @@ export function getBranchLeaves(
           ...splitHex(hex),
         }
   })
+
+  return { branches, leaves }
 }
 
 /**
- * Updates `branch.key`'s stored color to `hex` (8 hex digits: RRGGBBAA,
- * alpha always explicit — the webview's color input carries both together)
- * if the key already exists, or adds it as a new entry if it doesn't. The
+ * Updates `fullKey`'s stored color to `hex` (8 hex digits: RRGGBBAA, alpha
+ * always explicit — the webview's color input carries both together) if
+ * the key already exists, or adds it as a new entry if it doesn't. The
  * latter is how editing a leaf the registry knows about but the source
  * never held a value for turns it into a real, persisted customization —
  * `source` itself only ever contains what's actually set, same shape
@@ -129,15 +155,13 @@ export function getBranchLeaves(
  */
 export function withUpdatedLeafColor(
   source: unknown,
-  branch: string,
-  key: string,
+  fullKey: string,
   hex: string
 ): unknown {
   const record =
     typeof source === 'object' && source !== null
       ? (source as Record<string, unknown>)
       : {}
-  const fullKey = branch === BASE_BRANCH ? key : `${branch}.${key}`
   let found = false
   const updatedEntries = Object.entries(record).map(
     ([entryKey, value]): [string, unknown] => {
@@ -155,21 +179,16 @@ export function withUpdatedLeafColor(
 }
 
 /**
- * The opposite of adding: drops `branch.key` from `source` entirely,
- * reverting that leaf to unset rather than storing any particular value
- * for it. Removing a key that was never there is a harmless no-op — the
- * filter just keeps everything unchanged.
+ * The opposite of adding: drops `fullKey` from `source` entirely, reverting
+ * that leaf to unset rather than storing any particular value for it.
+ * Removing a key that was never there is a harmless no-op — the filter
+ * just keeps everything unchanged.
  */
-export function withRemovedLeaf(
-  source: unknown,
-  branch: string,
-  key: string
-): unknown {
+export function withRemovedLeaf(source: unknown, fullKey: string): unknown {
   const record =
     typeof source === 'object' && source !== null
       ? (source as Record<string, unknown>)
       : {}
-  const fullKey = branch === BASE_BRANCH ? key : `${branch}.${key}`
   const remainingEntries = Object.entries(record).filter(
     ([entryKey]): boolean => entryKey !== fullKey
   )

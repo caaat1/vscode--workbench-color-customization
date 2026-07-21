@@ -1,6 +1,6 @@
 import type { CommitMode, LeafColor } from '../colorData.js'
 
-import { escapeHtml, renderPage } from './page.js'
+import { escapeHtml } from './page.js'
 
 const CHANNEL_HEX_LENGTH = 2
 const CHANNEL_RADIX = 16
@@ -49,7 +49,7 @@ function hexToChannels(hex: string, unsetFallback: string): number[] {
   })
 }
 
-function describeCommitMode(
+export function describeCommitMode(
   commitMode: CommitMode,
   immediateDebounceMs: number
 ): string {
@@ -62,16 +62,16 @@ function describeCommitMode(
 }
 
 /**
- * One leaf's full editable row (swatch, hex input, R/G/B/A sliders) —
- * shared between the leaves page (every leaf of a real branch) and the
- * branches page (each (base) leaf renders inline as its own first-tier
- * entry, since it has no second tier to navigate into). `branch` is the
- * value written into `data-branch` for leafEdited/leafRemoved — for a
- * (base) leaf that's BASE_BRANCH, not the leaf's own displayed name, so
- * edits still land on the correct bare (no-dot) settings key.
+ * One leaf's full editable row (swatch, hex input, R/G/B/A sliders) — used
+ * at whichever tier this leaf's dotted key happens to terminate at, since
+ * any tier can mix leaf rows and branch buttons side by side (see
+ * getTierContents). `leaf.fullKey` — the real, complete settings key,
+ * independent of how many tiers of navigation it took to reach this leaf —
+ * is what round-trips through leafEdited/leafRemoved; `leaf.key` is only
+ * ever this leaf's own bare segment name, for display.
  */
-export function renderLeafRow(branch: string, leaf: LeafColor): string {
-  const escapedBranch = escapeHtml(branch)
+export function renderLeafRow(leaf: LeafColor): string {
+  const escapedFullKey = escapeHtml(leaf.fullKey)
   const escapedKey = escapeHtml(leaf.key)
   const escapedHex = escapeHtml(leaf.rgb + leaf.alpha)
   const liClass = leaf.isSet ? '' : ' class="unset"'
@@ -99,31 +99,9 @@ export function renderLeafRow(branch: string, leaf: LeafColor): string {
       : `<span class="leaf-name" title="${escapeHtml(leaf.description)}">${escapedKey}:</span>`
   return `<li${liClass}>
   <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}
-  <input type="text" class="rgb-input" data-branch="${escapedBranch}" data-key="${escapedKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="8" spellcheck="false" />
+  <input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="8" spellcheck="false" />
   <span class="sliders">
     ${sliders}
   </span>
 </li>`
-}
-
-export function renderLeavesHtml(
-  branch: string,
-  leaves: LeafColor[],
-  commitMode: CommitMode,
-  immediateDebounceMs: number,
-  scriptSrc: string,
-  styleSrc: string
-): string {
-  const rows = leaves
-    .map((leaf): string => renderLeafRow(branch, leaf))
-    .join('\n')
-  const body = `<div id="color-editor" data-commit-mode="${escapeHtml(commitMode)}" data-immediate-debounce-ms="${immediateDebounceMs}">
-<div id="back" class="clickable" tabindex="0" role="button">&larr; Back</div>
-<h2>${escapeHtml(branch)}</h2>
-<p><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>
-<ul>
-${rows}
-</ul>
-</div>`
-  return renderPage(branch, body, scriptSrc, styleSrc)
 }

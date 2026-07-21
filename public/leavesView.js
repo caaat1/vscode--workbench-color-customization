@@ -1,16 +1,22 @@
-// The branches page also loads branchesView.js, and acquireVsCodeApi()
-// throws if called more than once per webview — whichever of the two
-// scripts runs first wins the real call, the other reuses it via window.
+// Every tier page also loads branchesView.js, and acquireVsCodeApi() throws
+// if called more than once per webview — whichever of the two scripts runs
+// first wins the real call, the other reuses it via window.
 const vscode = window.vscode ?? (window.vscode = acquireVsCodeApi())
 
-// #back only exists on a real branch's leaves page, not the branches page
-// itself (where (base) leaves are edited inline with no "back" to go to).
+// #back only exists below the root tier (where there's nowhere to go back
+// to). Alt+Left mirrors a browser's own back shortcut; only wired when
+// there's actually a tier above this one to return to.
 const back = document.getElementById('back')
 if (back) {
   const goBack = () => vscode.postMessage({ command: 'backClicked' })
   back.addEventListener('click', goBack)
   back.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
+      goBack()
+    }
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.altKey && event.key === 'ArrowLeft') {
       goBack()
     }
   })
@@ -105,8 +111,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       updatePreview()
       vscode.postMessage({
         command: 'leafRemoved',
-        branch: input.dataset.branch,
-        key: input.dataset.key,
+        fullKey: input.dataset.fullKey,
       })
       return
     }
@@ -115,8 +120,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
     }
     vscode.postMessage({
       command: 'leafEdited',
-      branch: input.dataset.branch,
-      key: input.dataset.key,
+      fullKey: input.dataset.fullKey,
       hex: normalize(input.value),
     })
   }

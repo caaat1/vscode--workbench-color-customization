@@ -1,6 +1,6 @@
-export interface BranchClickedMessage {
-  command: 'branchClicked'
-  branch: string
+export interface NodeClickedMessage {
+  command: 'nodeClicked'
+  segment: string
 }
 
 export interface BackClickedMessage {
@@ -9,19 +9,17 @@ export interface BackClickedMessage {
 
 export interface LeafEditedMessage {
   command: 'leafEdited'
-  branch: string
-  key: string
+  fullKey: string
   hex: string
 }
 
 export interface LeafRemovedMessage {
   command: 'leafRemoved'
-  branch: string
-  key: string
+  fullKey: string
 }
 
 export type WebviewMessage =
-  | BranchClickedMessage
+  | NodeClickedMessage
   | BackClickedMessage
   | LeafEditedMessage
   | LeafRemovedMessage
@@ -33,26 +31,19 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
   if (value.command === 'backClicked') {
     return true
   }
-  if (value.command === 'branchClicked') {
-    return 'branch' in value && typeof value.branch === 'string'
+  if (value.command === 'nodeClicked') {
+    return 'segment' in value && typeof value.segment === 'string'
   }
   if (value.command === 'leafEdited') {
     return (
-      'branch' in value &&
-      typeof value.branch === 'string' &&
-      'key' in value &&
-      typeof value.key === 'string' &&
+      'fullKey' in value &&
+      typeof value.fullKey === 'string' &&
       'hex' in value &&
       typeof value.hex === 'string'
     )
   }
   if (value.command === 'leafRemoved') {
-    return (
-      'branch' in value &&
-      typeof value.branch === 'string' &&
-      'key' in value &&
-      typeof value.key === 'string'
-    )
+    return 'fullKey' in value && typeof value.fullKey === 'string'
   }
   return false
 }
