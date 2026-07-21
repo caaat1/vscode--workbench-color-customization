@@ -11,6 +11,7 @@ GUI for editing VS Code's workbench.colorCustomizations.
 - `npm run package:bump` — patch-bump the version (no git commit/tag) then package; use this for every test install so the Extensions view visibly shows which build is running. `npm run package` alone (no bump) is for a deliberate release only.
 - `npm run lint:src:fix` — lint with autofix over `./src`
 - `npm run probe:sync` — regenerate `-registry-probe/.vscode/settings.json` from the current `media/colorRegistry.json`; also runs automatically pre-commit (via `lint-staged`) whenever `colorRegistry.json` is staged, so the probe file can't silently drift stale. Preserves any hand-added keys not yet in the registry as a "Pending" section rather than deleting them — see `scripts/sync-registry-probe.js`.
+- `npm run registry:verify` — checks `media/colorRegistry.json` against an installed VS Code's real color-id list in _both_ directions (stale entries no longer real, and real ids the registry is missing) — see `scripts/verify-registry.mjs`. Needs a local VS Code install (auto-discovered under the standard per-user path; override with `VSCODE_INSTALL_DIR` if it's elsewhere); not wired into `validate`/pre-push since it depends on that external, machine-specific install. `scripts/mine-registry-keys.mjs`, `scripts/mine-default-alpha.mjs`, `scripts/mine-git-extension-colors.mjs`, and `scripts/merge-registry-entries.mjs` are the same bundle-mining/merge toolchain used to fill the registry itself — see the `registry-mining` skill for the end-to-end workflow.
 
 ## Conventions
 
