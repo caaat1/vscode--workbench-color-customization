@@ -167,6 +167,9 @@ li.unset {
   color: var(--warning-color);
   cursor: help;
 }
+.leaf-name {
+  cursor: help;
+}
 .transparency-hint {
   color: var(--muted-foreground);
   cursor: help;

@@ -70,8 +70,12 @@ export function renderLeavesHtml(
         leaf.deprecationMessage === undefined
           ? ''
           : ` <span class="deprecation-hint" title="${escapeHtml(leaf.deprecationMessage)}">⚠</span>`
+      const leafName =
+        leaf.description === undefined
+          ? `${escapedKey}:`
+          : `<span class="leaf-name" title="${escapeHtml(leaf.description)}">${escapedKey}:</span>`
       return `<li${liClass}>
-  <span class="swatch"${swatchStyle}></span>${escapedKey}:${transparencyHint}${deprecationHint}
+  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}
   <input type="text" class="rgb-input" data-branch="${escapedBranch}" data-key="${escapedKey}" value="${escapedHex}" maxlength="8" spellcheck="false" />
   <span class="sliders">
     ${sliders}
