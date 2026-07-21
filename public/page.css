@@ -35,7 +35,7 @@ li {
   border-bottom-style: solid;
   border-bottom-width: var(--border-width);
   padding-bottom: var(--li-padding-vertical);
-  padding-left: 0;
+  padding-left: 8em;
   padding-right: 0;
   padding-top: var(--li-padding-vertical);
 }

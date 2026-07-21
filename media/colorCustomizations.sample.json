@@ -16,5 +16,6 @@
   "titleBar.activeForeground": "#ffffffff",
   "titleBar.border": "#3c3c3cff",
   "titleBar.inactiveBackground": "#3d3344ff",
-  "titleBar.inactiveForeground": "#ccccccff"
+  "titleBar.inactiveForeground": "#ccccccff",
+  "merge.commonHeaderBackground": "#0000006f"
 }

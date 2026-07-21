@@ -79,7 +79,12 @@ export function renderBranchesHtml(
   const realBranchCount = branches.filter(
     (summary): boolean => summary.branch !== BASE_BRANCH
   ).length
-  const coverageHtml = `<p class="coverage-count">${realBranchCount} branches, ${leafCount} properties covered</p>\n`
+  // realBranchCount + baseLeaves.length is what the letter groups below
+  // actually sum to (base leaves render as their own first-tier rows), but
+  // "branches" on its own only ever means real branches — spelling out the
+  // base-property count here too so the two figures don't look inconsistent
+  // with each other.
+  const coverageHtml = `<p class="coverage-count">${realBranchCount} branches + ${baseLeaves.length} base properties, ${leafCount} properties covered</p>\n`
   const entries = toEntries(branches, baseLeaves)
   const content =
     entries.length === 0

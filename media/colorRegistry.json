@@ -486,6 +486,7 @@
       "needsTransparency": true
     },
     {
+      "defaultAlpha": "b8",
       "description": "Border color of code blocks within the chat request bubble.",
       "name": "requestCodeBorder",
       "needsTransparency": true
@@ -756,6 +757,7 @@
       "needsTransparency": true
     },
     {
+      "defaultAlpha": "33",
       "description": "Background color for text that got inserted. The color must not be opaque so as not to hide underlying decorations.",
       "name": "insertedTextBackground",
       "needsTransparency": true
@@ -778,6 +780,7 @@
       "needsTransparency": true
     },
     {
+      "defaultAlpha": "33",
       "description": "Background color for text that got removed. The color must not be opaque so as not to hide underlying decorations.",
       "name": "removedTextBackground",
       "needsTransparency": true
@@ -863,6 +866,7 @@
       "name": "findMatchForeground"
     },
     {
+      "defaultAlpha": "55",
       "description": "Color of the other search matches. The color must not be opaque so as not to hide underlying decorations.",
       "name": "findMatchHighlightBackground",
       "needsTransparency": true
@@ -877,6 +881,7 @@
       "needsTransparency": true
     },
     {
+      "defaultAlpha": "66",
       "description": "Color of the range limiting the search. The color must not be opaque so as not to hide underlying decorations.",
       "name": "findRangeHighlightBackground",
       "needsTransparency": true
@@ -904,6 +909,7 @@
       "name": "foreground"
     },
     {
+      "defaultAlpha": "40",
       "description": "Highlight below the word for which a hover is shown. The color must not be opaque so as not to hide underlying decorations.",
       "name": "hoverHighlightBackground",
       "needsTransparency": true
@@ -942,6 +948,7 @@
       "name": "placeholder.foreground"
     },
     {
+      "defaultAlpha": "0b",
       "description": "Background color of highlighted ranges, like by quick open and find features. The color must not be opaque so as not to hide underlying decorations.",
       "name": "rangeHighlightBackground",
       "needsTransparency": true
@@ -997,6 +1004,7 @@
       "name": "symbolHighlightBorder"
     },
     {
+      "defaultAlpha": "b8",
       "description": "Background color of a symbol during read-access, like reading a variable. The color must not be opaque so as not to hide underlying decorations.",
       "name": "wordHighlightBackground",
       "needsTransparency": true
@@ -1006,6 +1014,7 @@
       "name": "wordHighlightBorder"
     },
     {
+      "defaultAlpha": "b8",
       "description": "Background color of a symbol during write-access, like writing to a variable. The color must not be opaque so as not to hide underlying decorations.",
       "name": "wordHighlightStrongBackground",
       "needsTransparency": true
@@ -1593,6 +1602,7 @@
       "name": "errorForeground"
     },
     {
+      "defaultAlpha": "7e",
       "description": "Overview ruler marker color for find matches. The color must not be opaque so as not to hide underlying decorations.",
       "name": "findMatchForeground",
       "needsTransparency": true
@@ -1623,6 +1633,7 @@
       "needsTransparency": true
     },
     {
+      "defaultAlpha": "cc",
       "description": "Overview ruler marker color for selection highlights. The color must not be opaque so as not to hide underlying decorations.",
       "name": "selectionHighlightForeground",
       "needsTransparency": true
@@ -1632,11 +1643,13 @@
       "name": "warningForeground"
     },
     {
+      "defaultAlpha": "cc",
       "description": "Overview ruler marker color for symbol highlights. The color must not be opaque so as not to hide underlying decorations.",
       "name": "wordHighlightForeground",
       "needsTransparency": true
     },
     {
+      "defaultAlpha": "cc",
       "description": "Overview ruler marker color for write-access symbol highlights. The color must not be opaque so as not to hide underlying decorations.",
       "name": "wordHighlightStrongForeground",
       "needsTransparency": true
@@ -1850,10 +1863,202 @@
       "name": "verifiedForeground"
     }
   ],
+  "git": [
+    {
+      "description": "Color for the blame editor decoration.",
+      "name": "blame.editorDecorationForeground"
+    }
+  ],
+  "gitDecoration": [
+    {
+      "description": "Color for added resources.",
+      "name": "addedResourceForeground"
+    },
+    {
+      "description": "Color for resources with conflicts.",
+      "name": "conflictingResourceForeground"
+    },
+    {
+      "description": "Color for deleted resources.",
+      "name": "deletedResourceForeground"
+    },
+    {
+      "description": "Color for ignored resources.",
+      "name": "ignoredResourceForeground"
+    },
+    {
+      "description": "Color for modified resources.",
+      "name": "modifiedResourceForeground"
+    },
+    {
+      "description": "Color for renamed or copied resources.",
+      "name": "renamedResourceForeground"
+    },
+    {
+      "description": "Color for deleted resources which have been staged.",
+      "name": "stageDeletedResourceForeground"
+    },
+    {
+      "description": "Color for modified resources which have been staged.",
+      "name": "stageModifiedResourceForeground"
+    },
+    {
+      "description": "Color for submodule resources.",
+      "name": "submoduleResourceForeground"
+    },
+    {
+      "description": "Color for untracked resources.",
+      "name": "untrackedResourceForeground"
+    }
+  ],
   "icon": [
     {
       "description": "The default color for icons in the workbench.",
       "name": "foreground"
+    }
+  ],
+  "inactiveSessionView": [
+    {
+      "description": "Background color of an inactive session view in the agent sessions window.",
+      "name": "background"
+    },
+    {
+      "description": "Foreground color of an inactive session view in the agent sessions window.",
+      "name": "foreground"
+    }
+  ],
+  "inlineChat": [
+    {
+      "description": "Background color of the interactive editor widget",
+      "name": "background"
+    },
+    {
+      "description": "Border color of the interactive editor widget",
+      "name": "border"
+    },
+    {
+      "description": "Foreground color of the interactive editor widget",
+      "name": "foreground"
+    },
+    {
+      "description": "Shadow color of the interactive editor widget",
+      "name": "shadow"
+    }
+  ],
+  "inlineChatDiff": [
+    {
+      "description": "Background color of inserted text in the interactive editor input",
+      "name": "inserted"
+    },
+    {
+      "description": "Background color of removed text in the interactive editor input",
+      "name": "removed"
+    }
+  ],
+  "inlineChatInput": [
+    {
+      "description": "Background color of the interactive editor input",
+      "name": "background"
+    },
+    {
+      "description": "Border color of the interactive editor input",
+      "name": "border"
+    },
+    {
+      "description": "Border color of the interactive editor input when focused",
+      "name": "focusBorder"
+    },
+    {
+      "description": "Foreground color of the interactive editor input placeholder",
+      "name": "placeholderForeground"
+    }
+  ],
+  "inlineEdit": [
+    {
+      "description": "Background color for the inline edit gutter indicator.",
+      "name": "gutterIndicator.background"
+    },
+    {
+      "description": "Background color for the primary inline edit gutter indicator.",
+      "name": "gutterIndicator.primaryBackground"
+    },
+    {
+      "description": "Border color for the primary inline edit gutter indicator.",
+      "name": "gutterIndicator.primaryBorder"
+    },
+    {
+      "description": "Foreground color for the primary inline edit gutter indicator.",
+      "name": "gutterIndicator.primaryForeground"
+    },
+    {
+      "description": "Background color for the secondary inline edit gutter indicator.",
+      "name": "gutterIndicator.secondaryBackground"
+    },
+    {
+      "description": "Border color for the secondary inline edit gutter indicator.",
+      "name": "gutterIndicator.secondaryBorder"
+    },
+    {
+      "description": "Foreground color for the secondary inline edit gutter indicator.",
+      "name": "gutterIndicator.secondaryForeground"
+    },
+    {
+      "description": "Background color for the successful inline edit gutter indicator.",
+      "name": "gutterIndicator.successfulBackground"
+    },
+    {
+      "description": "Border color for the successful inline edit gutter indicator.",
+      "name": "gutterIndicator.successfulBorder"
+    },
+    {
+      "description": "Foreground color for the successful inline edit gutter indicator.",
+      "name": "gutterIndicator.successfulForeground"
+    },
+    {
+      "description": "Background color for the modified text in inline edits.",
+      "name": "modifiedBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Border color for the modified text in inline edits.",
+      "name": "modifiedBorder"
+    },
+    {
+      "description": "Background color for the changed lines in the modified text of inline edits.",
+      "name": "modifiedChangedLineBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Overlay color for the changed text in the modified text of inline edits.",
+      "name": "modifiedChangedTextBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Background color for the original text in inline edits.",
+      "name": "originalBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Border color for the original text in inline edits.",
+      "name": "originalBorder"
+    },
+    {
+      "description": "Background color for the changed lines in the original text of inline edits.",
+      "name": "originalChangedLineBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Overlay color for the changed text in the original text of inline edits.",
+      "name": "originalChangedTextBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Modified border color for the inline edits widget when tab will accept it.",
+      "name": "tabWillAcceptModifiedBorder"
+    },
+    {
+      "description": "Original border color for the inline edits widget over the original text when tab will accept it.",
+      "name": "tabWillAcceptOriginalBorder"
     }
   ],
   "input": [
@@ -1864,6 +2069,14 @@
     {
       "description": "Input box border.",
       "name": "border"
+    },
+    {
+      "description": "Input box foreground.",
+      "name": "foreground"
+    },
+    {
+      "description": "Input box foreground color for placeholder text.",
+      "name": "placeholderForeground"
     }
   ],
   "inputOption": [
@@ -1948,6 +2161,16 @@
     {
       "description": "Keybinding label foreground color. The keybinding label is used to represent a keyboard shortcut.",
       "name": "foreground"
+    }
+  ],
+  "keybindingTable": [
+    {
+      "description": "Background color for the keyboard shortcuts table header.",
+      "name": "headerBackground"
+    },
+    {
+      "description": "Background color for the keyboard shortcuts table alternating rows.",
+      "name": "rowsBackground"
     }
   ],
   "list": [

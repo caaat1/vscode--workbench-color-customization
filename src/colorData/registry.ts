@@ -8,9 +8,14 @@ import * as vscode from 'vscode'
  * `needsTransparency` mirrors VS Code's own flag: true means this color's
  * value is *expected* to carry real alpha (e.g. an overview-ruler marker
  * that would obscure content if fully opaque) — not "alpha unsupported".
+ * `defaultAlpha` is VS Code's own shipped alpha byte (2 hex digits) for a
+ * `needsTransparency` leaf, mined where the registerColor() default was a
+ * literal hex rather than a runtime color-transform call; absent whenever
+ * that default couldn't be statically resolved, not whenever it's missing.
  */
 export interface LeafMeta {
   name: string
+  defaultAlpha?: string
   description?: string
   needsTransparency?: boolean
   deprecationMessage?: string

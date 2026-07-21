@@ -34,19 +34,23 @@ function expandShorthand(value) {
 }
 
 // A bare 6-digit RGB (typed directly, or a 3-digit shorthand already
-// expanded above) implies fully opaque — the same default this project has
-// always used for a freshly-set leaf that never specified alpha.
-function normalizeAlpha(value) {
-  return bareRgbPattern.test(value) ? value + 'ff' : value
-}
-
-function normalize(value) {
-  return normalizeAlpha(expandShorthand(value))
+// expanded above) has no alpha of its own yet — fall back to this input's
+// own data-unset-alpha (the server already worked out whether that's the
+// leaf's real shipped default, a generic middle value for a
+// transparency-required leaf with no mineable default, or plain opaque for
+// an ordinary leaf; see leaves.ts's unsetAlphaFor).
+function normalizeAlpha(value, unsetAlpha) {
+  return bareRgbPattern.test(value) ? value + unsetAlpha : value
 }
 
 document.querySelectorAll('.rgb-input').forEach((input) => {
   const li = input.closest('li')
   const sliders = li ? [...li.querySelectorAll('.slider')] : []
+  const unsetAlpha = input.dataset.unsetAlpha
+
+  function normalize(value) {
+    return normalizeAlpha(expandShorthand(value), unsetAlpha)
+  }
 
   // Sliders are rendered R, G, B, A in that order — reading/writing them by
   // position avoids needing a separate channel-lookup attribute.
