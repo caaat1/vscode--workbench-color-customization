@@ -1,2177 +1,2263 @@
 {
   "(base)": [
     {
-      "name": "contrastActiveBorder",
-      "description": "An extra border around active elements to separate them from others for greater contrast."
+      "description": "An extra border around active elements to separate them from others for greater contrast.",
+      "name": "contrastActiveBorder"
     },
     {
-      "name": "contrastBorder",
-      "description": "An extra border around elements to separate them from others for greater contrast."
+      "description": "An extra border around elements to separate them from others for greater contrast.",
+      "name": "contrastBorder"
     },
     {
-      "name": "descriptionForeground",
-      "description": "Foreground color for description text providing additional information, for example for a label."
+      "description": "Foreground color for description text providing additional information, for example for a label.",
+      "name": "descriptionForeground"
     },
     {
-      "name": "disabledForeground",
-      "description": "Overall foreground for disabled elements. This color is only used if not overridden by a component."
+      "description": "Overall foreground for disabled elements. This color is only used if not overridden by a component.",
+      "name": "disabledForeground"
     },
     {
-      "name": "errorForeground",
-      "description": "Overall foreground color for error messages. This color is only used if not overridden by a component."
+      "description": "Overall foreground color for error messages. This color is only used if not overridden by a component.",
+      "name": "errorForeground"
     },
     {
-      "name": "focusBorder",
-      "description": "Overall border color for focused elements. This color is only used if not overridden by a component."
+      "description": "Overall border color for focused elements. This color is only used if not overridden by a component.",
+      "name": "focusBorder"
     },
     {
-      "name": "foreground",
-      "description": "Overall foreground color. This color is only used if not overridden by a component."
+      "description": "Overall foreground color. This color is only used if not overridden by a component.",
+      "name": "foreground"
     },
     {
-      "name": "strongForeground",
-      "description": "Highest-contrast foreground color, intended for text or icons that need maximum legibility across various backgrounds. This color is only used if not overridden by a component."
+      "description": "Highest-contrast foreground color, intended for text or icons that need maximum legibility across various backgrounds. This color is only used if not overridden by a component.",
+      "name": "strongForeground"
     }
   ],
   "actionBar": [
     {
-      "name": "toggledBackground",
-      "description": "Background color for toggled action items in action bar."
+      "description": "Background color for toggled action items in action bar.",
+      "name": "toggledBackground"
     }
   ],
   "activeSessionView": [
     {
-      "name": "background",
-      "description": "Background color of an active session view in the agent sessions window."
+      "description": "Background color of an active session view in the agent sessions window.",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of an active session view in the agent sessions window."
+      "description": "Foreground color of an active session view in the agent sessions window.",
+      "name": "foreground"
     }
   ],
   "activityBar": [
     {
-      "name": "activeBackground",
-      "description": "Activity bar background color for the active item. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity bar background color for the active item. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "activeBackground"
     },
     {
-      "name": "activeBorder",
-      "description": "Activity bar border color for the active item. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity bar border color for the active item. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "activeBorder"
     },
     {
-      "name": "activeFocusBorder",
-      "description": "Activity bar focus border color for the active item. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity bar focus border color for the active item. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "activeFocusBorder"
     },
     {
-      "name": "background",
-      "description": "Activity bar background color. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity bar background color. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Activity bar border color separating to the side bar. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity bar border color separating to the side bar. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "border"
     },
     {
-      "name": "dropBorder",
-      "description": "Drag and drop feedback color for the activity bar items. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Drag and drop feedback color for the activity bar items. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "dropBorder"
     },
     {
-      "name": "foreground",
-      "description": "Activity bar item foreground color when it is active. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity bar item foreground color when it is active. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "foreground"
     },
     {
-      "name": "inactiveForeground",
-      "description": "Activity bar item foreground color when it is inactive. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity bar item foreground color when it is inactive. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "inactiveForeground"
     }
   ],
   "activityBarBadge": [
     {
-      "name": "background",
-      "description": "Activity notification badge background color. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity notification badge background color. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Activity notification badge foreground color. The activity bar is showing on the far left or right and allows to switch between views of the side bar."
+      "description": "Activity notification badge foreground color. The activity bar is showing on the far left or right and allows to switch between views of the side bar.",
+      "name": "foreground"
     }
   ],
   "activityBarTop": [
     {
-      "name": "activeBackground",
-      "description": "Background color for the active item in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar."
+      "description": "Background color for the active item in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar.",
+      "name": "activeBackground"
     },
     {
-      "name": "activeBorder",
-      "description": "Focus border color for the active item in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar."
+      "description": "Focus border color for the active item in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar.",
+      "name": "activeBorder"
     },
     {
-      "name": "background",
-      "description": "Background color of the activity bar when set to top / bottom."
+      "description": "Background color of the activity bar when set to top / bottom.",
+      "name": "background"
     },
     {
-      "name": "dropBorder",
-      "description": "Drag and drop feedback color for the items in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar."
+      "description": "Drag and drop feedback color for the items in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar.",
+      "name": "dropBorder"
     },
     {
-      "name": "foreground",
-      "description": "Active foreground color of the item in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar."
+      "description": "Active foreground color of the item in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar.",
+      "name": "foreground"
     },
     {
-      "name": "inactiveForeground",
-      "description": "Inactive foreground color of the item in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar."
+      "description": "Inactive foreground color of the item in the Activity bar when it is on top / bottom. The activity allows to switch between views of the side bar.",
+      "name": "inactiveForeground"
     }
   ],
   "activityErrorBadge": [
     {
-      "name": "background",
-      "description": "Background color of the error activity badge"
+      "description": "Background color of the error activity badge",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of the error activity badge"
+      "description": "Foreground color of the error activity badge",
+      "name": "foreground"
     }
   ],
   "activityWarningBadge": [
     {
-      "name": "background",
-      "description": "Background color of the warning activity badge"
+      "description": "Background color of the warning activity badge",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of the warning activity badge"
+      "description": "Foreground color of the warning activity badge",
+      "name": "foreground"
     }
   ],
   "agentFeedbackEditorWidget": [
     {
-      "name": "background",
-      "description": "Background color of the agent feedback widget shown in the editor."
+      "description": "Background color of the agent feedback widget shown in the editor.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Border color of the agent feedback widget shown in the editor."
+      "description": "Border color of the agent feedback widget shown in the editor.",
+      "name": "border"
     }
   ],
   "agentFeedbackInputWidget": [
     {
-      "name": "border",
-      "description": "Border color of the agent feedback input widget shown in the editor."
-    }
-  ],
-  "agentSessionReadIndicator": [
-    {
-      "name": "foreground",
-      "description": "Foreground color for the read indicator in an agent session."
-    }
-  ],
-  "agentSessionSelectedBadge": [
-    {
-      "name": "border",
-      "description": "Border color for the badges in selected agent session items."
-    }
-  ],
-  "agentSessionSelectedUnfocusedBadge": [
-    {
-      "name": "border",
-      "description": "Border color for the badges in selected agent session items when the view is unfocused."
-    }
-  ],
-  "agentStatusIndicator": [
-    {
-      "name": "background",
-      "description": "Background color of the agent status indicator in the titlebar."
+      "description": "Border color of the agent feedback input widget shown in the editor.",
+      "name": "border"
     }
   ],
   "agents": [
     {
-      "name": "background",
-      "description": "Background color of the agent sessions window shell and gradient base."
+      "description": "Background color of the agent sessions window shell and gradient base.",
+      "name": "background"
     }
   ],
   "agentsBadge": [
     {
-      "name": "background",
-      "description": "Background color of badges in the agent sessions window."
+      "description": "Background color of badges in the agent sessions window.",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of badges in the agent sessions window."
+      "description": "Foreground color of badges in the agent sessions window.",
+      "name": "foreground"
     }
   ],
   "agentsChatInput": [
     {
-      "name": "background",
-      "description": "Background color of the chat input field in the agent sessions window."
+      "description": "Background color of the chat input field in the agent sessions window.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Border color of the chat input field in the agent sessions window."
+      "description": "Border color of the chat input field in the agent sessions window.",
+      "name": "border"
     },
     {
-      "name": "focusBorder",
-      "description": "Border color of the chat input field when focused in the agent sessions window."
+      "description": "Border color of the chat input field when focused in the agent sessions window.",
+      "name": "focusBorder"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of the chat input field in the agent sessions window."
+      "description": "Foreground color of the chat input field in the agent sessions window.",
+      "name": "foreground"
     },
     {
-      "name": "placeholderForeground",
-      "description": "Placeholder text color in the chat input field in the agent sessions window."
+      "description": "Placeholder text color in the chat input field in the agent sessions window.",
+      "name": "placeholderForeground"
+    }
+  ],
+  "agentSessionReadIndicator": [
+    {
+      "description": "Foreground color for the read indicator in an agent session.",
+      "name": "foreground"
+    }
+  ],
+  "agentSessionSelectedBadge": [
+    {
+      "description": "Border color for the badges in selected agent session items.",
+      "name": "border"
+    }
+  ],
+  "agentSessionSelectedUnfocusedBadge": [
+    {
+      "description": "Border color for the badges in selected agent session items when the view is unfocused.",
+      "name": "border"
     }
   ],
   "agentsGradient": [
     {
-      "name": "tintColor",
-      "description": "Tint color used in the background gradient of the agent sessions window shell."
+      "description": "Tint color used in the background gradient of the agent sessions window shell.",
+      "name": "tintColor"
     }
   ],
   "agentsNewSessionButton": [
     {
-      "name": "background",
-      "description": "Background color of the New Session button in the agent sessions sidebar."
+      "description": "Background color of the New Session button in the agent sessions sidebar.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Border color of the New Session button in the agent sessions sidebar."
+      "description": "Border color of the New Session button in the agent sessions sidebar.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of the New Session button in the agent sessions sidebar."
+      "description": "Foreground color of the New Session button in the agent sessions sidebar.",
+      "name": "foreground"
     },
     {
-      "name": "hoverBackground",
-      "description": "Background color of the New Session button when hovered in the agent sessions sidebar."
+      "description": "Background color of the New Session button when hovered in the agent sessions sidebar.",
+      "name": "hoverBackground"
     }
   ],
   "agentsPanel": [
     {
-      "name": "background",
-      "description": "Background color of the card panels (chat, files, terminal) in the agent sessions window."
+      "description": "Background color of the card panels (chat, files, terminal) in the agent sessions window.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Border color of the card panels (chat, files, terminal) in the agent sessions window."
+      "description": "Border color of the card panels (chat, files, terminal) in the agent sessions window.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of the card panels (chat, files, terminal) in the agent sessions window."
+      "description": "Foreground color of the card panels (chat, files, terminal) in the agent sessions window.",
+      "name": "foreground"
+    }
+  ],
+  "agentStatusIndicator": [
+    {
+      "description": "Background color of the agent status indicator in the titlebar.",
+      "name": "background"
     }
   ],
   "agentsUnreadBadge": [
     {
-      "name": "background",
-      "description": "Background color of the unread sessions count badge on the sidebar toggle."
+      "description": "Background color of the unread sessions count badge on the sidebar toggle.",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of the unread sessions count badge on the sidebar toggle."
+      "description": "Foreground color of the unread sessions count badge on the sidebar toggle.",
+      "name": "foreground"
     }
   ],
   "agentsUpdateButton": [
     {
-      "name": "downloadedBackground",
-      "description": "Background color of the update button when download is complete in the agent sessions window."
+      "description": "Background color of the update button when download is complete in the agent sessions window.",
+      "name": "downloadedBackground"
     },
     {
-      "name": "downloadingBackground",
-      "description": "Background color of the update button to show download progress in the agent sessions window."
+      "description": "Background color of the update button to show download progress in the agent sessions window.",
+      "name": "downloadingBackground"
     }
   ],
   "agentsVoice": [
     {
-      "name": "speakingBackground",
-      "description": "Background color for the speaking voice state row highlight"
+      "description": "Background color for the speaking voice state row highlight",
+      "name": "speakingBackground"
     },
     {
-      "name": "speakingForeground",
-      "description": "Color for the speaking/active voice state indicator"
+      "description": "Color for the speaking/active voice state indicator",
+      "name": "speakingForeground"
     }
   ],
   "badge": [
     {
-      "name": "background",
-      "description": "Badge background color. Badges are small information labels, e.g. for search results count."
+      "description": "Badge background color. Badges are small information labels, e.g. for search results count.",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Badge foreground color. Badges are small information labels, e.g. for search results count."
+      "description": "Badge foreground color. Badges are small information labels, e.g. for search results count.",
+      "name": "foreground"
     }
   ],
   "banner": [
     {
-      "name": "background",
-      "description": "Banner background color. The banner is shown under the title bar of the window."
+      "description": "Banner background color. The banner is shown under the title bar of the window.",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Banner foreground color. The banner is shown under the title bar of the window."
+      "description": "Banner foreground color. The banner is shown under the title bar of the window.",
+      "name": "foreground"
     },
     {
-      "name": "iconForeground",
-      "description": "Banner icon color. The banner is shown under the title bar of the window."
+      "description": "Banner icon color. The banner is shown under the title bar of the window.",
+      "name": "iconForeground"
     }
   ],
   "breadcrumb": [
     {
-      "name": "activeSelectionForeground",
-      "description": "Color of selected breadcrumb items."
+      "description": "Color of selected breadcrumb items.",
+      "name": "activeSelectionForeground"
     },
     {
-      "name": "background",
-      "description": "Background color of breadcrumb items."
+      "description": "Background color of breadcrumb items.",
+      "name": "background"
     },
     {
-      "name": "focusForeground",
-      "description": "Color of focused breadcrumb items."
+      "description": "Color of focused breadcrumb items.",
+      "name": "focusForeground"
     },
     {
-      "name": "foreground",
-      "description": "Color of focused breadcrumb items."
+      "description": "Color of focused breadcrumb items.",
+      "name": "foreground"
     }
   ],
   "breadcrumbPicker": [
     {
-      "name": "background",
-      "description": "Background color of breadcrumb item picker."
+      "description": "Background color of breadcrumb item picker.",
+      "name": "background"
     }
   ],
   "browser": [
     {
-      "name": "border",
-      "description": "Border color for integrated browser pages."
+      "description": "Border color for integrated browser pages.",
+      "name": "border"
     }
   ],
   "button": [
     {
-      "name": "background",
-      "description": "Button background color."
+      "description": "Button background color.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Button border color."
+      "description": "Button border color.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Button foreground color."
+      "description": "Button foreground color.",
+      "name": "foreground"
     },
     {
-      "name": "hoverBackground",
-      "description": "Button background color when hovering."
+      "description": "Button background color when hovering.",
+      "name": "hoverBackground"
     },
     {
-      "name": "secondaryBackground",
-      "description": "Secondary button background color."
+      "description": "Secondary button background color.",
+      "name": "secondaryBackground"
     },
     {
-      "name": "secondaryBorder",
-      "description": "Secondary button border color."
+      "description": "Secondary button border color.",
+      "name": "secondaryBorder"
     },
     {
-      "name": "secondaryForeground",
-      "description": "Secondary button foreground color."
+      "description": "Secondary button foreground color.",
+      "name": "secondaryForeground"
     },
     {
-      "name": "secondaryHoverBackground",
-      "description": "Secondary button background color when hovering."
+      "description": "Secondary button background color when hovering.",
+      "name": "secondaryHoverBackground"
     },
     {
-      "name": "separator",
-      "description": "Button separator color."
+      "description": "Button separator color.",
+      "name": "separator"
     }
   ],
   "chart": [
     {
-      "name": "axis",
-      "description": "Axis color for the chart."
+      "description": "Axis color for the chart.",
+      "name": "axis"
     },
     {
-      "name": "guide",
-      "description": "Guide line for the chart."
+      "description": "Guide line for the chart.",
+      "name": "guide"
     },
     {
-      "name": "line",
-      "description": "Line color for the chart."
+      "description": "Line color for the chart.",
+      "name": "line"
     }
   ],
   "charts": [
     {
-      "name": "blue",
-      "description": "The blue color used in chart visualizations."
+      "description": "The blue color used in chart visualizations.",
+      "name": "blue"
     },
     {
-      "name": "foreground",
-      "description": "The foreground color used in charts."
+      "description": "The foreground color used in charts.",
+      "name": "foreground"
     },
     {
-      "name": "green",
-      "description": "The green color used in chart visualizations."
+      "description": "The green color used in chart visualizations.",
+      "name": "green"
     },
     {
-      "name": "lines",
-      "description": "The color used for horizontal lines in charts."
+      "description": "The color used for horizontal lines in charts.",
+      "name": "lines"
     },
     {
-      "name": "orange",
-      "description": "The orange color used in chart visualizations."
+      "description": "The orange color used in chart visualizations.",
+      "name": "orange"
     },
     {
-      "name": "purple",
-      "description": "The purple color used in chart visualizations."
+      "description": "The purple color used in chart visualizations.",
+      "name": "purple"
     },
     {
-      "name": "red",
-      "description": "The red color used in chart visualizations."
+      "description": "The red color used in chart visualizations.",
+      "name": "red"
     },
     {
-      "name": "yellow",
-      "description": "The yellow color used in chart visualizations."
+      "description": "The yellow color used in chart visualizations.",
+      "name": "yellow"
     }
   ],
   "chat": [
     {
-      "name": "avatarBackground",
-      "description": "The background color of a chat avatar."
+      "description": "The background color of a chat avatar.",
+      "name": "avatarBackground"
     },
     {
-      "name": "avatarForeground",
-      "description": "The foreground color of a chat avatar."
+      "description": "The foreground color of a chat avatar.",
+      "name": "avatarForeground"
     },
     {
-      "name": "checkpointSeparator",
-      "description": "Chat checkpoint separator color."
+      "description": "Chat checkpoint separator color.",
+      "name": "checkpointSeparator"
     },
     {
-      "name": "editedFileForeground",
-      "description": "The foreground color of a chat edited file in the edited file list."
+      "description": "The foreground color of a chat edited file in the edited file list.",
+      "name": "editedFileForeground"
     },
     {
-      "name": "inputWorkingBorderColor1",
       "description": "First color stop of the animated chat input border shown while a request is in flight.",
+      "name": "inputWorkingBorderColor1",
       "needsTransparency": true
     },
     {
-      "name": "inputWorkingBorderColor2",
       "description": "Secondary accent color used by other animated chat input affordances. Not used by the in-flight chat input border.",
+      "name": "inputWorkingBorderColor2",
       "needsTransparency": true
     },
     {
-      "name": "inputWorkingBorderColor3",
       "description": "Tertiary accent color used by other animated chat input affordances. Not used by the in-flight chat input border.",
+      "name": "inputWorkingBorderColor3",
       "needsTransparency": true
     },
     {
-      "name": "linesAddedForeground",
       "description": "Foreground color of lines added in chat code block pill.",
+      "name": "linesAddedForeground",
       "needsTransparency": true
     },
     {
-      "name": "linesRemovedForeground",
       "description": "Foreground color of lines removed in chat code block pill.",
+      "name": "linesRemovedForeground",
       "needsTransparency": true
     },
     {
-      "name": "requestBackground",
-      "description": "The background color of a chat request."
+      "description": "The background color of a chat request.",
+      "name": "requestBackground"
     },
     {
-      "name": "requestBorder",
-      "description": "The border color of a chat request."
+      "description": "The border color of a chat request.",
+      "name": "requestBorder"
     },
     {
-      "name": "requestBubbleBackground",
       "description": "Background color of the chat request bubble.",
+      "name": "requestBubbleBackground",
       "needsTransparency": true
     },
     {
-      "name": "requestBubbleHoverBackground",
       "description": "Background color of the chat request bubble on hover.",
+      "name": "requestBubbleHoverBackground",
       "needsTransparency": true
     },
     {
-      "name": "requestCodeBorder",
       "description": "Border color of code blocks within the chat request bubble.",
+      "name": "requestCodeBorder",
       "needsTransparency": true
     },
     {
-      "name": "slashCommandBackground",
-      "description": "The background color of a chat slash command."
+      "description": "The background color of a chat slash command.",
+      "name": "slashCommandBackground"
     },
     {
-      "name": "slashCommandForeground",
-      "description": "The foreground color of a chat slash command."
+      "description": "The foreground color of a chat slash command.",
+      "name": "slashCommandForeground"
     },
     {
-      "name": "thinkingShimmer",
       "description": "Shimmer highlight for thinking/working labels.",
+      "name": "thinkingShimmer",
       "needsTransparency": true
     }
   ],
   "checkbox": [
     {
-      "name": "background",
-      "description": "Background color of checkbox widget."
+      "description": "Background color of checkbox widget.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Border color of checkbox widget."
+      "description": "Border color of checkbox widget.",
+      "name": "border"
     },
     {
-      "name": "disabled.background",
-      "description": "Background of a disabled checkbox."
+      "description": "Background of a disabled checkbox.",
+      "name": "disabled.background"
     },
     {
-      "name": "disabled.foreground",
-      "description": "Foreground of a disabled checkbox."
+      "description": "Foreground of a disabled checkbox.",
+      "name": "disabled.foreground"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of checkbox widget."
+      "description": "Foreground color of checkbox widget.",
+      "name": "foreground"
     },
     {
-      "name": "selectBackground",
-      "description": "Background color of checkbox widget when the element it's in is selected."
+      "description": "Background color of checkbox widget when the element it's in is selected.",
+      "name": "selectBackground"
     },
     {
-      "name": "selectBorder",
-      "description": "Border color of checkbox widget when the element it's in is selected."
+      "description": "Border color of checkbox widget when the element it's in is selected.",
+      "name": "selectBorder"
     }
   ],
   "commandCenter": [
     {
-      "name": "activeBackground",
-      "description": "Active background color of the command center"
+      "description": "Active background color of the command center",
+      "name": "activeBackground"
     },
     {
-      "name": "activeBorder",
-      "description": "Active border color of the command center"
+      "description": "Active border color of the command center",
+      "name": "activeBorder"
     },
     {
-      "name": "activeForeground",
-      "description": "Active foreground color of the command center"
+      "description": "Active foreground color of the command center",
+      "name": "activeForeground"
     },
     {
-      "name": "background",
-      "description": "Background color of the command center"
+      "description": "Background color of the command center",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Border color of the command center"
+      "description": "Border color of the command center",
+      "name": "border"
     },
     {
-      "name": "debuggingBackground",
       "description": "Command center background color when a program is being debugged",
+      "name": "debuggingBackground",
       "needsTransparency": true
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of the command center"
+      "description": "Foreground color of the command center",
+      "name": "foreground"
     },
     {
-      "name": "inactiveBorder",
-      "description": "Border color of the command center when the window is inactive"
+      "description": "Border color of the command center when the window is inactive",
+      "name": "inactiveBorder"
     },
     {
-      "name": "inactiveForeground",
-      "description": "Foreground color of the command center when the window is inactive"
+      "description": "Foreground color of the command center when the window is inactive",
+      "name": "inactiveForeground"
     }
   ],
   "commentsView": [
     {
-      "name": "resolvedIcon",
-      "description": "Icon color for resolved comments."
+      "description": "Icon color for resolved comments.",
+      "name": "resolvedIcon"
     },
     {
-      "name": "unresolvedIcon",
-      "description": "Icon color for unresolved comments."
+      "description": "Icon color for unresolved comments.",
+      "name": "unresolvedIcon"
     }
   ],
   "debugConsole": [
     {
-      "name": "infoForeground",
-      "description": "Foreground color for info messages in debug REPL console."
+      "name": "errorForeground",
+      "description": "Foreground color for error messages in debug REPL console."
     },
     {
-      "name": "warningForeground",
-      "description": "Foreground color for warning messages in debug REPL console."
+      "description": "Foreground color for info messages in debug REPL console.",
+      "name": "infoForeground"
+    },
+    {
+      "name": "sourceForeground",
+      "description": "Foreground color for source filenames in debug REPL console."
+    },
+    {
+      "description": "Foreground color for warning messages in debug REPL console.",
+      "name": "warningForeground"
+    }
+  ],
+  "debugConsoleInputIcon": [
+    {
+      "name": "foreground",
+      "description": "Foreground color for debug console input marker icon."
     }
   ],
   "debugExceptionWidget": [
     {
-      "name": "background",
-      "description": "Exception widget background color."
+      "description": "Exception widget background color.",
+      "name": "background"
+    },
+    {
+      "name": "border",
+      "description": "Exception widget border color."
     }
   ],
   "debugIcon": [
     {
-      "name": "breakpointCurrentStackframeForeground",
-      "description": "Icon color for the current breakpoint stack frame."
+      "description": "Icon color for the current breakpoint stack frame.",
+      "name": "breakpointCurrentStackframeForeground"
     },
     {
-      "name": "continueForeground",
-      "description": "Debug toolbar icon for continue."
+      "name": "breakpointDisabledForeground",
+      "description": "Icon color for disabled breakpoints."
     },
     {
-      "name": "disconnectForeground",
-      "description": "Debug toolbar icon for disconnect."
+      "name": "breakpointForeground",
+      "description": "Icon color for breakpoints."
     },
     {
-      "name": "pauseForeground",
-      "description": "Debug toolbar icon for pause."
+      "name": "breakpointStackframeForeground",
+      "description": "Icon color for all breakpoint stack frames."
     },
     {
-      "name": "restartForeground",
-      "description": "Debug toolbar icon for restart."
+      "name": "breakpointUnverifiedForeground",
+      "description": "Icon color for unverified breakpoints."
     },
     {
-      "name": "startForeground",
-      "description": "Debug toolbar icon for start debugging."
+      "description": "Debug toolbar icon for continue.",
+      "name": "continueForeground"
     },
     {
-      "name": "stepBackForeground",
-      "description": "Debug toolbar icon for step back."
+      "description": "Debug toolbar icon for disconnect.",
+      "name": "disconnectForeground"
     },
     {
-      "name": "stepIntoForeground",
-      "description": "Debug toolbar icon for step into."
+      "description": "Debug toolbar icon for pause.",
+      "name": "pauseForeground"
     },
     {
-      "name": "stepOutForeground",
-      "description": "Debug toolbar icon for step over."
+      "description": "Debug toolbar icon for restart.",
+      "name": "restartForeground"
     },
     {
-      "name": "stepOverForeground",
-      "description": "Debug toolbar icon for step over."
+      "description": "Debug toolbar icon for start debugging.",
+      "name": "startForeground"
     },
     {
-      "name": "stopForeground",
-      "description": "Debug toolbar icon for stop."
+      "description": "Debug toolbar icon for step back.",
+      "name": "stepBackForeground"
+    },
+    {
+      "description": "Debug toolbar icon for step into.",
+      "name": "stepIntoForeground"
+    },
+    {
+      "description": "Debug toolbar icon for step over.",
+      "name": "stepOutForeground"
+    },
+    {
+      "description": "Debug toolbar icon for step over.",
+      "name": "stepOverForeground"
+    },
+    {
+      "description": "Debug toolbar icon for stop.",
+      "name": "stopForeground"
     }
   ],
   "debugTokenExpression": [
     {
-      "name": "boolean",
-      "description": "Foreground color for booleans in the debug views (ie. the Variables or Watch view)."
+      "description": "Foreground color for booleans in the debug views (ie. the Variables or Watch view).",
+      "name": "boolean"
     },
     {
-      "name": "error",
-      "description": "Foreground color for expression errors in the debug views (ie. the Variables or Watch view) and for error logs shown in the debug console."
+      "description": "Foreground color for expression errors in the debug views (ie. the Variables or Watch view) and for error logs shown in the debug console.",
+      "name": "error"
     },
     {
-      "name": "name",
-      "description": "Foreground color for the token names shown in the debug views (ie. the Variables or Watch view)."
+      "description": "Foreground color for the token names shown in the debug views (ie. the Variables or Watch view).",
+      "name": "name"
     },
     {
-      "name": "number",
-      "description": "Foreground color for numbers in the debug views (ie. the Variables or Watch view)."
+      "description": "Foreground color for numbers in the debug views (ie. the Variables or Watch view).",
+      "name": "number"
     },
     {
-      "name": "string",
-      "description": "Foreground color for strings in the debug views (ie. the Variables or Watch view)."
+      "description": "Foreground color for strings in the debug views (ie. the Variables or Watch view).",
+      "name": "string"
     },
     {
-      "name": "type",
-      "description": "Foreground color for the token types shown in the debug views (ie. the Variables or Watch view)."
+      "description": "Foreground color for the token types shown in the debug views (ie. the Variables or Watch view).",
+      "name": "type"
     },
     {
-      "name": "value",
-      "description": "Foreground color for the token values shown in the debug views (ie. the Variables or Watch view)."
+      "description": "Foreground color for the token values shown in the debug views (ie. the Variables or Watch view).",
+      "name": "value"
     }
   ],
   "debugToolBar": [
     {
-      "name": "background",
-      "description": "Debug toolbar background color."
+      "description": "Debug toolbar background color.",
+      "name": "background"
+    },
+    {
+      "name": "border",
+      "description": "Debug toolbar border color."
     }
   ],
   "debugView": [
     {
-      "name": "exceptionLabelBackground",
-      "description": "Background color for a label shown in the CALL STACK view when the debugger breaks on an exception."
+      "description": "Background color for a label shown in the CALL STACK view when the debugger breaks on an exception.",
+      "name": "exceptionLabelBackground"
     },
     {
-      "name": "exceptionLabelForeground",
-      "description": "Foreground color for a label shown in the CALL STACK view when the debugger breaks on an exception."
+      "description": "Foreground color for a label shown in the CALL STACK view when the debugger breaks on an exception.",
+      "name": "exceptionLabelForeground"
+    },
+    {
+      "name": "stateLabelBackground",
+      "description": "Background color for a label in the CALL STACK view showing the current session's or thread's state."
+    },
+    {
+      "name": "stateLabelForeground",
+      "description": "Foreground color for a label in the CALL STACK view showing the current session's or thread's state."
+    },
+    {
+      "name": "valueChangedHighlight",
+      "description": "Color used to highlight value changes in the debug views (ie. in the Variables view)."
     }
   ],
   "diffEditor": [
     {
-      "name": "border",
-      "description": "Border color between the two text editors."
+      "description": "Border color between the two text editors.",
+      "name": "border"
     },
     {
-      "name": "diagonalFill",
-      "description": "Color of the diff editor's diagonal fill. The diagonal fill is used in side-by-side diff views."
+      "description": "Color of the diff editor's diagonal fill. The diagonal fill is used in side-by-side diff views.",
+      "name": "diagonalFill"
     },
+    {
+      "description": "Background color for lines that got inserted. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "insertedLineBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Background color for text that got inserted. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "insertedTextBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Outline color for the text that got inserted.",
+      "name": "insertedTextBorder"
+    },
+    {
+      "name": "move.border",
+      "description": "The border color for text that got moved in the diff editor."
+    },
+    {
+      "name": "moveActive.border",
+      "description": "The active border color for text that got moved in the diff editor."
+    },
+    {
+      "description": "Background color for lines that got removed. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "removedLineBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Background color for text that got removed. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "removedTextBackground",
+      "needsTransparency": true
+    },
+    {
+      "description": "Outline color for text that got removed.",
+      "name": "removedTextBorder"
+    },
+    {
+      "description": "The background color of unchanged code in the diff editor.",
+      "name": "unchangedCodeBackground"
+    },
+    {
+      "name": "unchangedRegionBackground",
+      "description": "The background color of unchanged blocks in the diff editor."
+    },
+    {
+      "name": "unchangedRegionForeground",
+      "description": "The foreground color of unchanged blocks in the diff editor."
+    },
+    {
+      "description": "The color of the shadow around unchanged region widgets.",
+      "name": "unchangedRegionShadow"
+    }
+  ],
+  "diffEditorGutter": [
     {
       "name": "insertedLineBackground",
-      "description": "Background color for lines that got inserted. The color must not be opaque so as not to hide underlying decorations.",
-      "needsTransparency": true
-    },
-    {
-      "name": "insertedTextBackground",
-      "description": "Background color for text that got inserted. The color must not be opaque so as not to hide underlying decorations.",
-      "needsTransparency": true
-    },
-    {
-      "name": "insertedTextBorder",
-      "description": "Outline color for the text that got inserted."
+      "description": "Background color for the margin where lines got inserted."
     },
     {
       "name": "removedLineBackground",
-      "description": "Background color for lines that got removed. The color must not be opaque so as not to hide underlying decorations.",
-      "needsTransparency": true
+      "description": "Background color for the margin where lines got removed."
+    }
+  ],
+  "diffEditorOverview": [
+    {
+      "name": "insertedForeground",
+      "description": "Diff overview ruler foreground for inserted content."
     },
     {
-      "name": "removedTextBackground",
-      "description": "Background color for text that got removed. The color must not be opaque so as not to hide underlying decorations.",
-      "needsTransparency": true
-    },
-    {
-      "name": "removedTextBorder",
-      "description": "Outline color for text that got removed."
-    },
-    {
-      "name": "unchangedCodeBackground",
-      "description": "The background color of unchanged code in the diff editor."
-    },
-    {
-      "name": "unchangedRegionShadow",
-      "description": "The color of the shadow around unchanged region widgets."
+      "name": "removedForeground",
+      "description": "Diff overview ruler foreground for removed content."
     }
   ],
   "dropdown": [
     {
-      "name": "background",
-      "description": "Dropdown background."
+      "description": "Dropdown background.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Dropdown border."
+      "description": "Dropdown border.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Dropdown foreground."
+      "description": "Dropdown foreground.",
+      "name": "foreground"
     },
     {
-      "name": "listBackground",
-      "description": "Dropdown list background."
+      "description": "Dropdown list background.",
+      "name": "listBackground"
     }
   ],
   "editor": [
     {
-      "name": "findRangeHighlightBackground",
       "description": "Color of the range limiting the search. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "findRangeHighlightBackground",
       "needsTransparency": true
     },
     {
-      "name": "findRangeHighlightBorder",
       "description": "Border color of the range limiting the search. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "findRangeHighlightBorder",
       "needsTransparency": true
     },
     {
-      "name": "focusedStackFrameHighlightBackground",
-      "description": "Background color for the highlight of line at focused stack frame position."
+      "description": "Background color for the highlight of line at focused stack frame position.",
+      "name": "focusedStackFrameHighlightBackground"
     },
     {
-      "name": "inlineValuesForeground",
-      "description": "Color for the debug inline value text."
+      "description": "Color for the debug inline value text.",
+      "name": "inlineValuesForeground"
     },
     {
-      "name": "lineHighlightBorder",
-      "description": "Background color for the border around the line at the cursor position."
+      "description": "Background color for the border around the line at the cursor position.",
+      "name": "lineHighlightBorder"
     },
     {
-      "name": "linkedEditingBackground",
-      "description": "Background color when the editor auto renames on type."
+      "description": "Background color when the editor auto renames on type.",
+      "name": "linkedEditingBackground"
     },
     {
-      "name": "rangeHighlightBackground",
       "description": "Background color of highlighted ranges, like by quick open and find features. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "rangeHighlightBackground",
       "needsTransparency": true
     },
     {
-      "name": "rangeHighlightBorder",
-      "description": "Background color of the border around highlighted ranges."
+      "description": "Background color of the border around highlighted ranges.",
+      "name": "rangeHighlightBorder"
     },
     {
-      "name": "snippetFinalTabstopHighlightBorder",
-      "description": "Highlight border color of the final tabstop of a snippet."
+      "description": "Highlight border color of the final tabstop of a snippet.",
+      "name": "snippetFinalTabstopHighlightBorder"
     },
     {
-      "name": "snippetTabstopHighlightBackground",
-      "description": "Highlight background color of a snippet tabstop."
+      "description": "Highlight background color of a snippet tabstop.",
+      "name": "snippetTabstopHighlightBackground"
     },
     {
-      "name": "stackFrameHighlightBackground",
-      "description": "Background color for the highlight of line at the top stack frame position."
+      "description": "Background color for the highlight of line at the top stack frame position.",
+      "name": "stackFrameHighlightBackground"
     },
     {
-      "name": "symbolHighlightBackground",
       "description": "Background color of highlighted symbol, like for go to definition or go next/previous symbol. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "symbolHighlightBackground",
       "needsTransparency": true
     },
     {
-      "name": "symbolHighlightBorder",
-      "description": "Background color of the border around highlighted symbols."
+      "description": "Background color of the border around highlighted symbols.",
+      "name": "symbolHighlightBorder"
     },
     {
-      "name": "wordHighlightBackground",
       "description": "Background color of a symbol during read-access, like reading a variable. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "wordHighlightBackground",
       "needsTransparency": true
     },
     {
-      "name": "wordHighlightStrongBackground",
       "description": "Background color of a symbol during write-access, like writing to a variable. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "wordHighlightStrongBackground",
       "needsTransparency": true
     }
   ],
   "editorActiveLineNumber": [
     {
-      "name": "foreground",
+      "deprecationMessage": "Id is deprecated. Use 'editorLineNumber.activeForeground' instead.",
       "description": "Color of editor active line number",
-      "deprecationMessage": "Id is deprecated. Use 'editorLineNumber.activeForeground' instead."
+      "name": "foreground"
     }
   ],
   "editorBracketHighlight": [
     {
-      "name": "foreground1",
-      "description": "Foreground color of brackets (1). Requires enabling bracket pair colorization."
+      "description": "Foreground color of brackets (1). Requires enabling bracket pair colorization.",
+      "name": "foreground1"
     },
     {
-      "name": "foreground2",
-      "description": "Foreground color of brackets (2). Requires enabling bracket pair colorization."
+      "description": "Foreground color of brackets (2). Requires enabling bracket pair colorization.",
+      "name": "foreground2"
     },
     {
-      "name": "foreground3",
-      "description": "Foreground color of brackets (3). Requires enabling bracket pair colorization."
+      "description": "Foreground color of brackets (3). Requires enabling bracket pair colorization.",
+      "name": "foreground3"
     },
     {
-      "name": "unexpectedBracket.foreground",
-      "description": "Foreground color of unexpected brackets."
+      "description": "Foreground color of unexpected brackets.",
+      "name": "unexpectedBracket.foreground"
     }
   ],
   "editorBracketMatch": [
     {
-      "name": "background",
-      "description": "Background color behind matching brackets"
+      "description": "Background color behind matching brackets",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Color for matching brackets boxes"
+      "description": "Color for matching brackets boxes",
+      "name": "border"
     }
   ],
   "editorCodeLens": [
     {
-      "name": "foreground",
-      "description": "Foreground color of editor CodeLens"
+      "description": "Foreground color of editor CodeLens",
+      "name": "foreground"
     }
   ],
   "editorCommentsWidget": [
     {
-      "name": "resolvedBorder",
-      "description": "Color of borders and arrow for resolved comments."
+      "description": "Color of borders and arrow for resolved comments.",
+      "name": "resolvedBorder"
     },
     {
-      "name": "unresolvedBorder",
-      "description": "Color of borders and arrow for unresolved comments."
+      "description": "Color of borders and arrow for unresolved comments.",
+      "name": "unresolvedBorder"
     }
   ],
   "editorCursor": [
     {
-      "name": "foreground",
-      "description": "Color of the editor cursor."
+      "description": "Color of the editor cursor.",
+      "name": "foreground"
     }
   ],
   "editorError": [
     {
-      "name": "border",
-      "description": "If set, color of double underlines for errors in the editor."
+      "description": "If set, color of double underlines for errors in the editor.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of error squigglies in the editor."
+      "description": "Foreground color of error squigglies in the editor.",
+      "name": "foreground"
     }
   ],
   "editorGhostText": [
     {
-      "name": "border",
-      "description": "Border color of ghost text in the editor."
+      "description": "Border color of ghost text in the editor.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of the ghost text in the editor."
+      "description": "Foreground color of the ghost text in the editor.",
+      "name": "foreground"
     }
   ],
   "editorGroup": [
     {
-      "name": "border",
-      "description": "Color to separate multiple editor groups from each other. Editor groups are the containers of editors."
+      "description": "Color to separate multiple editor groups from each other. Editor groups are the containers of editors.",
+      "name": "border"
     },
     {
-      "name": "dropBackground",
-      "description": "Background color when dragging editors around. The color should have transparency so that the editor contents can still shine through."
+      "description": "Background color when dragging editors around. The color should have transparency so that the editor contents can still shine through.",
+      "name": "dropBackground"
     },
     {
-      "name": "dropIntoPromptBorder",
-      "description": "Border color of text shown over editors when dragging files. This text informs the user that they can hold shift to drop into the editor."
+      "description": "Border color of text shown over editors when dragging files. This text informs the user that they can hold shift to drop into the editor.",
+      "name": "dropIntoPromptBorder"
     },
     {
-      "name": "focusedEmptyBorder",
-      "description": "Border color of an empty editor group that is focused. Editor groups are the containers of editors."
+      "description": "Border color of an empty editor group that is focused. Editor groups are the containers of editors.",
+      "name": "focusedEmptyBorder"
     }
   ],
   "editorGroupHeader": [
     {
-      "name": "border",
-      "description": "Border color of the editor group title header. Editor groups are the containers of editors."
+      "description": "Border color of the editor group title header. Editor groups are the containers of editors.",
+      "name": "border"
     },
     {
-      "name": "noTabsBackground",
-      "description": "Background color of the editor group title header when (`\"workbench.editor.showTabs\": \"single\"`). Editor groups are the containers of editors."
+      "description": "Background color of the editor group title header when (`\"workbench.editor.showTabs\": \"single\"`). Editor groups are the containers of editors.",
+      "name": "noTabsBackground"
     },
     {
-      "name": "tabsBackground",
-      "description": "Background color of the editor group title header when tabs are enabled. Editor groups are the containers of editors."
+      "description": "Background color of the editor group title header when tabs are enabled. Editor groups are the containers of editors.",
+      "name": "tabsBackground"
     },
     {
-      "name": "tabsBorder",
-      "description": "Border color of the editor group title header when tabs are enabled. Editor groups are the containers of editors."
+      "description": "Border color of the editor group title header when tabs are enabled. Editor groups are the containers of editors.",
+      "name": "tabsBorder"
     }
   ],
   "editorGutter": [
     {
-      "name": "addedBackground",
-      "description": "Editor gutter background color for lines that are added."
+      "description": "Editor gutter background color for lines that are added.",
+      "name": "addedBackground"
     },
     {
-      "name": "addedSecondaryBackground",
-      "description": "Editor gutter secondary background color for lines that are added."
+      "description": "Editor gutter secondary background color for lines that are added.",
+      "name": "addedSecondaryBackground"
     },
     {
-      "name": "commentGlyphForeground",
-      "description": "Editor gutter decoration color for commenting glyphs."
+      "description": "Editor gutter decoration color for commenting glyphs.",
+      "name": "commentGlyphForeground"
     },
     {
-      "name": "commentRangeForeground",
-      "description": "Editor gutter decoration color for commenting ranges. This color should be opaque."
+      "description": "Editor gutter decoration color for commenting ranges. This color should be opaque.",
+      "name": "commentRangeForeground"
     },
     {
-      "name": "deletedSecondaryBackground",
-      "description": "Editor gutter secondary background color for lines that are deleted."
+      "description": "Editor gutter secondary background color for lines that are deleted.",
+      "name": "deletedSecondaryBackground"
     },
     {
-      "name": "itemBackground",
-      "description": "Editor gutter decoration color for gutter item background. This color should be opaque."
+      "description": "Editor gutter decoration color for gutter item background. This color should be opaque.",
+      "name": "itemBackground"
     },
     {
-      "name": "itemGlyphForeground",
-      "description": "Editor gutter decoration color for gutter item glyphs."
+      "description": "Editor gutter decoration color for gutter item glyphs.",
+      "name": "itemGlyphForeground"
     },
     {
-      "name": "modifiedBackground",
-      "description": "Editor gutter background color for lines that are modified."
+      "description": "Editor gutter background color for lines that are modified.",
+      "name": "modifiedBackground"
     },
     {
-      "name": "modifiedSecondaryBackground",
-      "description": "Editor gutter secondary background color for lines that are modified."
+      "description": "Editor gutter secondary background color for lines that are modified.",
+      "name": "modifiedSecondaryBackground"
     }
   ],
   "editorHint": [
     {
-      "name": "border",
-      "description": "If set, color of double underlines for hints in the editor."
+      "description": "If set, color of double underlines for hints in the editor.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of hint squigglies in the editor."
+      "description": "Foreground color of hint squigglies in the editor.",
+      "name": "foreground"
     }
   ],
   "editorHoverWidget": [
     {
-      "name": "statusBarBackground",
-      "description": "Background color of the editor hover status bar."
+      "description": "Background color of the editor hover status bar.",
+      "name": "statusBarBackground"
     }
   ],
   "editorInfo": [
     {
-      "name": "border",
-      "description": "If set, color of double underlines for infos in the editor."
+      "description": "If set, color of double underlines for infos in the editor.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of info squigglies in the editor."
+      "description": "Foreground color of info squigglies in the editor.",
+      "name": "foreground"
     }
   ],
   "editorInlayHint": [
     {
-      "name": "background",
-      "description": "Background color of inline hints"
+      "description": "Background color of inline hints",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of inline hints"
+      "description": "Foreground color of inline hints",
+      "name": "foreground"
     }
   ],
   "editorLightBulb": [
     {
-      "name": "foreground",
-      "description": "The color used for the lightbulb actions icon."
+      "description": "The color used for the lightbulb actions icon.",
+      "name": "foreground"
     }
   ],
   "editorLightBulbAutoFix": [
     {
-      "name": "foreground",
-      "description": "The color used for the lightbulb auto fix actions icon."
+      "description": "The color used for the lightbulb auto fix actions icon.",
+      "name": "foreground"
     }
   ],
   "editorLineNumber": [
     {
-      "name": "foreground",
-      "description": "Color of editor line numbers."
+      "description": "Color of editor line numbers.",
+      "name": "foreground"
     }
   ],
   "editorLink": [
     {
-      "name": "activeForeground",
-      "description": "Color of active links."
+      "description": "Color of active links.",
+      "name": "activeForeground"
     }
   ],
   "editorMarkerNavigationError": [
     {
-      "name": "background",
-      "description": "Editor marker navigation widget error color."
+      "description": "Editor marker navigation widget error color.",
+      "name": "background"
     },
     {
-      "name": "headerBackground",
-      "description": "Editor marker navigation widget error heading background."
+      "description": "Editor marker navigation widget error heading background.",
+      "name": "headerBackground"
     }
   ],
   "editorMarkerNavigationInfo": [
     {
-      "name": "background",
-      "description": "Editor marker navigation widget info color."
+      "description": "Editor marker navigation widget info color.",
+      "name": "background"
     },
     {
-      "name": "headerBackground",
-      "description": "Editor marker navigation widget info heading background."
+      "description": "Editor marker navigation widget info heading background.",
+      "name": "headerBackground"
     }
   ],
   "editorMarkerNavigationWarning": [
     {
-      "name": "background",
-      "description": "Editor marker navigation widget warning color."
+      "description": "Editor marker navigation widget warning color.",
+      "name": "background"
     },
     {
-      "name": "headerBackground",
-      "description": "Editor marker navigation widget warning heading background."
+      "description": "Editor marker navigation widget warning heading background.",
+      "name": "headerBackground"
     }
   ],
   "editorMinimap": [
     {
-      "name": "inlineChatInserted",
-      "description": "Minimap marker color for inline chat inserted content."
+      "description": "Minimap marker color for inline chat inserted content.",
+      "name": "inlineChatInserted"
     }
   ],
   "editorOverviewRuler": [
     {
-      "name": "border",
-      "description": "Color of the overview ruler border."
+      "description": "Color of the overview ruler border.",
+      "name": "border"
     },
     {
-      "name": "commonContentForeground",
-      "description": "Common ancestor overview ruler foreground for inline merge-conflicts."
+      "description": "Common ancestor overview ruler foreground for inline merge-conflicts.",
+      "name": "commonContentForeground"
     },
     {
-      "name": "currentContentForeground",
-      "description": "Current overview ruler foreground for inline merge-conflicts."
+      "description": "Current overview ruler foreground for inline merge-conflicts.",
+      "name": "currentContentForeground"
     },
     {
-      "name": "errorForeground",
-      "description": "Overview ruler marker color for errors."
+      "description": "Overview ruler marker color for errors.",
+      "name": "errorForeground"
     },
     {
-      "name": "findMatchForeground",
       "description": "Overview ruler marker color for find matches. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "findMatchForeground",
       "needsTransparency": true
     },
     {
-      "name": "incomingContentForeground",
-      "description": "Incoming overview ruler foreground for inline merge-conflicts."
+      "description": "Incoming overview ruler foreground for inline merge-conflicts.",
+      "name": "incomingContentForeground"
     },
     {
-      "name": "infoForeground",
-      "description": "Overview ruler marker color for infos."
+      "description": "Overview ruler marker color for infos.",
+      "name": "infoForeground"
     },
     {
-      "name": "inlineChatInserted",
-      "description": "Overview ruler marker color for inline chat inserted content."
+      "description": "Overview ruler marker color for inline chat inserted content.",
+      "name": "inlineChatInserted"
     },
     {
-      "name": "inlineChatRemoved",
-      "description": "Overview ruler marker color for inline chat removed content."
+      "description": "Overview ruler marker color for inline chat removed content.",
+      "name": "inlineChatRemoved"
     },
     {
-      "name": "warningForeground",
-      "description": "Overview ruler marker color for warnings."
+      "description": "Overview ruler marker color for warnings.",
+      "name": "warningForeground"
     }
   ],
   "editorRuler": [
     {
-      "name": "foreground",
-      "description": "Color of the editor rulers."
+      "description": "Color of the editor rulers.",
+      "name": "foreground"
     }
   ],
   "editorStickyScroll": [
     {
-      "name": "border",
-      "description": "Border color of sticky scroll in the editor"
+      "description": "Border color of sticky scroll in the editor",
+      "name": "border"
     }
   ],
   "editorStickyScrollHover": [
     {
-      "name": "background",
-      "description": "Background color of sticky scroll on hover in the editor"
+      "description": "Background color of sticky scroll on hover in the editor",
+      "name": "background"
     }
   ],
   "editorUnnecessaryCode": [
     {
-      "name": "border",
-      "description": "Border color of unnecessary (unused) source code in the editor."
+      "description": "Border color of unnecessary (unused) source code in the editor.",
+      "name": "border"
     },
     {
-      "name": "opacity",
-      "description": "Opacity of unnecessary (unused) source code in the editor. For example, \"#000000c0\" will render the code with 75% opacity. For high contrast themes, use the  'editorUnnecessaryCode.border' theme color to underline unnecessary code instead of fading it out."
+      "description": "Opacity of unnecessary (unused) source code in the editor. For example, \"#000000c0\" will render the code with 75% opacity. For high contrast themes, use the  'editorUnnecessaryCode.border' theme color to underline unnecessary code instead of fading it out.",
+      "name": "opacity"
     }
   ],
   "editorWarning": [
     {
-      "name": "border",
-      "description": "If set, color of double underlines for warnings in the editor."
+      "description": "If set, color of double underlines for warnings in the editor.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Foreground color of warning squigglies in the editor."
+      "description": "Foreground color of warning squigglies in the editor.",
+      "name": "foreground"
     }
   ],
   "editorWhitespace": [
     {
-      "name": "foreground",
-      "description": "Color of whitespace characters in the editor."
+      "description": "Color of whitespace characters in the editor.",
+      "name": "foreground"
     }
   ],
   "editorWidget": [
     {
-      "name": "background",
-      "description": "Background color of editor widgets, such as find/replace."
+      "description": "Background color of editor widgets, such as find/replace.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Border color of editor widgets. The color is only used if the widget chooses to have a border and if the color is not overridden by a widget."
+      "description": "Border color of editor widgets. The color is only used if the widget chooses to have a border and if the color is not overridden by a widget.",
+      "name": "border"
     }
   ],
   "extensionButton": [
     {
-      "name": "background",
-      "description": "Button background color for extension actions."
+      "description": "Button background color for extension actions.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Button border color for extension actions."
+      "description": "Button border color for extension actions.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Button foreground color for extension actions."
+      "description": "Button foreground color for extension actions.",
+      "name": "foreground"
     },
     {
-      "name": "hoverBackground",
-      "description": "Button background hover color for extension actions."
+      "description": "Button background hover color for extension actions.",
+      "name": "hoverBackground"
     },
     {
-      "name": "prominentBackground",
-      "description": "Button background color for extension actions that stand out (e.g. install button)."
+      "description": "Button background color for extension actions that stand out (e.g. install button).",
+      "name": "prominentBackground"
     },
     {
-      "name": "prominentForeground",
-      "description": "Button foreground color for extension actions that stand out (e.g. install button)."
+      "description": "Button foreground color for extension actions that stand out (e.g. install button).",
+      "name": "prominentForeground"
     },
     {
-      "name": "prominentHoverBackground",
-      "description": "Button background hover color for extension actions that stand out (e.g. install button)."
+      "description": "Button background hover color for extension actions that stand out (e.g. install button).",
+      "name": "prominentHoverBackground"
     }
   ],
   "extensionIcon": [
     {
-      "name": "preReleaseForeground",
-      "description": "The icon color for pre-release extension."
+      "description": "The icon color for pre-release extension.",
+      "name": "preReleaseForeground"
     },
     {
-      "name": "privateForeground",
-      "description": "The icon color for private extensions."
+      "description": "The icon color for private extensions.",
+      "name": "privateForeground"
     }
   ],
   "icon": [
     {
-      "name": "foreground",
-      "description": "The default color for icons in the workbench."
+      "description": "The default color for icons in the workbench.",
+      "name": "foreground"
     }
   ],
   "input": [
     {
-      "name": "background",
-      "description": "Input box background."
+      "description": "Input box background.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Input box border."
+      "description": "Input box border.",
+      "name": "border"
     }
   ],
   "inputOption": [
     {
-      "name": "activeBackground",
-      "description": "Background hover color of options in input fields."
+      "description": "Background hover color of options in input fields.",
+      "name": "activeBackground"
     },
     {
-      "name": "activeBorder",
-      "description": "Border color of activated options in input fields."
+      "description": "Border color of activated options in input fields.",
+      "name": "activeBorder"
     },
     {
-      "name": "activeForeground",
-      "description": "Foreground color of activated options in input fields."
+      "description": "Foreground color of activated options in input fields.",
+      "name": "activeForeground"
     },
     {
-      "name": "hoverBackground",
-      "description": "Background color of activated options in input fields."
+      "description": "Background color of activated options in input fields.",
+      "name": "hoverBackground"
     }
   ],
   "inputValidation": [
     {
-      "name": "errorBackground",
-      "description": "Input validation background color for error severity."
+      "description": "Input validation background color for error severity.",
+      "name": "errorBackground"
     },
     {
-      "name": "errorBorder",
-      "description": "Input validation border color for error severity."
+      "description": "Input validation border color for error severity.",
+      "name": "errorBorder"
     },
     {
-      "name": "errorForeground",
-      "description": "Input validation foreground color for error severity."
+      "description": "Input validation foreground color for error severity.",
+      "name": "errorForeground"
     },
     {
-      "name": "infoBackground",
-      "description": "Input validation background color for information severity."
+      "description": "Input validation background color for information severity.",
+      "name": "infoBackground"
     },
     {
-      "name": "infoBorder",
-      "description": "Input validation border color for information severity."
+      "description": "Input validation border color for information severity.",
+      "name": "infoBorder"
     },
     {
-      "name": "infoForeground",
-      "description": "Input validation foreground color for information severity."
+      "description": "Input validation foreground color for information severity.",
+      "name": "infoForeground"
     },
     {
-      "name": "warningBackground",
-      "description": "Input validation background color for warning severity."
+      "description": "Input validation background color for warning severity.",
+      "name": "warningBackground"
     },
     {
-      "name": "warningBorder",
-      "description": "Input validation border color for warning severity."
+      "description": "Input validation border color for warning severity.",
+      "name": "warningBorder"
     },
     {
-      "name": "warningForeground",
-      "description": "Input validation foreground color for warning severity."
+      "description": "Input validation foreground color for warning severity.",
+      "name": "warningForeground"
     }
   ],
   "interactive": [
     {
-      "name": "activeCodeBorder",
-      "description": "The border color for the current interactive code cell when the editor has focus."
+      "description": "The border color for the current interactive code cell when the editor has focus.",
+      "name": "activeCodeBorder"
     },
     {
-      "name": "inactiveCodeBorder",
-      "description": "The border color for the current interactive code cell when the editor does not have focus."
+      "description": "The border color for the current interactive code cell when the editor does not have focus.",
+      "name": "inactiveCodeBorder"
     }
   ],
   "keybindingLabel": [
     {
-      "name": "background",
-      "description": "Keybinding label background color. The keybinding label is used to represent a keyboard shortcut."
+      "description": "Keybinding label background color. The keybinding label is used to represent a keyboard shortcut.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Keybinding label border color. The keybinding label is used to represent a keyboard shortcut."
+      "description": "Keybinding label border color. The keybinding label is used to represent a keyboard shortcut.",
+      "name": "border"
     },
     {
-      "name": "bottomBorder",
-      "description": "Keybinding label border bottom color. The keybinding label is used to represent a keyboard shortcut."
+      "description": "Keybinding label border bottom color. The keybinding label is used to represent a keyboard shortcut.",
+      "name": "bottomBorder"
     },
     {
-      "name": "foreground",
-      "description": "Keybinding label foreground color. The keybinding label is used to represent a keyboard shortcut."
+      "description": "Keybinding label foreground color. The keybinding label is used to represent a keyboard shortcut.",
+      "name": "foreground"
     }
   ],
   "list": [
     {
-      "name": "activeSelectionBackground",
-      "description": "List/Tree background color for the selected item when the list/tree is active. An active list/tree has keyboard focus, an inactive does not."
+      "description": "List/Tree background color for the selected item when the list/tree is active. An active list/tree has keyboard focus, an inactive does not.",
+      "name": "activeSelectionBackground"
     },
     {
-      "name": "activeSelectionForeground",
-      "description": "List/Tree foreground color for the selected item when the list/tree is active. An active list/tree has keyboard focus, an inactive does not."
+      "description": "List/Tree foreground color for the selected item when the list/tree is active. An active list/tree has keyboard focus, an inactive does not.",
+      "name": "activeSelectionForeground"
     },
     {
-      "name": "deemphasizedForeground",
-      "description": "List/Tree foreground color for items that are deemphasized."
+      "description": "List/Tree foreground color for items that are deemphasized.",
+      "name": "deemphasizedForeground"
     },
     {
-      "name": "dropBackground",
-      "description": "List/Tree drag and drop background when moving items over other items when using the mouse."
+      "description": "List/Tree drag and drop background when moving items over other items when using the mouse.",
+      "name": "dropBackground"
     },
     {
-      "name": "dropBetweenBackground",
-      "description": "List/Tree drag and drop border color when moving items between items when using the mouse."
+      "description": "List/Tree drag and drop border color when moving items between items when using the mouse.",
+      "name": "dropBetweenBackground"
     },
     {
-      "name": "errorForeground",
-      "description": "Foreground color of list items containing errors."
+      "description": "Foreground color of list items containing errors.",
+      "name": "errorForeground"
     },
     {
-      "name": "filterMatchBackground",
-      "description": "Background color of the filtered match."
+      "description": "Background color of the filtered match.",
+      "name": "filterMatchBackground"
     },
     {
-      "name": "filterMatchBorder",
-      "description": "Border color of the filtered match."
+      "description": "Border color of the filtered match.",
+      "name": "filterMatchBorder"
     },
     {
-      "name": "focusHighlightForeground",
-      "description": "List/Tree foreground color of the match highlights on actively focused items when searching inside the list/tree."
+      "description": "List/Tree foreground color of the match highlights on actively focused items when searching inside the list/tree.",
+      "name": "focusHighlightForeground"
     },
     {
-      "name": "focusOutline",
-      "description": "List/Tree outline color for the focused item when the list/tree is active. An active list/tree has keyboard focus, an inactive does not."
+      "description": "List/Tree outline color for the focused item when the list/tree is active. An active list/tree has keyboard focus, an inactive does not.",
+      "name": "focusOutline"
     },
     {
-      "name": "highlightForeground",
-      "description": "List/Tree foreground color of the match highlights when searching inside the list/tree."
+      "description": "List/Tree foreground color of the match highlights when searching inside the list/tree.",
+      "name": "highlightForeground"
     },
     {
-      "name": "hoverBackground",
-      "description": "List/Tree background when hovering over items using the mouse."
+      "description": "List/Tree background when hovering over items using the mouse.",
+      "name": "hoverBackground"
     },
     {
-      "name": "inactiveSelectionBackground",
-      "description": "List/Tree background color for the selected item when the list/tree is inactive. An active list/tree has keyboard focus, an inactive does not."
+      "description": "List/Tree background color for the selected item when the list/tree is inactive. An active list/tree has keyboard focus, an inactive does not.",
+      "name": "inactiveSelectionBackground"
     },
     {
-      "name": "invalidItemForeground",
-      "description": "List/Tree foreground color for invalid items, for example an unresolved root in explorer."
+      "description": "List/Tree foreground color for invalid items, for example an unresolved root in explorer.",
+      "name": "invalidItemForeground"
     },
     {
-      "name": "warningForeground",
-      "description": "Foreground color of list items containing warnings."
+      "description": "Foreground color of list items containing warnings.",
+      "name": "warningForeground"
     }
   ],
   "listFilterWidget": [
     {
-      "name": "noMatchesOutline",
-      "description": "Outline color of the type filter widget in lists and trees, when there are no matches."
+      "description": "Outline color of the type filter widget in lists and trees, when there are no matches.",
+      "name": "noMatchesOutline"
     },
     {
-      "name": "outline",
-      "description": "Outline color of the type filter widget in lists and trees."
+      "description": "Outline color of the type filter widget in lists and trees.",
+      "name": "outline"
     }
   ],
   "menu": [
     {
-      "name": "border",
-      "description": "Border color of menus."
+      "description": "Border color of menus.",
+      "name": "border"
     },
     {
-      "name": "selectionBorder",
-      "description": "Border color of the selected menu item in menus."
+      "description": "Border color of the selected menu item in menus.",
+      "name": "selectionBorder"
     },
     {
-      "name": "separatorBackground",
-      "description": "Color of a separator menu item in menus."
+      "description": "Color of a separator menu item in menus.",
+      "name": "separatorBackground"
     }
   ],
   "menubar": [
     {
-      "name": "selectionBackground",
-      "description": "Background color of the selected menu item in the menubar."
+      "description": "Background color of the selected menu item in the menubar.",
+      "name": "selectionBackground"
     },
     {
-      "name": "selectionBorder",
-      "description": "Border color of the selected menu item in the menubar."
+      "description": "Border color of the selected menu item in the menubar.",
+      "name": "selectionBorder"
     }
   ],
   "merge": [
     {
-      "name": "border",
-      "description": "Border color on headers and the splitter in inline merge-conflicts."
+      "description": "Border color on headers and the splitter in inline merge-conflicts.",
+      "name": "border"
     },
     {
-      "name": "commonHeaderBackground",
       "description": "Common ancestor header background in inline merge-conflicts. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "commonHeaderBackground",
       "needsTransparency": true
     },
     {
-      "name": "currentHeaderBackground",
       "description": "Current header background in inline merge-conflicts. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "currentHeaderBackground",
       "needsTransparency": true
     },
     {
-      "name": "incomingHeaderBackground",
       "description": "Incoming header background in inline merge-conflicts. The color must not be opaque so as not to hide underlying decorations.",
+      "name": "incomingHeaderBackground",
       "needsTransparency": true
     }
   ],
   "mergeEditor": [
     {
-      "name": "changeBase.background",
-      "description": "The background color for changes in base."
+      "description": "The background color for changes in base.",
+      "name": "changeBase.background"
     }
   ],
   "minimap": [
     {
-      "name": "errorHighlight",
-      "description": "Minimap marker color for errors."
+      "description": "Minimap marker color for errors.",
+      "name": "errorHighlight"
     },
     {
-      "name": "infoHighlight",
-      "description": "Minimap marker color for infos."
+      "description": "Minimap marker color for infos.",
+      "name": "infoHighlight"
     },
     {
-      "name": "warningHighlight",
-      "description": "Minimap marker color for warnings."
+      "description": "Minimap marker color for warnings.",
+      "name": "warningHighlight"
     }
   ],
   "multiDiffEditor": [
     {
-      "name": "border",
-      "description": "The border color of the multi file diff editor"
+      "description": "The border color of the multi file diff editor",
+      "name": "border"
     },
     {
-      "name": "headerBackground",
-      "description": "The background color of the diff editor's header"
+      "description": "The background color of the diff editor's header",
+      "name": "headerBackground"
     }
   ],
   "notebook": [
     {
-      "name": "cellBorderColor",
-      "description": "The border color for notebook cells."
+      "description": "The border color for notebook cells.",
+      "name": "cellBorderColor"
     },
     {
-      "name": "cellHoverBackground",
-      "description": "The background color of a cell when the cell is hovered."
+      "description": "The background color of a cell when the cell is hovered.",
+      "name": "cellHoverBackground"
     },
     {
-      "name": "cellToolbarSeparator",
-      "description": "The color of the separator in the cell bottom toolbar"
+      "description": "The color of the separator in the cell bottom toolbar",
+      "name": "cellToolbarSeparator"
     },
     {
-      "name": "inactiveSelectedCellBorder",
-      "description": "The color of the cell's borders when multiple cells are selected."
+      "description": "The color of the cell's borders when multiple cells are selected.",
+      "name": "inactiveSelectedCellBorder"
     },
     {
-      "name": "selectedCellBackground",
-      "description": "The background color of a cell when the cell is selected."
+      "description": "The background color of a cell when the cell is selected.",
+      "name": "selectedCellBackground"
     },
     {
-      "name": "selectedCellBorder",
-      "description": "The color of the cell's top and bottom border when the cell is selected but not focused."
+      "description": "The color of the cell's top and bottom border when the cell is selected but not focused.",
+      "name": "selectedCellBorder"
     },
     {
-      "name": "symbolHighlightBackground",
-      "description": "Background color of highlighted cell"
+      "description": "Background color of highlighted cell",
+      "name": "symbolHighlightBackground"
     }
   ],
   "notificationCenter": [
     {
-      "name": "border",
-      "description": "Notifications center border color. Notifications slide in from the bottom right of the window."
+      "description": "Notifications center border color. Notifications slide in from the bottom right of the window.",
+      "name": "border"
     }
   ],
   "notificationCenterHeader": [
     {
-      "name": "background",
-      "description": "Notifications center header background color. Notifications slide in from the bottom right of the window."
+      "description": "Notifications center header background color. Notifications slide in from the bottom right of the window.",
+      "name": "background"
     }
   ],
   "notificationToast": [
     {
-      "name": "border",
-      "description": "Notification toast border color. Notifications slide in from the bottom right of the window."
+      "description": "Notification toast border color. Notifications slide in from the bottom right of the window.",
+      "name": "border"
     }
   ],
   "panel": [
     {
-      "name": "border",
-      "description": "Panel border color to separate the panel from the editor. Panels are shown below the editor area and contain views like output and integrated terminal."
+      "description": "Panel border color to separate the panel from the editor. Panels are shown below the editor area and contain views like output and integrated terminal.",
+      "name": "border"
     }
   ],
   "panelInput": [
     {
-      "name": "border",
-      "description": "Input box border for inputs in the panel."
+      "description": "Input box border for inputs in the panel.",
+      "name": "border"
     }
   ],
   "panelSectionHeader": [
     {
-      "name": "background",
-      "description": "Panel section header background color. Panels are shown below the editor area and contain views like output and integrated terminal. Panel sections are views nested within the panels."
+      "description": "Panel section header background color. Panels are shown below the editor area and contain views like output and integrated terminal. Panel sections are views nested within the panels.",
+      "name": "background"
     }
   ],
   "panelTitle": [
     {
-      "name": "activeBorder",
-      "description": "Border color for the active panel title. Panels are shown below the editor area and contain views like output and integrated terminal."
+      "description": "Border color for the active panel title. Panels are shown below the editor area and contain views like output and integrated terminal.",
+      "name": "activeBorder"
     },
     {
-      "name": "activeForeground",
-      "description": "Title color for the active panel. Panels are shown below the editor area and contain views like output and integrated terminal."
+      "description": "Title color for the active panel. Panels are shown below the editor area and contain views like output and integrated terminal.",
+      "name": "activeForeground"
     },
     {
-      "name": "border",
-      "description": "Panel title border color on the bottom, separating the title from the views. Panels are shown below the editor area and contain views like output and integrated terminal."
+      "description": "Panel title border color on the bottom, separating the title from the views. Panels are shown below the editor area and contain views like output and integrated terminal.",
+      "name": "border"
     },
     {
-      "name": "inactiveForeground",
-      "description": "Title color for the inactive panel. Panels are shown below the editor area and contain views like output and integrated terminal."
+      "description": "Title color for the inactive panel. Panels are shown below the editor area and contain views like output and integrated terminal.",
+      "name": "inactiveForeground"
     }
   ],
   "peekView": [
     {
-      "name": "border",
-      "description": "Color of the peek view borders and arrow."
+      "description": "Color of the peek view borders and arrow.",
+      "name": "border"
     }
   ],
   "peekViewEditor": [
     {
-      "name": "background",
-      "description": "Background color of the peek view editor."
+      "description": "Background color of the peek view editor.",
+      "name": "background"
     },
     {
-      "name": "matchHighlightBackground",
-      "description": "Match highlight color in the peek view editor."
+      "description": "Match highlight color in the peek view editor.",
+      "name": "matchHighlightBackground"
     },
     {
-      "name": "matchHighlightBorder",
-      "description": "Match highlight border in the peek view editor."
+      "description": "Match highlight border in the peek view editor.",
+      "name": "matchHighlightBorder"
     }
   ],
   "peekViewResult": [
     {
-      "name": "background",
-      "description": "Background color of the peek view result list."
+      "description": "Background color of the peek view result list.",
+      "name": "background"
     },
     {
-      "name": "fileForeground",
-      "description": "Foreground color for file nodes in the peek view result list."
+      "description": "Foreground color for file nodes in the peek view result list.",
+      "name": "fileForeground"
     },
     {
-      "name": "lineForeground",
-      "description": "Foreground color for line nodes in the peek view result list."
+      "description": "Foreground color for line nodes in the peek view result list.",
+      "name": "lineForeground"
     },
     {
-      "name": "matchHighlightBackground",
-      "description": "Match highlight color in the peek view result list."
+      "description": "Match highlight color in the peek view result list.",
+      "name": "matchHighlightBackground"
     },
     {
-      "name": "selectionBackground",
-      "description": "Background color of the selected entry in the peek view result list."
+      "description": "Background color of the selected entry in the peek view result list.",
+      "name": "selectionBackground"
     },
     {
-      "name": "selectionForeground",
-      "description": "Foreground color of the selected entry in the peek view result list."
+      "description": "Foreground color of the selected entry in the peek view result list.",
+      "name": "selectionForeground"
     }
   ],
   "peekViewTitle": [
     {
-      "name": "background",
-      "description": "Background color of the peek view title area."
+      "description": "Background color of the peek view title area.",
+      "name": "background"
     }
   ],
   "peekViewTitleDescription": [
     {
-      "name": "foreground",
-      "description": "Color of the peek view title info."
+      "description": "Color of the peek view title info.",
+      "name": "foreground"
     }
   ],
   "peekViewTitleLabel": [
     {
-      "name": "foreground",
-      "description": "Color of the peek view title."
+      "description": "Color of the peek view title.",
+      "name": "foreground"
     }
   ],
   "pickerGroup": [
     {
-      "name": "border",
-      "description": "Quick picker color for grouping borders."
+      "description": "Quick picker color for grouping borders.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Quick picker color for grouping labels."
+      "description": "Quick picker color for grouping labels.",
+      "name": "foreground"
     }
   ],
   "profileBadge": [
     {
-      "name": "background",
-      "description": "Profile badge background color. The profile badge shows on top of the settings gear icon in the activity bar."
+      "description": "Profile badge background color. The profile badge shows on top of the settings gear icon in the activity bar.",
+      "name": "background"
     },
     {
-      "name": "foreground",
-      "description": "Profile badge foreground color. The profile badge shows on top of the settings gear icon in the activity bar."
+      "description": "Profile badge foreground color. The profile badge shows on top of the settings gear icon in the activity bar.",
+      "name": "foreground"
     }
   ],
   "progressBar": [
     {
-      "name": "background",
-      "description": "Background color of the progress bar that can show for long running operations."
+      "description": "Background color of the progress bar that can show for long running operations.",
+      "name": "background"
     }
   ],
   "quickInputList": [
     {
-      "name": "focusBackground",
-      "description": "Quick picker background color for the focused item."
+      "description": "Quick picker background color for the focused item.",
+      "name": "focusBackground"
     }
   ],
   "quickInputTitle": [
     {
-      "name": "background",
-      "description": "Quick picker title background color. The quick picker widget is the container for pickers like the command palette."
+      "description": "Quick picker title background color. The quick picker widget is the container for pickers like the command palette.",
+      "name": "background"
     }
   ],
   "scrollbar": [
     {
-      "name": "shadow",
-      "description": "Scrollbar shadow to indicate that the view is scrolled."
+      "description": "Scrollbar shadow to indicate that the view is scrolled.",
+      "name": "shadow"
     }
   ],
   "scrollbarSlider": [
     {
-      "name": "activeBackground",
-      "description": "Scrollbar slider background color when clicked on."
+      "description": "Scrollbar slider background color when clicked on.",
+      "name": "activeBackground"
     },
     {
-      "name": "background",
-      "description": "Scrollbar slider background color."
+      "description": "Scrollbar slider background color.",
+      "name": "background"
     },
     {
-      "name": "hoverBackground",
-      "description": "Scrollbar slider background color when hovering."
+      "description": "Scrollbar slider background color when hovering.",
+      "name": "hoverBackground"
     }
   ],
   "settings": [
     {
-      "name": "focusedRowBackground",
-      "description": "The background color of a settings row when focused."
+      "description": "The background color of a settings row when focused.",
+      "name": "focusedRowBackground"
     },
     {
-      "name": "rowHoverBackground",
-      "description": "The background color of a settings row when hovered."
+      "description": "The background color of a settings row when hovered.",
+      "name": "rowHoverBackground"
     }
   ],
   "sideBar": [
     {
-      "name": "background",
-      "description": "The background color of unchanged blocks in the diff editor."
+      "description": "The background color of unchanged blocks in the diff editor.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Side bar border color on the side separating to the editor. The side bar is the container for views like explorer and search."
+      "description": "Side bar border color on the side separating to the editor. The side bar is the container for views like explorer and search.",
+      "name": "border"
     },
     {
-      "name": "foreground",
-      "description": "Side bar foreground color. The side bar is the container for views like explorer and search."
+      "description": "Side bar foreground color. The side bar is the container for views like explorer and search.",
+      "name": "foreground"
     }
   ],
   "sideBarSectionHeader": [
     {
-      "name": "background",
-      "description": "Side bar section header background color. The side bar is the container for views like explorer and search. Side bar sections are views nested within the side bar."
+      "description": "Side bar section header background color. The side bar is the container for views like explorer and search. Side bar sections are views nested within the side bar.",
+      "name": "background"
     }
   ],
   "sideBarTitle": [
     {
-      "name": "border",
-      "description": "Side bar title border color on the bottom, separating the title from the views. The side bar is the container for views like explorer and search."
+      "description": "Side bar title border color on the bottom, separating the title from the views. The side bar is the container for views like explorer and search.",
+      "name": "border"
     }
   ],
   "simpleFindWidget": [
     {
-      "name": "sashBorder",
-      "description": "Border color of the sash border."
+      "description": "Border color of the sash border.",
+      "name": "sashBorder"
     }
   ],
   "statusBar": [
     {
-      "name": "background",
-      "description": "Status bar background color when a workspace or folder is opened. The status bar is shown in the bottom of the window."
+      "description": "Status bar background color when a workspace or folder is opened. The status bar is shown in the bottom of the window.",
+      "name": "background"
     },
     {
-      "name": "border",
-      "description": "Status bar border color separating to the sidebar and editor. The status bar is shown in the bottom of the window."
+      "description": "Status bar border color separating to the sidebar and editor. The status bar is shown in the bottom of the window.",
+      "name": "border"
     },
     {
-      "name": "debuggingBackground",
-      "description": "Status bar background color when a program is being debugged. The status bar is shown in the bottom of the window"
+      "description": "Status bar background color when a program is being debugged. The status bar is shown in the bottom of the window",
+      "name": "debuggingBackground"
     },
     {
-      "name": "debuggingForeground",
-      "description": "Status bar foreground color when a program is being debugged. The status bar is shown in the bottom of the window"
+      "description": "Status bar foreground color when a program is being debugged. The status bar is shown in the bottom of the window",
+      "name": "debuggingForeground"
     },
     {
-      "name": "focusBorder",
-      "description": "Status bar border color when focused on keyboard navigation. The status bar is shown in the bottom of the window."
+      "description": "Status bar border color when focused on keyboard navigation. The status bar is shown in the bottom of the window.",
+      "name": "focusBorder"
     },
     {
-      "name": "foreground",
-      "description": "Status bar foreground color when a workspace or folder is opened. The status bar is shown in the bottom of the window."
+      "description": "Status bar foreground color when a workspace or folder is opened. The status bar is shown in the bottom of the window.",
+      "name": "foreground"
     },
     {
-      "name": "noFolderBackground",
-      "description": "Status bar background color when no folder is opened. The status bar is shown in the bottom of the window."
+      "description": "Status bar background color when no folder is opened. The status bar is shown in the bottom of the window.",
+      "name": "noFolderBackground"
     }
   ],
   "statusBarItem": [
     {
-      "name": "activeBackground",
-      "description": "Status bar item background color when clicking. The status bar is shown in the bottom of the window."
+      "description": "Status bar item background color when clicking. The status bar is shown in the bottom of the window.",
+      "name": "activeBackground"
     },
     {
-      "name": "compactHoverBackground",
-      "description": "Status bar item background color when hovering an item that contains two hovers. The status bar is shown in the bottom of the window."
+      "description": "Status bar item background color when hovering an item that contains two hovers. The status bar is shown in the bottom of the window.",
+      "name": "compactHoverBackground"
     },
     {
-      "name": "errorBackground",
-      "description": "Status bar error items background color. Error items stand out from other status bar entries to indicate error conditions. The status bar is shown in the bottom of the window."
+      "description": "Status bar error items background color. Error items stand out from other status bar entries to indicate error conditions. The status bar is shown in the bottom of the window.",
+      "name": "errorBackground"
     },
     {
-      "name": "errorForeground",
-      "description": "Status bar error items foreground color. Error items stand out from other status bar entries to indicate error conditions. The status bar is shown in the bottom of the window."
+      "description": "Status bar error items foreground color. Error items stand out from other status bar entries to indicate error conditions. The status bar is shown in the bottom of the window.",
+      "name": "errorForeground"
     },
     {
-      "name": "errorHoverBackground",
-      "description": "Status bar error items background color when hovering. Error items stand out from other status bar entries to indicate error conditions. The status bar is shown in the bottom of the window."
+      "description": "Status bar error items background color when hovering. Error items stand out from other status bar entries to indicate error conditions. The status bar is shown in the bottom of the window.",
+      "name": "errorHoverBackground"
     },
     {
-      "name": "errorHoverForeground",
-      "description": "Status bar error items foreground color when hovering. Error items stand out from other status bar entries to indicate error conditions. The status bar is shown in the bottom of the window."
+      "description": "Status bar error items foreground color when hovering. Error items stand out from other status bar entries to indicate error conditions. The status bar is shown in the bottom of the window.",
+      "name": "errorHoverForeground"
     },
     {
-      "name": "focusBorder",
-      "description": "Status bar item border color when focused on keyboard navigation. The status bar is shown in the bottom of the window."
+      "description": "Status bar item border color when focused on keyboard navigation. The status bar is shown in the bottom of the window.",
+      "name": "focusBorder"
     },
     {
-      "name": "hoverBackground",
-      "description": "Status bar item background color when hovering. The status bar is shown in the bottom of the window."
+      "description": "Status bar item background color when hovering. The status bar is shown in the bottom of the window.",
+      "name": "hoverBackground"
     },
     {
-      "name": "hoverForeground",
-      "description": "Status bar item foreground color when hovering. The status bar is shown in the bottom of the window."
+      "description": "Status bar item foreground color when hovering. The status bar is shown in the bottom of the window.",
+      "name": "hoverForeground"
     },
     {
-      "name": "offlineBackground",
-      "description": "Status bar item background color when the workbench is offline."
+      "description": "Status bar item background color when the workbench is offline.",
+      "name": "offlineBackground"
     },
     {
-      "name": "offlineForeground",
-      "description": "Status bar item foreground color when the workbench is offline."
+      "description": "Status bar item foreground color when the workbench is offline.",
+      "name": "offlineForeground"
     },
     {
-      "name": "offlineHoverBackground",
-      "description": "Status bar item background hover color when the workbench is offline."
+      "description": "Status bar item background hover color when the workbench is offline.",
+      "name": "offlineHoverBackground"
     },
     {
-      "name": "offlineHoverForeground",
-      "description": "Status bar item foreground hover color when the workbench is offline."
+      "description": "Status bar item foreground hover color when the workbench is offline.",
+      "name": "offlineHoverForeground"
     },
     {
-      "name": "prominentBackground",
-      "description": "Status bar prominent items background color. Prominent items stand out from other status bar entries to indicate importance. The status bar is shown in the bottom of the window."
+      "description": "Status bar prominent items background color. Prominent items stand out from other status bar entries to indicate importance. The status bar is shown in the bottom of the window.",
+      "name": "prominentBackground"
     },
     {
-      "name": "prominentForeground",
-      "description": "Status bar prominent items foreground color. Prominent items stand out from other status bar entries to indicate importance. The status bar is shown in the bottom of the window."
+      "description": "Status bar prominent items foreground color. Prominent items stand out from other status bar entries to indicate importance. The status bar is shown in the bottom of the window.",
+      "name": "prominentForeground"
     },
     {
-      "name": "prominentHoverBackground",
-      "description": "Status bar prominent items background color when hovering. Prominent items stand out from other status bar entries to indicate importance. The status bar is shown in the bottom of the window."
+      "description": "Status bar prominent items background color when hovering. Prominent items stand out from other status bar entries to indicate importance. The status bar is shown in the bottom of the window.",
+      "name": "prominentHoverBackground"
     },
     {
-      "name": "prominentHoverForeground",
-      "description": "Status bar prominent items foreground color when hovering. Prominent items stand out from other status bar entries to indicate importance. The status bar is shown in the bottom of the window."
+      "description": "Status bar prominent items foreground color when hovering. Prominent items stand out from other status bar entries to indicate importance. The status bar is shown in the bottom of the window.",
+      "name": "prominentHoverForeground"
     },
     {
-      "name": "remoteBackground",
-      "description": "Background color for the remote indicator on the status bar."
+      "description": "Background color for the remote indicator on the status bar.",
+      "name": "remoteBackground"
     },
     {
-      "name": "remoteForeground",
-      "description": "Foreground color for the remote indicator on the status bar."
+      "description": "Foreground color for the remote indicator on the status bar.",
+      "name": "remoteForeground"
     },
     {
-      "name": "remoteHoverBackground",
-      "description": "Background color for the remote indicator on the status bar when hovering."
+      "description": "Background color for the remote indicator on the status bar when hovering.",
+      "name": "remoteHoverBackground"
     },
     {
-      "name": "remoteHoverForeground",
-      "description": "Foreground color for the remote indicator on the status bar when hovering."
+      "description": "Foreground color for the remote indicator on the status bar when hovering.",
+      "name": "remoteHoverForeground"
     },
     {
-      "name": "warningBackground",
-      "description": "Status bar warning items background color. Warning items stand out from other status bar entries to indicate warning conditions. The status bar is shown in the bottom of the window."
+      "description": "Status bar warning items background color. Warning items stand out from other status bar entries to indicate warning conditions. The status bar is shown in the bottom of the window.",
+      "name": "warningBackground"
     },
     {
-      "name": "warningForeground",
-      "description": "Status bar warning items foreground color. Warning items stand out from other status bar entries to indicate warning conditions. The status bar is shown in the bottom of the window."
+      "description": "Status bar warning items foreground color. Warning items stand out from other status bar entries to indicate warning conditions. The status bar is shown in the bottom of the window.",
+      "name": "warningForeground"
     },
     {
-      "name": "warningHoverBackground",
-      "description": "Status bar warning items background color when hovering. Warning items stand out from other status bar entries to indicate warning conditions. The status bar is shown in the bottom of the window."
+      "description": "Status bar warning items background color when hovering. Warning items stand out from other status bar entries to indicate warning conditions. The status bar is shown in the bottom of the window.",
+      "name": "warningHoverBackground"
     },
     {
-      "name": "warningHoverForeground",
-      "description": "Status bar warning items foreground color when hovering. Warning items stand out from other status bar entries to indicate warning conditions. The status bar is shown in the bottom of the window."
+      "description": "Status bar warning items foreground color when hovering. Warning items stand out from other status bar entries to indicate warning conditions. The status bar is shown in the bottom of the window.",
+      "name": "warningHoverForeground"
     }
   ],
   "symbolIcon": [
     {
-      "name": "classForeground",
-      "description": "The foreground color for class symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for class symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "classForeground"
     },
     {
-      "name": "constructorForeground",
-      "description": "The foreground color for constructor symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for constructor symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "constructorForeground"
     },
     {
-      "name": "enumeratorForeground",
-      "description": "The foreground color for enumerator symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for enumerator symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "enumeratorForeground"
     },
     {
-      "name": "enumeratorMemberForeground",
-      "description": "The foreground color for enumerator member symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for enumerator member symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "enumeratorMemberForeground"
     },
     {
-      "name": "eventForeground",
-      "description": "The foreground color for event symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for event symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "eventForeground"
     },
     {
-      "name": "fieldForeground",
-      "description": "The foreground color for field symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for field symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "fieldForeground"
     },
     {
-      "name": "functionForeground",
-      "description": "The foreground color for function symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for function symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "functionForeground"
     },
     {
-      "name": "interfaceForeground",
-      "description": "The foreground color for interface symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for interface symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "interfaceForeground"
     },
     {
-      "name": "methodForeground",
-      "description": "The foreground color for method symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for method symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "methodForeground"
     },
     {
-      "name": "variableForeground",
-      "description": "The foreground color for variable symbols. These symbols appear in the outline, breadcrumb, and suggest widget."
+      "description": "The foreground color for variable symbols. These symbols appear in the outline, breadcrumb, and suggest widget.",
+      "name": "variableForeground"
     }
   ],
   "tab": [
     {
-      "name": "activeBackground",
-      "description": "Active tab background color in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Active tab background color in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "activeBackground"
     },
     {
-      "name": "activeBorderTop",
-      "description": "Border to the top of an active tab. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border to the top of an active tab. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "activeBorderTop"
     },
     {
-      "name": "activeForeground",
-      "description": "Active tab foreground color in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Active tab foreground color in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "activeForeground"
     },
     {
-      "name": "activeModifiedBorder",
-      "description": "Border on the top of modified active tabs in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border on the top of modified active tabs in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "activeModifiedBorder"
     },
     {
-      "name": "border",
-      "description": "Border to separate tabs from each other. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border to separate tabs from each other. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "border"
     },
     {
-      "name": "dragAndDropBorder",
-      "description": "Border between tabs to indicate that a tab can be inserted between two tabs. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border between tabs to indicate that a tab can be inserted between two tabs. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "dragAndDropBorder"
     },
     {
-      "name": "inactiveBackground",
-      "description": "Background color for the inline edit gutter indicator."
+      "description": "Background color for the inline edit gutter indicator.",
+      "name": "inactiveBackground"
     },
     {
-      "name": "inactiveForeground",
-      "description": "Inactive tab foreground color in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Inactive tab foreground color in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "inactiveForeground"
     },
     {
-      "name": "inactiveModifiedBorder",
-      "description": "Border on the top of modified inactive tabs in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border on the top of modified inactive tabs in an active group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "inactiveModifiedBorder"
     },
     {
-      "name": "lastPinnedBorder",
-      "description": "Border to separate pinned tabs from other tabs. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border to separate pinned tabs from other tabs. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "lastPinnedBorder"
     },
     {
-      "name": "unfocusedActiveBackground",
-      "description": "Active tab background color in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Active tab background color in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedActiveBackground"
     },
     {
-      "name": "unfocusedActiveBorder",
-      "description": "Border on the bottom of an active tab in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border on the bottom of an active tab in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedActiveBorder"
     },
     {
-      "name": "unfocusedActiveBorderTop",
-      "description": "Border to the top of an active tab in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border to the top of an active tab in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedActiveBorderTop"
     },
     {
-      "name": "unfocusedActiveForeground",
-      "description": "Active tab foreground color in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Active tab foreground color in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedActiveForeground"
     },
     {
-      "name": "unfocusedActiveModifiedBorder",
-      "description": "Border on the top of modified active tabs in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border on the top of modified active tabs in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedActiveModifiedBorder"
     },
     {
-      "name": "unfocusedHoverBackground",
-      "description": "Tab background color in an unfocused group when hovering. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Tab background color in an unfocused group when hovering. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedHoverBackground"
     },
     {
-      "name": "unfocusedHoverBorder",
-      "description": "Border to highlight tabs in an unfocused group when hovering. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border to highlight tabs in an unfocused group when hovering. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedHoverBorder"
     },
     {
-      "name": "unfocusedHoverForeground",
-      "description": "Tab foreground color in an unfocused group when hovering. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Tab foreground color in an unfocused group when hovering. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedHoverForeground"
     },
     {
-      "name": "unfocusedInactiveBackground",
-      "description": "Inactive tab background color in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Inactive tab background color in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedInactiveBackground"
     },
     {
-      "name": "unfocusedInactiveForeground",
-      "description": "Inactive tab foreground color in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Inactive tab foreground color in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedInactiveForeground"
     },
     {
-      "name": "unfocusedInactiveModifiedBorder",
-      "description": "Border on the top of modified inactive tabs in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups."
+      "description": "Border on the top of modified inactive tabs in an unfocused group. Tabs are the containers for editors in the editor area. Multiple tabs can be opened in one editor group. There can be multiple editor groups.",
+      "name": "unfocusedInactiveModifiedBorder"
     }
   ],
   "terminal": [
     {
-      "name": "findMatchBackground",
       "description": "Color of the current search match in the terminal. The color must not be opaque so as not to hide underlying terminal content.",
+      "name": "findMatchBackground",
       "needsTransparency": true
     },
     {
-      "name": "findMatchBorder",
-      "description": "Border color of the current search match in the terminal."
+      "description": "Border color of the current search match in the terminal.",
+      "name": "findMatchBorder"
     },
     {
-      "name": "findMatchHighlightBackground",
       "description": "Color of the other search matches in the terminal. The color must not be opaque so as not to hide underlying terminal content.",
+      "name": "findMatchHighlightBackground",
       "needsTransparency": true
     },
     {
-      "name": "findMatchHighlightBorder",
-      "description": "Border color of the other search matches in the terminal."
+      "description": "Border color of the other search matches in the terminal.",
+      "name": "findMatchHighlightBorder"
     },
     {
-      "name": "initialHintForeground",
-      "description": "Foreground color of the terminal initial hint."
+      "description": "Foreground color of the terminal initial hint.",
+      "name": "initialHintForeground"
     }
   ],
   "terminalCommandDecoration": [
     {
-      "name": "errorBackground",
-      "description": "The terminal command decoration background color for error commands."
+      "description": "The terminal command decoration background color for error commands.",
+      "name": "errorBackground"
     },
     {
-      "name": "successBackground",
-      "description": "The terminal command decoration background color for successful commands."
+      "description": "The terminal command decoration background color for successful commands.",
+      "name": "successBackground"
     }
   ],
   "terminalCommandGuide": [
     {
-      "name": "foreground",
-      "description": "The foreground color of the terminal command guide that appears to the left of a command and its output on hover."
+      "description": "The foreground color of the terminal command guide that appears to the left of a command and its output on hover.",
+      "name": "foreground"
     }
   ],
   "terminalOverviewRuler": [
     {
-      "name": "findMatchForeground",
-      "description": "Overview ruler marker color for find matches in the terminal."
+      "description": "Overview ruler marker color for find matches in the terminal.",
+      "name": "findMatchForeground"
     }
   ],
   "terminalStickyScroll": [
     {
-      "name": "border",
-      "description": "The border of the sticky scroll overlay in the terminal."
+      "description": "The border of the sticky scroll overlay in the terminal.",
+      "name": "border"
     }
   ],
   "terminalStickyScrollHover": [
     {
-      "name": "background",
-      "description": "The background color of the sticky scroll overlay in the terminal when hovered."
+      "description": "The background color of the sticky scroll overlay in the terminal when hovered.",
+      "name": "background"
     }
   ],
   "testing": [
     {
-      "name": "coveredBackground",
-      "description": "Background color of text that was covered."
+      "description": "Background color of text that was covered.",
+      "name": "coveredBackground"
     },
     {
-      "name": "coveredBorder",
-      "description": "Border color of text that was covered."
+      "description": "Border color of text that was covered.",
+      "name": "coveredBorder"
     },
     {
-      "name": "coveredGutterBackground",
-      "description": "Gutter color of regions where code was covered."
+      "description": "Gutter color of regions where code was covered.",
+      "name": "coveredGutterBackground"
     },
     {
-      "name": "coveredMinimapBackground",
-      "description": "Minimap color of regions where code was covered."
+      "description": "Minimap color of regions where code was covered.",
+      "name": "coveredMinimapBackground"
     },
     {
-      "name": "iconPassed",
-      "description": "Color for the 'passed' icon in the test explorer."
+      "description": "Color for the 'passed' icon in the test explorer.",
+      "name": "iconPassed"
     },
     {
-      "name": "messagePeekBorder",
-      "description": "Color of the peek view borders and arrow when peeking a logged message."
+      "description": "Color of the peek view borders and arrow when peeking a logged message.",
+      "name": "messagePeekBorder"
     },
     {
-      "name": "messagePeekHeaderBackground",
-      "description": "Color of the peek view borders and arrow when peeking a logged message."
+      "description": "Color of the peek view borders and arrow when peeking a logged message.",
+      "name": "messagePeekHeaderBackground"
     },
     {
-      "name": "peekBorder",
-      "description": "Color of the peek view borders and arrow."
+      "description": "Color of the peek view borders and arrow.",
+      "name": "peekBorder"
     },
     {
-      "name": "peekHeaderBackground",
-      "description": "Color of the peek view borders and arrow."
+      "description": "Color of the peek view borders and arrow.",
+      "name": "peekHeaderBackground"
     },
     {
-      "name": "uncoveredBackground",
-      "description": "Background color of text that was not covered."
+      "description": "Background color of text that was not covered.",
+      "name": "uncoveredBackground"
     },
     {
-      "name": "uncoveredBorder",
-      "description": "Border color of text that was not covered."
+      "description": "Border color of text that was not covered.",
+      "name": "uncoveredBorder"
     },
     {
-      "name": "uncoveredBranchBackground",
-      "description": "Background of the widget shown for an uncovered branch."
+      "description": "Background of the widget shown for an uncovered branch.",
+      "name": "uncoveredBranchBackground"
     },
     {
-      "name": "uncoveredGutterBackground",
-      "description": "Gutter color of regions where code not covered."
+      "description": "Gutter color of regions where code not covered.",
+      "name": "uncoveredGutterBackground"
     },
     {
-      "name": "uncoveredMinimapBackground",
-      "description": "Minimap color of regions where code was not covered."
+      "description": "Minimap color of regions where code was not covered.",
+      "name": "uncoveredMinimapBackground"
     }
   ],
   "titleBar": [
     {
-      "name": "activeBackground",
-      "description": "Title bar background when the window is active."
+      "description": "Title bar background when the window is active.",
+      "name": "activeBackground"
     },
     {
-      "name": "activeForeground",
-      "description": "Title bar foreground when the window is active."
+      "description": "Title bar foreground when the window is active.",
+      "name": "activeForeground"
     },
     {
-      "name": "border",
-      "description": "Title bar border color."
+      "description": "Title bar border color.",
+      "name": "border"
     },
     {
-      "name": "inactiveBackground",
-      "description": "Title bar background when the window is inactive."
+      "description": "Title bar background when the window is inactive.",
+      "name": "inactiveBackground"
     },
     {
-      "name": "inactiveForeground",
-      "description": "Title bar foreground when the window is inactive."
+      "description": "Title bar foreground when the window is inactive.",
+      "name": "inactiveForeground"
     }
   ],
   "toolbar": [
     {
-      "name": "activeBackground",
-      "description": "Toolbar background when holding the mouse over actions"
+      "description": "Toolbar background when holding the mouse over actions",
+      "name": "activeBackground"
     },
     {
-      "name": "hoverBackground",
-      "description": "Toolbar background when hovering over actions using the mouse"
+      "description": "Toolbar background when hovering over actions using the mouse",
+      "name": "hoverBackground"
     },
     {
-      "name": "hoverOutline",
-      "description": "Toolbar outline when hovering over actions using the mouse"
+      "description": "Toolbar outline when hovering over actions using the mouse",
+      "name": "hoverOutline"
     }
   ],
   "tree": [
     {
-      "name": "indentGuidesStroke",
-      "description": "Tree stroke color for the indentation guides."
+      "description": "Tree stroke color for the indentation guides.",
+      "name": "indentGuidesStroke"
     },
     {
-      "name": "tableColumnsBorder",
-      "description": "Table border color between columns."
+      "description": "Table border color between columns.",
+      "name": "tableColumnsBorder"
     },
     {
-      "name": "tableOddRowsBackground",
-      "description": "Background color for odd table rows."
-    }
-  ],
-  "walkThrough": [
-    {
-      "name": "embeddedEditorBackground",
-      "description": "Background color for the embedded editors on the Interactive Playground."
+      "description": "Background color for odd table rows.",
+      "name": "tableOddRowsBackground"
     }
   ],
   "walkthrough": [
     {
-      "name": "stepTitle.foreground",
-      "description": "Foreground color of the heading of each walkthrough step"
+      "description": "Foreground color of the heading of each walkthrough step",
+      "name": "stepTitle.foreground"
+    }
+  ],
+  "walkThrough": [
+    {
+      "description": "Background color for the embedded editors on the Interactive Playground.",
+      "name": "embeddedEditorBackground"
     }
   ],
   "welcomePage": [
     {
-      "name": "tileBackground",
-      "description": "Background color for the tiles on the Welcome page."
+      "description": "Background color for the tiles on the Welcome page.",
+      "name": "tileBackground"
     },
     {
-      "name": "tileBorder",
-      "description": "Border color for the tiles on the Welcome page."
+      "description": "Border color for the tiles on the Welcome page.",
+      "name": "tileBorder"
     },
     {
-      "name": "tileHoverBackground",
-      "description": "Hover background color for the tiles on the Welcome."
+      "description": "Hover background color for the tiles on the Welcome.",
+      "name": "tileHoverBackground"
     }
   ],
   "widget": [
     {
-      "name": "border",
-      "description": "Border color of widgets such as find/replace inside the editor."
+      "description": "Border color of widgets such as find/replace inside the editor.",
+      "name": "border"
     },
     {
-      "name": "shadow",
-      "description": "Shadow color of widgets such as find/replace inside the editor."
+      "description": "Shadow color of widgets such as find/replace inside the editor.",
+      "name": "shadow"
     }
   ],
   "window": [
     {
-      "name": "activeBorder",
-      "description": "The color used for the border of the window when it is active on macOS or Linux. Requires custom title bar style and custom or hidden window controls on Linux."
+      "description": "The color used for the border of the window when it is active on macOS or Linux. Requires custom title bar style and custom or hidden window controls on Linux.",
+      "name": "activeBorder"
     },
     {
-      "name": "inactiveBorder",
-      "description": "The color used for the border of the window when it is inactive on macOS or Linux. Requires custom title bar style and custom or hidden window controls on Linux."
+      "description": "The color used for the border of the window when it is inactive on macOS or Linux. Requires custom title bar style and custom or hidden window controls on Linux.",
+      "name": "inactiveBorder"
     }
   ]
 }
