@@ -92,7 +92,7 @@
       "prettier --write"
     ],
     "media/colorRegistry.json": [
-      "node scripts/sync-registry-probe.js"
+      "node script/sync-registry-probe.js"
     ]
   },
   "main": "./out/extension.cjs",
@@ -105,6 +105,7 @@
   "scripts": {
     "compile": "node esbuild.js",
     "compile:production": "node esbuild.js --production",
+    "dist:clean": "rimraf --glob \"dist/vsix/*.vsix\"",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
     "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
@@ -117,11 +118,11 @@
     "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
     "lint:src:no-cache": "npm run lint:src -- --no-cache",
     "out:clean": "rimraf out",
-    "package": "vsce package --out dist/vsix/",
+    "package": "npm run dist:clean && node script/prepare-dist.mjs && vsce package --out dist/vsix/",
     "package:bump": "npm version patch --no-git-tag-version && npm run package",
     "prepare": "husky",
-    "probe:sync": "node scripts/sync-registry-probe.js",
-    "registry:verify": "node scripts/verify-registry.mjs",
+    "probe:sync": "node script/sync-registry-probe.js",
+    "registry:verify": "node script/verify-registry.mjs",
     "type-check": "tsc --noEmit",
     "validate": "npm run type-check && npm run lint:src && npm run lint:public && npm run format:check",
     "validate:fix": "npm run type-check && npm run lint:src:fix && npm run lint:public:fix && npm run format:write",

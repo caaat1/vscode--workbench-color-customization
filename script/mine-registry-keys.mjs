@@ -12,7 +12,7 @@
 // it, don't "fix" it) and an empty description on a deprecated alias
 // (quickInput.list.focusBackground — worth omitting, not storing as "").
 //
-// Usage: node scripts/mine-registry-keys.mjs <keys-file>
+// Usage: node script/mine-registry-keys.mjs <keys-file>
 //   <keys-file>: one full dotted key per line. Reads from stdin if omitted.
 //
 // Most colors are registered via a direct

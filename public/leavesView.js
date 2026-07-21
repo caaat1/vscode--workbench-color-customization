@@ -1,22 +1,25 @@
 // Every tier page also loads branchesView.js, and acquireVsCodeApi() throws
 // if called more than once per webview — whichever of the two scripts runs
-// first wins the real call, the other reuses it via window.
-const vscode = window.vscode ?? (window.vscode = acquireVsCodeApi())
+// first wins the real call, the other reuses it via window. Named
+// `vscodeApi` here rather than `vscode` (branchesView.js's own name for the
+// same object) deliberately: two classic <script> tags on the same page
+// redeclaring the identical top-level const/let throws a SyntaxError that
+// silently kills whichever script runs second, with no visible error at
+// all — this is exactly what was breaking every interaction in this file
+// (Back included) once both scripts started always loading together.
+const vscodeApi = window.vscode ?? (window.vscode = acquireVsCodeApi())
 
 // #back only exists below the root tier (where there's nowhere to go back
-// to). Alt+Left mirrors a browser's own back shortcut; only wired when
-// there's actually a tier above this one to return to.
+// to). No Alt+Left shortcut here (yet) — it collided with VS Code's own
+// "Navigate Back" keybinding badly enough to wedge the command palette, so
+// keyboard support for Back is click/Enter/Space on the element itself
+// only, until a chord that doesn't collide is found.
 const back = document.getElementById('back')
 if (back) {
-  const goBack = () => vscode.postMessage({ command: 'backClicked' })
+  const goBack = () => vscodeApi.postMessage({ command: 'backClicked' })
   back.addEventListener('click', goBack)
   back.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
-      goBack()
-    }
-  })
-  document.addEventListener('keydown', (event) => {
-    if (event.altKey && event.key === 'ArrowLeft') {
       goBack()
     }
   })
@@ -109,7 +112,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
   const commit = () => {
     if (input.value === '') {
       updatePreview()
-      vscode.postMessage({
+      vscodeApi.postMessage({
         command: 'leafRemoved',
         fullKey: input.dataset.fullKey,
       })
@@ -118,7 +121,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
     if (!updatePreview()) {
       return
     }
-    vscode.postMessage({
+    vscodeApi.postMessage({
       command: 'leafEdited',
       fullKey: input.dataset.fullKey,
       hex: normalize(input.value),

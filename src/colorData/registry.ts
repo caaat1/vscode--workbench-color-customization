@@ -3,7 +3,7 @@ import * as vscode from 'vscode'
 /**
  * One leaf's known metadata, mined from VS Code's own registerColor() calls
  * (id, description, needsTransparency, deprecationMessage) — see
- * scripts/sync-registry-probe.js's sibling mining script (not part of the
+ * script/sync-registry-probe.js's sibling mining script (not part of the
  * bundle) for how media/colorRegistry.json itself gets populated.
  * `needsTransparency` mirrors VS Code's own flag: true means this color's
  * value is *expected* to carry real alpha (e.g. an overview-ruler marker

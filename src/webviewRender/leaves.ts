@@ -74,7 +74,7 @@ export function renderLeafRow(leaf: LeafColor): string {
   const escapedFullKey = escapeHtml(leaf.fullKey)
   const escapedKey = escapeHtml(leaf.key)
   const escapedHex = escapeHtml(leaf.rgb + leaf.alpha)
-  const liClass = leaf.isSet ? '' : ' class="unset"'
+  const liClass = leaf.isSet ? ' class="leaf"' : ' class="leaf unset"'
   const swatchStyle = leaf.isSet
     ? ` style="background-color: #${escapedHex};"`
     : ''

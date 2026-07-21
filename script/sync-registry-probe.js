@@ -58,13 +58,17 @@ const content = `{
   // Every key below is a leaf this repo's registry currently knows about, stubbed
   // to the same obviously-fake placeholder color. Not real configuration — do not
   // hand-edit the known block; this file is regenerated automatically by
-  // scripts/sync-registry-probe.js (wired into pre-commit via lint-staged, see
+  // script/sync-registry-probe.js (wired into pre-commit via lint-staged, see
   // package.json) whenever media/colorRegistry.json changes. Real completion
   // suggestions you hand-add above/among the known block survive the next sync
   // as a "Pending" section until they're folded into the registry for real.
-  // Look for:
-  // (1) any key here VS Code flags as unknown (registry drift), and
-  // (2) completion suggestions inside this object not already listed (registry gaps).
+  // Prefer \`npm run registry:verify\` for a systematic check — it mines the
+  // installed VS Code bundle directly and reports both directions (stale
+  // entries here that aren't real ids, and real ids missing from the
+  // registry) without needing this file open at all. This probe file is
+  // still handy for manual spot-checks: opened as a real workspace root (see
+  // below), hovering a key shows VS Code's own tooltip for it, and typing a
+  // prefix surfaces completion suggestions not already in the known block.
   //
   // This folder only gets schema completion if it's opened as an actual workspace
   // root — either "File > Add Folder to Workspace..." on -registry-probe/ (making

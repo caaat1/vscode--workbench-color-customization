@@ -1,8 +1,8 @@
 import type * as vscode from 'vscode'
 
-import { loadLiveColorData, saveLiveColorData } from './liveStore.js'
-import { loadMockColorData, saveMockColorData } from './mockStore.js'
 import { getDataSourceMode } from './settings.js'
+import { loadLiveColorData, saveLiveColorData } from './store/live.js'
+import { loadMockColorData, saveMockColorData } from './store/mock.js'
 
 /**
  * Real `workbench.colorCustomizations` is a flat object keyed by

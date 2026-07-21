@@ -3,6 +3,8 @@
   --border-radius: calc(var(--base-unit) * 2);
   --border-width: calc(var(--base-unit) * 1);
   --muted-foreground: var(--vscode-descriptionForeground, oklch(68.3% 0 0 / 1));
+  /* --padding-left--base: 4em; */
+  --swatch-gap: 0.5em;
   --swatch-size: calc(var(--base-unit) * 14);
   --warning-color: var(
     --vscode-inputValidation-warningBorder,
@@ -10,9 +12,7 @@
   );
   --widget-border: var(--vscode-widget-border, oklch(35.6% 0 0 / 1));
 }
-
 /* Base */
-
 body {
   --body-padding-horizontal: 1em;
   color: var(--vscode-foreground);
@@ -22,22 +22,53 @@ body {
   padding-right: var(--body-padding-horizontal);
   padding-top: 0;
 }
-li {
-  --li-padding-vertical: 0.25em;
-  border-bottom-color: var(--widget-border);
-  border-bottom-style: solid;
-  border-bottom-width: var(--border-width);
-  padding-bottom: var(--li-padding-vertical);
-  padding-left: 4em;
-  padding-right: 0;
-  padding-top: var(--li-padding-vertical);
-}
 ul {
   list-style-type: none;
   padding-bottom: 0;
   padding-left: 0;
   padding-right: 0;
   padding-top: 0;
+}
+.entry {
+  --li-padding-vertical: 0.25em;
+  --padding-left--base: 4em;
+  border-bottom-color: var(--widget-border);
+  border-bottom-style: solid;
+  border-bottom-width: var(--border-width);
+  padding-bottom: var(--li-padding-vertical);
+  padding-right: 0;
+  padding-top: var(--li-padding-vertical);
+}
+.entry.branch {
+  padding-left: calc(
+    var(--padding-left--base) + var(--swatch-size) + var(--border-width) * 2 +
+      var(--swatch-gap)
+  );
+}
+.entry.leaf {
+  padding-left: var(--padding-left--base);
+}
+/* .branch and .leaf start out identical on purpose — split into their own
+  selectors (rather than one shared "li") specifically so each can diverge
+  independently later without the other having to change too. */
+.branch {
+  --li-padding-vertical: 0.25em;
+  border-bottom-color: var(--widget-border);
+  border-bottom-style: solid;
+  border-bottom-width: var(--border-width);
+  padding-bottom: var(--li-padding-vertical);
+  /* Matches exactly where a leaf's own name starts: 4em base padding, then
+    the swatch's width, then the swatch's own border on both sides (it's
+    content-box, so border adds to its footprint rather than eating into
+    it), then --swatch-gap (the same custom property .swatch uses for its
+    own margin-right, so the two can never drift apart) before its name
+    text begins. The swatch's box-shadow ring doesn't count here —
+    box-shadow is paint only, it never occupies layout space. */
+  padding-left: calc(
+    4em + var(--swatch-size) + var(--border-width) * 2 + var(--swatch-gap)
+  );
+  padding-right: 0;
+  padding-top: var(--li-padding-vertical);
 }
 .clickable {
   cursor: pointer;
@@ -46,6 +77,16 @@ ul {
 .clickable:hover {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
+}
+.leaf {
+  --li-padding-vertical: 0.25em;
+  border-bottom-color: var(--widget-border);
+  border-bottom-style: solid;
+  border-bottom-width: var(--border-width);
+  padding-bottom: var(--li-padding-vertical);
+  padding-left: 4em;
+  padding-right: 0;
+  padding-top: var(--li-padding-vertical);
 }
 .warning {
   --warning-padding-horizontal: 0.75em;
@@ -63,9 +104,7 @@ ul {
   padding-right: var(--warning-padding-horizontal);
   padding-top: var(--warning-padding-vertical);
 }
-
 /* Branches list: letter groups + collapse-all */
-
 .coverage-count {
   color: var(--muted-foreground);
   font-size: smaller;
@@ -119,9 +158,7 @@ ul {
   margin-right: 0;
   margin-top: 0;
 }
-
 /* Service area: search + settings, pinned under the letter list */
-
 .service-area {
   align-items: center;
   background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
@@ -177,9 +214,7 @@ ul {
 .settings-button:not(:disabled) {
   cursor: pointer;
 }
-
 /* Leaves list: swatch, hex input, unset state */
-
 li.unset {
   opacity: 0.5;
 }
@@ -218,13 +253,21 @@ li.unset {
   animation-name: rgbInputShake;
 }
 .swatch {
+  /* A single theme-colored border can vanish against a same-luminance fill
+    (a black swatch on a dark theme's near-black editor background is the
+    worst case) — stacking a light ring just inside a dark ring means at
+    least one of the two always contrasts against whatever's behind it,
+    regardless of fill color or theme. */
   border-color: var(--widget-border);
   border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);
+  box-shadow:
+    0 0 0 var(--base-unit) oklch(100% 0 0 / 0.5),
+    0 0 0 calc(var(--base-unit) * 2) oklch(0% 0 0 / 0.6);
   display: inline-block;
   height: var(--swatch-size);
-  margin-right: 0.5em;
+  margin-right: var(--swatch-gap);
   vertical-align: middle;
   width: var(--swatch-size);
 }
@@ -232,9 +275,7 @@ li.unset {
   color: var(--muted-foreground);
   cursor: help;
 }
-
 /* Leaves list: R/G/B/A sliders */
-
 li:focus-within .sliders {
   display: inline-flex;
 }
@@ -269,9 +310,7 @@ li:focus-within .sliders {
 .slider.a {
   accent-color: var(--muted-foreground);
 }
-
 /* Animations */
-
 @keyframes rgbInputShake {
   10%,
   90% {

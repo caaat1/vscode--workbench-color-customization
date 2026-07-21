@@ -1,6 +1,6 @@
 ---
 name: registry-mining
-description: Mine new workbench.colorCustomizations keys from an installed VS Code's bundle and merge them into media/colorRegistry.json, or verify the registry has no stale/missing entries. Use whenever the user reports new probe-file entries to fold in, asks to check the registry for drift/irrelevant entries, or a new VS Code version might have added/renamed/removed colors.
+description: Mine new workbench.colorCustomizations keys from an installed VS Code's bundle and merge them into media/colorRegistry.json, or verify the registry has no stale/missing entries or mislabeled needsTransparency/deprecationMessage fields. Use whenever the user reports new probe-file entries to fold in, asks to check the registry for drift/irrelevant entries or whether transparency/deprecation metadata is still correct, or a new VS Code version might have added/renamed/removed/deprecated colors.
 ---
 
 # Registry mining and verification
@@ -8,7 +8,7 @@ description: Mine new workbench.colorCustomizations keys from an installed VS Co
 `media/colorRegistry.json` is a hand-maintained snapshot of VS Code's real
 `ColorRegistry` — there's no public extension API that exposes it, so every
 entry has to be mined from an actually-installed VS Code's own bundled JS.
-The toolchain for this lives in `scripts/` and is fully generic (no
+The toolchain for this lives in `script/` and is fully generic (no
 per-letter or per-branch hardcoding), reused across every batch this
 registry has ever grown by.
 
@@ -22,13 +22,13 @@ wrong; it may just need a different miner.
 1. **Core `registerColor()` calls** — the vast majority: `oe("id",
 defaultsArg, descArg, transparencyArg?, deprecationArg?)`, where `oe` is
    the workbench bundle's own minified alias for `registerColor()`. Mined
-   by `scripts/mine-registry-keys.mjs`.
+   by `script/mine-registry-keys.mjs`.
 2. **The bundled git extension's own `package.json`** — 11 colors
    (`git.blame.*`, `gitDecoration.*`) contributed declaratively via
    `contributes.colors`, with descriptions as `%nlsKey%` placeholders
    resolved through that extension's own `package.nls.json`, not the core
    `nls.messages.json`. No `needsTransparency`/`deprecationMessage` support
-   in this schema at all. Mined by `scripts/mine-git-extension-colors.mjs`.
+   in this schema at all. Mined by `script/mine-git-extension-colors.mjs`.
 3. **`terminal.ansi*`** — the 16 ANSI terminal colors, registered through a
    data-table loop (`for (let s in eHt) oe(s, o.defaults, d(18211,null,e))`)
    rather than individual literal-string `oe("terminal.ansi...",` calls, so
@@ -38,8 +38,14 @@ defaultsArg, descArg, transparencyArg?, deprecationArg?)`, where `oe` is
    `terminal.ansiBlack`) — build these 16 entries by hand rather than
    trying to mine them.
 
-`scripts/verify-registry.mjs` already knows all three and hardcodes the 16
-ANSI ids directly, so it needs no per-run input.
+`script/verify-registry.mjs` already knows all three and hardcodes the 16
+ANSI ids directly, so it needs no per-run input. Beyond key existence, it
+also re-mines `needsTransparency` and `deprecationMessage` for every key
+found through the core mechanism and diffs each against what's stored —
+confirmed once already to independently match a full by-hand re-check with
+zero mismatches in any direction (stored-but-shouldn't-be,
+should-be-but-isn't, or — for deprecation — present on both sides but with
+different wording).
 
 ## Workflow: folding in new keys
 
@@ -69,7 +75,7 @@ ANSI ids directly, so it needs no per-run input.
    line — outside the repo, e.g. the session scratchpad), then:
 
    ```
-   node scripts/mine-registry-keys.mjs keys.txt > mined.json
+   node script/mine-registry-keys.mjs keys.txt > mined.json
    ```
 
    Check for `"error": "NOT FOUND"` entries — for each, work out which of
@@ -82,7 +88,7 @@ ANSI ids directly, so it needs no per-run input.
    flagged `needsTransparency: true`:
 
    ```
-   node scripts/mine-default-alpha.mjs transparency-keys.txt > alpha.json
+   node script/mine-default-alpha.mjs transparency-keys.txt > alpha.json
    ```
 
    Most will resolve to `{}` (no `defaultAlpha`) — the default is a runtime
@@ -111,7 +117,7 @@ ANSI ids directly, so it needs no per-run input.
 5. **Merge**:
 
    ```
-   node scripts/merge-registry-entries.mjs mined.json
+   node script/merge-registry-entries.mjs mined.json
    ```
 
    Purely mechanical — preserves existing branch order (including the
@@ -123,7 +129,7 @@ ANSI ids directly, so it needs no per-run input.
 6. **Regenerate and validate**:
    ```
    npm run probe:sync   # should report 0 pending
-   npm run registry:verify   # should report 0 stale, 0 missing
+   npm run registry:verify   # should report 0 stale, 0 missing, 0 metadata mismatches
    npm run validate
    ```
 
@@ -134,7 +140,14 @@ asks "is the registry still accurate" — just run `npm run registry:verify`.
 It rebuilds the full canonical id list from all three mechanisms and diffs
 it against the registry both ways, so it independently confirms (or
 refutes) whatever a manual IntelliSense letter-by-letter test in the probe
-file would show, without needing a human to actually type every letter.
+file would show, without needing a human to actually type every letter. It
+also re-mines `needsTransparency` and `deprecationMessage` for every
+existing key and diffs each against what's stored — useful when the
+question is "is this specific field still right," not just "are the right
+keys present." A deprecation mismatch can mean any of three things: the
+registry marks something deprecated that VS Code no longer flags, VS Code
+newly deprecated something the registry hasn't caught up to, or both sides
+have a message but the wording itself changed.
 
 ## Gotchas already hit once — don't reintroduce these
 
