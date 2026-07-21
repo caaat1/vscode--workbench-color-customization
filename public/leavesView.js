@@ -1,17 +1,24 @@
-const vscode = acquireVsCodeApi()
+// The branches page also loads branchesView.js, and acquireVsCodeApi()
+// throws if called more than once per webview — whichever of the two
+// scripts runs first wins the real call, the other reuses it via window.
+const vscode = window.vscode ?? (window.vscode = acquireVsCodeApi())
 
+// #back only exists on a real branch's leaves page, not the branches page
+// itself (where (base) leaves are edited inline with no "back" to go to).
 const back = document.getElementById('back')
-const goBack = () => vscode.postMessage({ command: 'backClicked' })
-back.addEventListener('click', goBack)
-back.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    goBack()
-  }
-})
+if (back) {
+  const goBack = () => vscode.postMessage({ command: 'backClicked' })
+  back.addEventListener('click', goBack)
+  back.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      goBack()
+    }
+  })
+}
 
-const leavesView = document.getElementById('leaves-view')
-const commitMode = leavesView.dataset.commitMode
-const immediateDebounceMs = Number(leavesView.dataset.immediateDebounceMs) || 0
+const colorEditor = document.getElementById('color-editor')
+const commitMode = colorEditor.dataset.commitMode
+const immediateDebounceMs = Number(colorEditor.dataset.immediateDebounceMs) || 0
 const shorthandPattern = /^[0-9a-fA-F]{3,4}$/
 const bareRgbPattern = /^[0-9a-fA-F]{6}$/
 const fullPattern = /^[0-9a-fA-F]{8}$/
@@ -39,7 +46,7 @@ function normalize(value) {
 
 document.querySelectorAll('.rgb-input').forEach((input) => {
   const li = input.closest('li')
-  const sliders = li ? [...li.querySelectorAll('.channel-slider')] : []
+  const sliders = li ? [...li.querySelectorAll('.slider')] : []
 
   // Sliders are rendered R, G, B, A in that order — reading/writing them by
   // position avoids needing a separate channel-lookup attribute.

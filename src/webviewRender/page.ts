@@ -16,10 +16,13 @@ function createNonce(): string {
 export function renderPage(
   title: string,
   bodyHtml: string,
-  scriptSrc: string,
+  scriptSrcs: string | string[],
   styleSrc: string
 ): string {
   const nonce = createNonce()
+  const scripts = (Array.isArray(scriptSrcs) ? scriptSrcs : [scriptSrcs])
+    .map((src): string => `<script nonce="${nonce}" src="${src}"></script>`)
+    .join('\n')
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,7 +33,7 @@ export function renderPage(
 </head>
 <body>
 ${bodyHtml}
-<script nonce="${nonce}" src="${scriptSrc}"></script>
+${scripts}
 </body>
 </html>`
 }

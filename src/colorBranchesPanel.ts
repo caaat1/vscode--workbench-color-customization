@@ -1,6 +1,7 @@
 import * as vscode from 'vscode'
 
-import type { ColorRegistry } from './colorData.js'
+import { BASE_BRANCH } from './colorData/branches.js'
+import type { ColorRegistry, LeafColor } from './colorData.js'
 import {
   extractBranches,
   getBranchLeaves,
@@ -40,6 +41,14 @@ function countLeaves(registry: ColorRegistry): number {
   )
 }
 
+function getBaseLeaves(registry: ColorRegistry): LeafColor[] {
+  const baseMeta =
+    Object.entries(registry).find(
+      ([branch]): boolean => branch === BASE_BRANCH
+    )?.[1] ?? []
+  return getBranchLeaves(currentColorSource, BASE_BRANCH, baseMeta)
+}
+
 function getPublicResourceUri(
   context: vscode.ExtensionContext,
   webview: vscode.Webview,
@@ -59,10 +68,15 @@ async function handleWebviewMessage(
   }
   switch (message.command) {
     case 'backClicked': {
-      const scriptSrc = getPublicResourceUri(
+      const branchesScriptSrc = getPublicResourceUri(
         context,
         colorBranchesPanel.webview,
         'branchesView.js'
+      )
+      const leavesScriptSrc = getPublicResourceUri(
+        context,
+        colorBranchesPanel.webview,
+        'leavesView.js'
       )
       const styleSrc = getPublicResourceUri(
         context,
@@ -71,8 +85,11 @@ async function handleWebviewMessage(
       )
       colorBranchesPanel.webview.html = renderBranchesHtml(
         extractBranches(currentColorSource, currentColorRegistry),
+        getBaseLeaves(currentColorRegistry),
         countLeaves(currentColorRegistry),
-        scriptSrc,
+        getCommitMode(),
+        getImmediateDebounceMs(),
+        [branchesScriptSrc, leavesScriptSrc],
         styleSrc,
         getUserOnlyWarning()
       )
@@ -182,10 +199,15 @@ export async function showColorBranches(
           handleWebviewMessage(context, message)
       )
     }
-    const scriptSrc = getPublicResourceUri(
+    const branchesScriptSrc = getPublicResourceUri(
       context,
       colorBranchesPanel.webview,
       'branchesView.js'
+    )
+    const leavesScriptSrc = getPublicResourceUri(
+      context,
+      colorBranchesPanel.webview,
+      'leavesView.js'
     )
     const styleSrc = getPublicResourceUri(
       context,
@@ -194,8 +216,11 @@ export async function showColorBranches(
     )
     colorBranchesPanel.webview.html = renderBranchesHtml(
       branches,
+      getBaseLeaves(currentColorRegistry),
       countLeaves(currentColorRegistry),
-      scriptSrc,
+      getCommitMode(),
+      getImmediateDebounceMs(),
+      [branchesScriptSrc, leavesScriptSrc],
       styleSrc,
       getUserOnlyWarning()
     )

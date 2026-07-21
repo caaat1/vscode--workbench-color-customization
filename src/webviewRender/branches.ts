@@ -1,7 +1,13 @@
 import { BASE_BRANCH } from '../colorData/branches.js'
-import type { BranchSummary } from '../colorData.js'
+import type { BranchSummary, CommitMode, LeafColor } from '../colorData.js'
 
+import { renderLeafRow } from './leaves.js'
 import { escapeHtml, renderPage } from './page.js'
+
+interface SortableEntry {
+  sortKey: string
+  html: string
+}
 
 function renderBranchItem({ branch, isSet }: BranchSummary): string {
   const escaped = escapeHtml(branch)
@@ -10,21 +16,47 @@ function renderBranchItem({ branch, isSet }: BranchSummary): string {
 }
 
 /**
- * Branches arrive pre-sorted (see extractBranches), so same-first-letter
- * entries are already contiguous — a single linear pass groups them
- * without re-sorting.
+ * BASE_BRANCH itself never appears in the list — it has no second tier to
+ * navigate into, so each of its leaves becomes its own first-tier entry
+ * instead (via renderLeafRow, the same swatch/input/sliders row leaves get
+ * on a real branch's page), sorted alongside real branches by its own name
+ * rather than clustered together under one "(base)" heading.
+ */
+function toEntries(
+  branches: BranchSummary[],
+  baseLeaves: LeafColor[]
+): SortableEntry[] {
+  const branchEntries = branches
+    .filter((summary): boolean => summary.branch !== BASE_BRANCH)
+    .map((summary): SortableEntry => ({
+      sortKey: summary.branch,
+      html: renderBranchItem(summary),
+    }))
+  const baseLeafEntries = baseLeaves.map((leaf): SortableEntry => ({
+    sortKey: leaf.key,
+    html: renderLeafRow(BASE_BRANCH, leaf),
+  }))
+  return [...branchEntries, ...baseLeafEntries].sort((a, b): number =>
+    a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : 0
+  )
+}
+
+/**
+ * Entries arrive pre-sorted (see toEntries), so same-first-letter entries
+ * are already contiguous — a single linear pass groups them without
+ * re-sorting.
  */
 function groupByFirstLetter(
-  branches: BranchSummary[]
-): [string, BranchSummary[]][] {
-  const groups: [string, BranchSummary[]][] = []
-  for (const summary of branches) {
-    const letter = summary.branch.charAt(0).toUpperCase()
+  entries: SortableEntry[]
+): [string, SortableEntry[]][] {
+  const groups: [string, SortableEntry[]][] = []
+  for (const entry of entries) {
+    const letter = entry.sortKey.charAt(0).toUpperCase()
     const currentGroup = groups.at(-1)
     if (currentGroup?.[0] === letter) {
-      currentGroup[1].push(summary)
+      currentGroup[1].push(entry)
     } else {
-      groups.push([letter, [summary]])
+      groups.push([letter, [entry]])
     }
   }
   return groups
@@ -32,8 +64,11 @@ function groupByFirstLetter(
 
 export function renderBranchesHtml(
   branches: BranchSummary[],
+  baseLeaves: LeafColor[],
   leafCount: number,
-  scriptSrc: string,
+  commitMode: CommitMode,
+  immediateDebounceMs: number,
+  scriptSrcs: string[],
   styleSrc: string,
   warningMessage?: string
 ): string {
@@ -41,29 +76,19 @@ export function renderBranchesHtml(
     warningMessage === undefined
       ? ''
       : `<p class="warning">${escapeHtml(warningMessage)}</p>\n`
-  const coverageHtml = `<p class="coverage-count">${branches.length} branches, ${leafCount} properties covered</p>\n`
-  // BASE_BRANCH isn't part of the A-Z alphabetical index it lives alongside
-  // (it's a reserved pseudo-branch, not a real one) — grouping it by its
-  // literal first character produced a nonsensical "(" letter heading, so it
-  // gets its own standalone entry instead, ahead of the lettered groups.
-  const baseBranch = branches.find(
-    (summary): boolean => summary.branch === BASE_BRANCH
-  )
-  const lettered = branches.filter(
+  const realBranchCount = branches.filter(
     (summary): boolean => summary.branch !== BASE_BRANCH
-  )
-  const baseBranchHtml =
-    baseBranch === undefined
-      ? ''
-      : `<ul class="base-branch">\n${renderBranchItem(baseBranch)}\n</ul>\n`
-  const body =
-    branches.length === 0
+  ).length
+  const coverageHtml = `<p class="coverage-count">${realBranchCount} branches, ${leafCount} properties covered</p>\n`
+  const entries = toEntries(branches, baseLeaves)
+  const content =
+    entries.length === 0
       ? `${warningHtml}<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : `${warningHtml}<h2>Color Branches</h2>\n${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${baseBranchHtml}${groupByFirstLetter(
-          lettered
+      : `${warningHtml}<h2>Color Branches</h2>\n${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
+          entries
         )
           .map(([letter, group]): string => {
-            const items = group.map(renderBranchItem).join('\n')
+            const items = group.map((entry): string => entry.html).join('\n')
             return `<details class="letter-group">
 <summary>${letter} <span class="count">${group.length}</span></summary>
 <ul>
@@ -72,5 +97,12 @@ ${items}
 </details>`
           })
           .join('\n')}`
-  return renderPage('Color Branches', body, scriptSrc, styleSrc)
+  // Same #color-editor wrapper renderLeavesHtml uses — leavesView.js reads
+  // commit-mode settings from whichever page's copy of it is present, since
+  // (base) leaves are now edited right here rather than needing a second
+  // tier to carry them.
+  const body = `<div id="color-editor" data-commit-mode="${escapeHtml(commitMode)}" data-immediate-debounce-ms="${immediateDebounceMs}">
+${content}
+</div>`
+  return renderPage('Color Branches', body, scriptSrcs, styleSrc)
 }

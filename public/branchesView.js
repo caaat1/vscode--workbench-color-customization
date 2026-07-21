@@ -1,4 +1,8 @@
-const vscode = acquireVsCodeApi()
+// The branches page also loads leavesView.js (for (base) leaves' inline
+// editing), and acquireVsCodeApi() throws if called more than once per
+// webview — whichever of the two scripts runs first wins the real call,
+// the other reuses it via window.
+const vscode = window.vscode ?? (window.vscode = acquireVsCodeApi())
 
 const collapseAllButton = document.getElementById('collapse-all')
 if (collapseAllButton) {

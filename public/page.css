@@ -1,9 +1,9 @@
 :root {
-  --base-unit: 2px;
-  --border-width: calc(var(--base-unit) * 0.5);
+  --base-unit: 1px;
+  --border-radius: calc(var(--base-unit) * 2);
+  --border-width: calc(var(--base-unit) * 1);
   --muted-foreground: var(--vscode-descriptionForeground, oklch(68.3% 0 0 / 1));
-  --radius: calc(var(--base-unit) * 1);
-  --swatch-size: calc(var(--base-unit) * 7);
+  --swatch-size: calc(var(--base-unit) * 14);
   --warning-color: var(
     --vscode-inputValidation-warningBorder,
     oklch(74% 0.152 92.8 / 1)
@@ -55,7 +55,7 @@ li {
     oklch(0% 0 0 / 0)
   );
   border-color: var(--warning-color);
-  border-radius: var(--radius);
+  border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);
   padding-bottom: var(--warning-padding-vertical);
@@ -68,14 +68,14 @@ li {
 
 .coverage-count {
   color: var(--muted-foreground);
-  font-size: 0.8em;
+  font-size: smaller;
 }
 #collapse-all {
   --collapse-all-padding-horizontal: 0.6em;
   --collapse-all-padding-vertical: 0.2em;
   background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
   border-color: var(--vscode-button-border, var(--widget-border));
-  border-radius: var(--radius);
+  border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);
   color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
@@ -94,9 +94,6 @@ li {
     var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
   );
   outline-style: none;
-}
-.base-branch {
-  margin-bottom: 0.5em;
 }
 .letter-group summary {
   --letter-group-summary-padding-vertical: 0.25em;
@@ -128,12 +125,19 @@ li {
 li.unset {
   opacity: 0.5;
 }
+.deprecation-hint {
+  color: var(--warning-color);
+  cursor: help;
+}
+.leaf-name {
+  cursor: help;
+}
 .rgb-input {
   --rgb-input-padding-horizontal: 0.3em;
   --rgb-input-padding-vertical: 0.1em;
   background-color: var(--vscode-input-background);
   border-color: var(--vscode-input-border, oklch(0% 0 0 / 0));
-  border-radius: var(--radius);
+  border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);
   color: var(--vscode-input-foreground);
@@ -157,7 +161,7 @@ li.unset {
 }
 .swatch {
   border-color: var(--widget-border);
-  border-radius: var(--radius);
+  border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);
   display: inline-block;
@@ -166,13 +170,6 @@ li.unset {
   vertical-align: middle;
   width: var(--swatch-size);
 }
-.deprecation-hint {
-  color: var(--warning-color);
-  cursor: help;
-}
-.leaf-name {
-  cursor: help;
-}
 .transparency-hint {
   color: var(--muted-foreground);
   cursor: help;
@@ -180,26 +177,39 @@ li.unset {
 
 /* Leaves list: R/G/B/A sliders */
 
-.sliders {
-  column-gap: 0.5em;
-  display: none;
-  margin-left: 0.5em;
-  row-gap: 0.5em;
-}
 li:focus-within .sliders {
   display: inline-flex;
 }
+.sliders {
+  --gap: 0.5em;
+  column-gap: var(--gap);
+  display: none;
+  margin-left: 0.5em;
+  row-gap: var(--gap);
+}
 .sliders label {
+  --gap: 0.2em;
   align-items: center;
   color: var(--muted-foreground);
-  column-gap: 0.2em;
+  column-gap: var(--gap);
   display: inline-flex;
   font-size: 0.75em;
-  row-gap: 0.2em;
+  row-gap: var(--gap);
 }
-.channel-slider {
-  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+.slider {
   width: 4em;
+}
+.slider.r {
+  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+}
+.slider.g {
+  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+}
+.slider.b {
+  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+}
+.slider.a {
+  accent-color: var(--muted-foreground);
 }
 
 /* Animations */
