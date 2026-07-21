@@ -1,3 +1,4 @@
+import { BASE_BRANCH } from '../colorData/branches.js'
 import type { BranchSummary } from '../colorData.js'
 
 import { escapeHtml, renderPage } from './page.js'
@@ -41,11 +42,25 @@ export function renderBranchesHtml(
       ? ''
       : `<p class="warning">${escapeHtml(warningMessage)}</p>\n`
   const coverageHtml = `<p class="coverage-count">${branches.length} branches, ${leafCount} properties covered</p>\n`
+  // BASE_BRANCH isn't part of the A-Z alphabetical index it lives alongside
+  // (it's a reserved pseudo-branch, not a real one) — grouping it by its
+  // literal first character produced a nonsensical "(" letter heading, so it
+  // gets its own standalone entry instead, ahead of the lettered groups.
+  const baseBranch = branches.find(
+    (summary): boolean => summary.branch === BASE_BRANCH
+  )
+  const lettered = branches.filter(
+    (summary): boolean => summary.branch !== BASE_BRANCH
+  )
+  const baseBranchHtml =
+    baseBranch === undefined
+      ? ''
+      : `<ul class="base-branch">\n${renderBranchItem(baseBranch)}\n</ul>\n`
   const body =
     branches.length === 0
       ? `${warningHtml}<h2>Color Branches</h2>\n<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : `${warningHtml}<h2>Color Branches</h2>\n${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
-          branches
+      : `${warningHtml}<h2>Color Branches</h2>\n${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${baseBranchHtml}${groupByFirstLetter(
+          lettered
         )
           .map(([letter, group]): string => {
             const items = group.map(renderBranchItem).join('\n')

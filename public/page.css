@@ -95,6 +95,9 @@ li {
   );
   outline-style: none;
 }
+.base-branch {
+  margin-bottom: 0.5em;
+}
 .letter-group summary {
   --letter-group-summary-padding-vertical: 0.25em;
   cursor: pointer;
