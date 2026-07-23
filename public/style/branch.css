@@ -1,0 +1,32 @@
+/* Branches list: name hints, indent, clickable state */
+.entry-name.branch[title] {
+  cursor: help;
+}
+.entry.branch {
+  /**
+   * Matches exactly where a leaf's own name starts: base padding, then
+   * the swatch's width, then the swatch's own border on both sides (it's
+   * content-box, so border adds to its footprint rather than eating into
+   * it), then --swatch-gap (the same custom property .swatch uses for its
+   * own margin-right, so the two can never drift apart) before its name
+   * text begins. The swatch's box-shadow ring doesn't count here —
+   * box-shadow is paint only, it never occupies layout space.
+   */
+  padding-left: calc(var(--padding-left--base) + var(--swatch-displacement));
+}
+.clickable {
+  cursor: pointer;
+}
+.clickable:focus,
+.clickable:hover {
+  color: var(--vscode-textLink-activeForeground);
+  outline-style: none;
+}
+/**
+ * Each recursion level compounds this on top of its parent's own margin,
+ * through ordinary CSS box nesting — no numeric depth tracked anywhere in
+ * the render code (see renderNodeList/renderBranchNode).
+ */
+.branch-details > ul {
+  margin-left: var(--branch-indent);
+}

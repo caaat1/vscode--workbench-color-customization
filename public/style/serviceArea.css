@@ -1,18 +1,24 @@
-/* Service area: search + settings, pinned under the letter list */
+/* Service area: coverage/commitMode captions, then search + menu, pinned
+   under the letter list */
 .service-area {
   --padding--vertical: 0.75em;
-  align-items: center;
   background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
   border-top-color: var(--widget-border);
   border-top-style: solid;
   border-top-width: var(--border-width);
   bottom: 0;
-  column-gap: 0.75em;
   display: flex;
-  min-height: 3.5em;
+  flex-direction: column;
   padding-bottom: var(--padding--vertical);
   padding-top: var(--padding--vertical);
   position: sticky;
+  row-gap: 0.4em;
+}
+.service-area-controls {
+  align-items: center;
+  column-gap: 0.75em;
+  display: flex;
+  min-height: 3.5em;
 }
 .search-wrapper {
   flex-grow: 1;
@@ -43,18 +49,4 @@
   padding-right: 0.5em;
   padding-top: var(--padding--vertical);
   width: 100%;
-}
-.settings-button {
-  --padding: 0;
-  background-color: transparent;
-  border-style: none;
-  color: var(--vscode-foreground);
-  font-size: larger;
-  padding-bottom: var(--padding);
-  padding-left: var(--padding);
-  padding-right: var(--padding);
-  padding-top: var(--padding);
-}
-.settings-button:not(:disabled) {
-  cursor: pointer;
 }

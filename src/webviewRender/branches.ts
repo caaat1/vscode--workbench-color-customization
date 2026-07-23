@@ -105,19 +105,24 @@ function renderBranchNode(
   source: unknown,
   registry: ColorRegistry,
   path: string[],
-  { segment, isSet, hasNonStandard }: TierBranch
+  { segment, isSet, hasNonStandard, hint }: TierBranch
 ): string {
   const escaped = escapeHtml(segment)
   const summaryClass = isSet
     ? 'clickable entry branch'
     : 'clickable entry branch unset'
+  // Same [title]-gated cursor:help treatment as a leaf's own description
+  // (see .entry-name.leaf[title] in leaf.css and its branch.css
+  // counterpart) — a branch with no hint shouldn't imply a tooltip that
+  // isn't there.
+  const hintAttr = hint === undefined ? '' : ` title="${escapeHtml(hint)}"`
   const nonStandardHint =
     hasNonStandard === true
       ? ` <span class="hint non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
       : ''
   const childHtml = renderNodeList(source, registry, [...path, segment])
   return `<li><details class="branch-details">
-<summary class="${summaryClass}"><span class="entry-name branch">${escaped}</span>${nonStandardHint}</summary>
+<summary class="${summaryClass}"><span class="entry-name branch"${hintAttr}>${escaped}</span>${nonStandardHint}</summary>
 <ul>
 ${childHtml}
 </ul>
@@ -232,9 +237,18 @@ export function renderColorEditorHtml(
             const previewHtml =
               preview === undefined
                 ? ''
-                : ` <span class="preview">(${escapeHtml(preview)})</span>`
+                : `<span class="preview">(${escapeHtml(preview)})</span>`
+            // Wrapped in its own span rather than flexing <summary> itself
+            // — <summary>'s native disclosure triangle depends on its
+            // default list-item display, so flexing it directly would
+            // silently drop that marker (branches dodge this by drawing
+            // their own custom triangle; the root letter-groups still
+            // rely on the native one). column widths live on page.css's
+            // .letter/.count so every letter-group's summary lines up on
+            // the same fixed columns, not just internally consistent
+            // within its own row.
             return `<details class="letter-group">
-<summary>${letter} <span class="count">${group.length}</span>${previewHtml}</summary>
+<summary><span class="letter-group-header"><span class="letter">${letter}</span><span class="count">${group.length}</span>${previewHtml}</span></summary>
 <ul>
 ${items}
 </ul>
@@ -263,19 +277,34 @@ ${collapseAllHtml}</header>`
   // gated) collapse-all block above.
   const coverageCaptionHtml = entries.length === 0 ? '' : coverageHtml
   const content = `${mastheadHtml}
-${listHtml}
-${coverageCaptionHtml}${commitModeHtml}`
-  // Placeholders only — search is a separate end-to-end feature still to
-  // come, and the settings menu's contents haven't been decided yet. Both
-  // controls stay disabled until there's real behavior to wire up; the
-  // sticky footer itself is the actual decision being made now, so a long
-  // letter list never scrolls these out of reach.
+${listHtml}`
+  // Migrated here from the bottom of the list — the sticky footer is
+  // exactly as reachable as the masthead regardless of scroll position,
+  // which the two captions' old spot right after the list wasn't. Sits
+  // above the search/menu row as its own line, not squeezed into it:
+  // both captions can run to a full sentence, which a shared horizontal
+  // row with a growing search box has no good way to accommodate.
+  //
+  // search is a separate end-to-end feature still to come — the input
+  // stays disabled until there's real behavior to wire up; Settings and
+  // Help are the same story inside the menu below. About is the one item
+  // with nothing left to decide (see colorBranchesPanel.ts's
+  // getAboutMessage), so it's the only one that isn't.
   const serviceAreaHtml = `<footer class="service-area">
+${coverageCaptionHtml}${commitModeHtml}<div class="service-area-controls">
 <span class="search-wrapper">
 <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
 <input type="search" class="search-input" placeholder="Search colors… (coming soon)" disabled />
 </span>
-<button type="button" class="settings-button" title="Settings (coming soon)" disabled>&#9881;</button>
+<span class="menu-wrapper">
+<button type="button" id="menu-button" class="menu-button" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-dropdown">☰</button>
+<ul id="menu-dropdown" class="menu-dropdown hidden" role="menu" aria-label="More options">
+<li role="none"><button type="button" class="menu-item" role="menuitem" title="Settings (coming soon)" disabled>Settings</button></li>
+<li role="none"><button type="button" class="menu-item" role="menuitem" title="Help (coming soon)" disabled>Help</button></li>
+<li role="none"><button type="button" id="menu-about" class="menu-item" role="menuitem">About</button></li>
+</ul>
+</span>
+</div>
 </footer>`
   // Small and unconditional for now, by design — always rendered rather
   // than only appearing once the page is actually tall enough to scroll.

@@ -37,3 +37,43 @@ if (scrollBottomButton) {
     smoothScrollTo(document.documentElement.scrollHeight)
   })
 }
+
+// A few px of slack rather than an exact 0 — avoids both buttons visibly
+// flickering in and out right at the boundary from sub-pixel scroll
+// rounding.
+const SCROLL_EDGE_SLACK_PX = 4
+
+// Each button only shows when there's actually somewhere left for it to
+// take you — up stays hidden already at the top, down stays hidden
+// already at the bottom, and with nothing to scroll at all (a short,
+// mostly-collapsed tree) both stay hidden together.
+function updateScrollNavVisibility() {
+  const scrollY = window.scrollY
+  const maxScrollY = document.documentElement.scrollHeight - window.innerHeight
+  if (scrollTopButton) {
+    scrollTopButton.classList.toggle('hidden', scrollY <= SCROLL_EDGE_SLACK_PX)
+  }
+  if (scrollBottomButton) {
+    scrollBottomButton.classList.toggle(
+      'hidden',
+      maxScrollY - scrollY <= SCROLL_EDGE_SLACK_PX
+    )
+  }
+}
+
+if (scrollTopButton || scrollBottomButton) {
+  window.addEventListener('scroll', updateScrollNavVisibility, {
+    passive: true,
+  })
+  // Catches every other way the page's height can change that scroll
+  // alone wouldn't — a branch expanding/collapsing (including via
+  // Collapse all, which toggles many at once without necessarily firing
+  // a 'toggle' event per branch), a window resize, content still
+  // settling right after load. ResizeObserver doesn't care why the size
+  // changed, only that it did, so it covers all of those with one
+  // listener instead of hunting down each individual cause.
+  new ResizeObserver(updateScrollNavVisibility).observe(
+    document.documentElement
+  )
+  updateScrollNavVisibility()
+}

@@ -1,3 +1,4 @@
+import { BRANCH_HINTS } from './branchHints.js'
 import { splitHex } from './hex.js'
 import type { ColorRegistry, LeafMeta } from './registry.js'
 
@@ -18,6 +19,7 @@ export interface TierBranch {
   segment: string
   isSet: boolean
   hasNonStandard: boolean
+  hint?: string
 }
 
 export interface TierContents {
@@ -114,11 +116,18 @@ export function getTierContents(
 
   const branches = [...branchIsSet.entries()]
     .sort(([a], [b]): number => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([segment, isSet]): TierBranch => ({
-      segment,
-      isSet,
-      hasNonStandard: branchHasNonStandard.get(segment) ?? false,
-    }))
+    .map(([segment, isSet]): TierBranch => {
+      // Keyed by full path, not bare segment, so a hint never bleeds onto
+      // an unrelated branch elsewhere in the tree sharing the same last
+      // segment at a different depth — see branchHints.ts.
+      const hint = BRANCH_HINTS[[...path, segment].join('.')]
+      return {
+        segment,
+        isSet,
+        hasNonStandard: branchHasNonStandard.get(segment) ?? false,
+        ...(hint === undefined ? {} : { hint }),
+      }
+    })
 
   const leaves = leafKeys.sort().map((fullKey): LeafColor => {
     const key = fullKey.slice(prefix.length)

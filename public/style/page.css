@@ -88,38 +88,43 @@ ul {
 .entry.unset {
   opacity: 0.5;
 }
-.entry.branch {
-  /**
-   * Matches exactly where a leaf's own name starts: base padding, then
-   * the swatch's width, then the swatch's own border on both sides (it's
-   * content-box, so border adds to its footprint rather than eating into
-   * it), then --swatch-gap (the same custom property .swatch uses for its
-   * own margin-right, so the two can never drift apart) before its name
-   * text begins. The swatch's box-shadow ring doesn't count here —
-   * box-shadow is paint only, it never occupies layout space.
-   */
-  padding-left: calc(var(--padding-left--base) + var(--swatch-displacement));
-}
 /**
  * A branch is a native <details>/<summary> — expanding inline to its own
  * children, never navigating anywhere (see webviewRender/branches.ts). The
  * browser's own disclosure marker sits flush at the row's own left edge,
- * ahead of .entry.branch's padding-left above — that padding exists to
- * align branch text with sibling leaf text past its swatch, so a native
- * marker there would leave a stray gap. Suppressed here and redrawn as a
- * custom triangle sitting where a leaf's swatch would be instead, rotating
- * 90° when open the same way a native marker conventionally would.
+ * ahead of .entry.branch's own padding-left (branch.css) — that padding
+ * exists to align branch text with sibling leaf text past its swatch, so
+ * a native marker there would leave a stray gap. Suppressed here and
+ * redrawn as a custom triangle sitting where a leaf's swatch would be
+ * instead, rotating 90° when open the same way a native marker
+ * conventionally would.
+ *
+ * .letter-group summary shares this exact triangle for a second, less
+ * obvious reason: its own row content is wrapped in .letter-group-header,
+ * a display: flex (block-level) box, and CSS's block-in-inline box-fixup
+ * rules pull a block-level child apart from an inline marker preceding it
+ * onto its own line — a native marker there would end up rendering a
+ * whole line above the row instead of beside it. A custom, absolutely-
+ * positioned triangle sidesteps box-fixup entirely, since it never
+ * participates in that inline flow to begin with.
  */
-.branch-details > summary {
+.branch-details > summary,
+.letter-group summary {
   list-style: none;
   position: relative;
 }
-.branch-details > summary::before {
-  --branch-marker-height-smaller: 0.4em;
-  --transform: translate(-50%, -50%);
+.branch-details > summary::before,
+.letter-group summary::before {
+  --disclosure-marker-height-smaller: 0.4em;
+  --half-percentage: 50%;
+  --half-percentage-negative: calc(var(--half-percentage) * -1);
+  --transform: translate(
+    var(--half-percentage-negative),
+    var(--half-percentage-negative)
+  );
   border-bottom-color: transparent;
   border-bottom-style: solid;
-  border-bottom-width: var(--branch-marker-height-smaller);
+  border-bottom-width: var(--disclosure-marker-height-smaller);
   border-left-color: var(--vscode-foreground);
   border-left-style: solid;
   border-left-width: 0.4em;
@@ -128,53 +133,28 @@ ul {
   border-right-width: 0;
   border-top-color: transparent;
   border-top-style: solid;
-  border-top-width: var(--branch-marker-height-smaller);
+  border-top-width: var(--disclosure-marker-height-smaller);
   content: '';
-  left: var(--padding-left--base);
   position: absolute;
-  top: 50%;
+  top: var(--half-percentage);
   transform: var(--transform);
   transition-duration: 0.1s;
   transition-property: transform;
   transition-timing-function: ease-out;
 }
-.branch-details > summary::-webkit-details-marker {
+.branch-details > summary::before {
+  left: var(--padding-left--base);
+}
+.letter-group summary::before {
+  left: 0.5em;
+}
+.branch-details > summary::-webkit-details-marker,
+.letter-group summary::-webkit-details-marker {
   display: none;
 }
-.branch-details[open] > summary::before {
+.branch-details[open] > summary::before,
+.letter-group[open] > summary::before {
   transform: var(--transform) rotate(90deg);
-}
-/**
- * Each recursion level compounds this on top of its parent's own margin,
- * through ordinary CSS box nesting — no numeric depth tracked anywhere in
- * the render code (see renderNodeList/renderBranchNode).
- */
-.branch-details > ul {
-  margin-left: var(--branch-indent);
-}
-.clickable {
-  cursor: pointer;
-}
-.clickable:focus,
-.clickable:hover {
-  color: var(--vscode-textLink-activeForeground);
-  outline-style: none;
-}
-/**
- * Muted, smaller caption shared by any page-level meta text that isn't
- * part of the property tree itself — the root tier's branch/leaf coverage
- * count and the commitMode explainer (any tier with at least one leaf) both
- * use this, so they read as the same "aside" register rather than each
- * inventing their own styling. .setting below nudges the color for the
- * one that reflects an actual configured value, not just a fact about
- * the tree — same register, subtly different domain.
- */
-.tier-caption {
-  color: var(--muted-foreground);
-  font-size: smaller;
-}
-.tier-caption.setting {
-  color: var(--vscode-textPreformat-foreground, var(--muted-foreground));
 }
 /**
  * Sticky at the top for the same reason .service-area is sticky at the
@@ -197,6 +177,30 @@ ul {
   position: sticky;
   top: 0;
   z-index: calc(var(--z-index--max) - 3);
+}
+/**
+ * Muted, smaller caption shared by any page-level meta text that isn't
+ * part of the property tree itself — the root tier's branch/leaf coverage
+ * count and the commitMode explainer (any tier with at least one leaf) both
+ * use this, so they read as the same "aside" register rather than each
+ * inventing their own styling. Both now live inside .service-area (see
+ * webviewRender/branches.ts's serviceAreaHtml) rather than at the end of
+ * the list, so margin is reset to 0 here — spacing between them, and
+ * between them and the search/menu row, is .service-area's own row-gap
+ * instead of each <p>'s default browser margin. .setting below nudges
+ * the color for the one that reflects an actual configured value, not
+ * just a fact about the tree — same register, subtly different domain.
+ */
+.tier-caption {
+  color: var(--muted-foreground);
+  font-size: smaller;
+  margin-bottom: 0;
+  margin-left: 0;
+  margin-right: 0;
+  margin-top: 0;
+}
+.tier-caption.setting {
+  color: var(--vscode-textPreformat-foreground, var(--muted-foreground));
 }
 /**
  * The one warning banner this tool shows, rendered as a <p> inside the
@@ -258,7 +262,12 @@ ul {
   cursor: pointer;
   font-weight: bolder;
   padding-bottom: var(--letter-group-summary-padding-vertical);
-  padding-left: var(--padding--horizontal);
+  /**
+   * Clears the custom triangle's own footprint (centered at left: 0.5em,
+   * 0.4em wide) with a little room to spare, same idea as branch.css's
+   * .entry.branch padding-left clearing its own marker.
+   */
+  padding-left: 1em;
   padding-right: var(--padding--horizontal);
   padding-top: var(--letter-group-summary-padding-vertical);
 }
@@ -267,12 +276,36 @@ ul {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
 }
+/**
+ * Fixed-width .letter/.count columns (not content-sized) are what makes
+ * every letter-group's summary line up with every other one — each is
+ * its own independent <summary>, so alignment only holds because the
+ * same literal widths repeat via this one shared rule, not because
+ * anything coordinates across rows. .preview takes whatever's left and
+ * wraps within its own column when long, rather than the whole row
+ * wrapping — a flex item's own content wraps without moving the item's
+ * horizontal position, so a multi-line preview still starts flush under
+ * itself on every line.
+ */
+.letter-group-header {
+  --count-width: 2.25em;
+  --letter-width: 1.25em;
+  align-items: baseline;
+  column-gap: 0.4em;
+  display: flex;
+}
+.letter-group .letter {
+  flex: 0 0 var(--letter-width);
+}
 .letter-group .count {
   color: var(--muted-foreground);
+  flex: 0 0 var(--count-width);
   font-weight: normal;
+  text-align: right;
 }
 .letter-group .preview {
   color: var(--muted-foreground);
+  flex: 1 1 auto;
   font-size: smaller;
   font-weight: normal;
 }

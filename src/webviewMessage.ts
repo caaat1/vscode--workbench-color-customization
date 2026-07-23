@@ -9,7 +9,12 @@ interface LeafRemovedMessage {
   fullKey: string
 }
 
-export type WebviewMessage = LeafEditedMessage | LeafRemovedMessage
+interface AboutRequestedMessage {
+  command: 'aboutRequested'
+}
+
+export type WebviewMessage =
+  LeafEditedMessage | LeafRemovedMessage | AboutRequestedMessage
 
 export function isWebviewMessage(value: unknown): value is WebviewMessage {
   if (typeof value !== 'object' || value === null || !('command' in value)) {
@@ -26,5 +31,5 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
   if (value.command === 'leafRemoved') {
     return 'fullKey' in value && typeof value.fullKey === 'string'
   }
-  return false
+  return value.command === 'aboutRequested'
 }

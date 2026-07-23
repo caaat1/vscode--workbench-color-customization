@@ -20,7 +20,18 @@
   font-size: 1em;
   height: 2em;
   line-height: 1;
+  opacity: 1;
+  transition-duration: 0.15s;
+  transition-property: opacity;
+  transition-timing-function: ease-out;
   width: 2em;
+}
+/* Each button hides independently (see scrollNav.js's
+   updateScrollNavVisibility) — not display: none, so the fade stays
+   smooth instead of an abrupt pop. */
+.scroll-nav-button.hidden {
+  opacity: 0;
+  pointer-events: none;
 }
 .scroll-nav-button:focus,
 .scroll-nav-button:hover {

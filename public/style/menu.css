@@ -1,0 +1,62 @@
+/* More-options menu: replaces the settings-only cog with a dropdown
+   holding Settings, Help, and About together (see public/script/menu.js) */
+.menu-wrapper {
+  position: relative;
+}
+.menu-button {
+  --padding: 0;
+  background-color: transparent;
+  border-style: none;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  font-size: larger;
+  padding-bottom: var(--padding);
+  padding-left: var(--padding);
+  padding-right: var(--padding);
+  padding-top: var(--padding);
+}
+.menu-dropdown {
+  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  border-color: var(--widget-border);
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  bottom: 100%;
+  margin-bottom: 0.4em;
+  min-width: 8em;
+  opacity: 1;
+  padding-bottom: 0.25em;
+  padding-top: 0.25em;
+  position: absolute;
+  right: 0;
+  transition-duration: 0.1s;
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+  z-index: calc(var(--z-index--max) - 4);
+}
+.menu-dropdown.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.menu-item {
+  background-color: transparent;
+  border-style: none;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  display: block;
+  padding-bottom: 0.3em;
+  padding-left: 0.75em;
+  padding-right: 0.75em;
+  padding-top: 0.3em;
+  text-align: left;
+  width: 100%;
+}
+.menu-item:disabled {
+  color: var(--muted-foreground);
+  cursor: default;
+}
+.menu-item:not(:disabled):focus,
+.menu-item:not(:disabled):hover {
+  background-color: var(--vscode-list-hoverBackground, oklch(0% 0 0 / 0.1));
+  outline-style: none;
+}

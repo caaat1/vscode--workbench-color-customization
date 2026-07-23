@@ -22,12 +22,14 @@ const HEX_PATTERN = /^[0-9a-f]{8}$/i
 // line that needs to change (see webviewRender/page.ts's renderPage: each
 // gets its own nonce'd <link>). Load order doesn't affect the page (see
 // page.css's own .letter-group > ul vs .branch-details > ul comment for
-// what it would look like if it ever did — none of these five tie in
+// what it would look like if it ever did — none of these seven tie in
 // specificity today), so this list is kept alphabetical purely to mirror
 // public/style/'s own listing in the Explorer, not because it has to be.
 const STYLE_FILE_NAMES = [
+  'style/branch.css',
   'style/cover.css',
   'style/leaf.css',
+  'style/menu.css',
   'style/page.css',
   'style/scrollNav.css',
   'style/serviceArea.css',
@@ -53,6 +55,27 @@ function countLeaves(registry: ColorRegistry): number {
     (total, leaves): number => total + leaves.length,
     0
   )
+}
+
+// packageJSON is typed `any` by @types/vscode (it's just whatever
+// package.json happens to contain) — read each field defensively rather
+// than trusting it, and fall back to the one value guaranteed correct
+// regardless (this extension's own hardcoded name).
+function getAboutMessage(context: vscode.ExtensionContext): string {
+  const packageJSON: unknown = context.extension.packageJSON
+  const record =
+    typeof packageJSON === 'object' && packageJSON !== null
+      ? (packageJSON as Record<string, unknown>)
+      : {}
+  const name =
+    typeof record['name'] === 'string'
+      ? record['name']
+      : 'workbench-color-customization'
+  const version =
+    typeof record['version'] === 'string' ? record['version'] : '?'
+  const description =
+    typeof record['description'] === 'string' ? record['description'] : ''
+  return `${name} v${version}${description === '' ? '' : ` — ${description}`}`
 }
 
 function getPublicResourceUri(
@@ -97,6 +120,7 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     webview,
     'script/scrollNav.js'
   )
+  const menuScriptSrc = getPublicResourceUri(context, webview, 'script/menu.js')
   const styleSrcs = STYLE_FILE_NAMES.map((name): string =>
     getPublicResourceUri(context, webview, name)
   )
@@ -118,6 +142,7 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
       veilScriptSrc,
       coverScriptSrc,
       scrollNavScriptSrc,
+      menuScriptSrc,
     ],
     styleSrcs,
     getUserOnlyWarning()
@@ -154,6 +179,10 @@ async function handleWebviewMessage(
           `Failed to save color: ${errorMessage}`
         )
       }
+      return
+    }
+    case 'aboutRequested': {
+      await vscode.window.showInformationMessage(getAboutMessage(context))
       return
     }
     case 'leafRemoved': {

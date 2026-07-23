@@ -128,8 +128,7 @@ export function renderLeafRow(leaf: LeafColor): string {
       : ` title="${escapeHtml(leaf.description)}"`
   const leafName = `<span class="entry-name leaf"${descriptionAttr}>${escapedKey}:</span>`
   return `<li${liClass}>
-  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}${hashHint}
-  <input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="9" spellcheck="false" placeholder="rrggbbaa" />
+  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}${hashHint}<input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="9" spellcheck="false" placeholder="rrggbbaa" />
   <span class="sliders">
     ${sliders}
   </span>
