@@ -25,6 +25,11 @@ const GENERIC_TRANSPARENT_ALPHA = '80'
 const TRANSPARENCY_HINT =
   'This color must be transparent or it will obscure content'
 
+// Same wording for every leaf's hex input — the leading # a pasted CSS/
+// picker value carries is stripped before validation (see leavesView.js's
+// stripHash), so it's accepted either way, not just tolerated.
+const HASH_OPTIONAL_HINT = 'A leading # is optional here'
+
 // Shown on any leaf/branch not in media/colorRegistry.json — real values
 // this tool still picks up and lets you edit rather than hiding, since a
 // key genuinely being set (the only way one gets here at all, see
@@ -101,29 +106,30 @@ export function renderLeafRow(leaf: LeafColor): string {
     })
     .join('\n    ')
   const transparencyHint = leaf.needsTransparency
-    ? ` <span class="hint-transparency" title="${escapeHtml(TRANSPARENCY_HINT)}">ⓘ</span>`
+    ? ` <span class="hint transparent" title="${escapeHtml(TRANSPARENCY_HINT)}">ⓘ</span>`
     : ''
   const deprecationHint =
     leaf.deprecationMessage === undefined
       ? ''
-      : ` <span class="hint-deprecation" title="${escapeHtml(leaf.deprecationMessage)}">⚠</span>`
+      : ` <span class="hint deprecation" title="${escapeHtml(leaf.deprecationMessage)}">⚠</span>`
   const nonStandardHint =
     leaf.isNonStandard === true
-      ? ` <span class="hint-non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
+      ? ` <span class="hint non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
       : ''
   // Always wrapped (even with no description to show) so the name has a
   // stable element to hang the condensed-font styling on; the help cursor
   // itself stays conditional on an actual title via page.css's
-  // .leaf-name[title] rule, so a description-less name doesn't imply a
-  // tooltip that isn't there.
+  // .entry-name.leaf[title] rule, so a description-less name doesn't
+  // imply a tooltip that isn't there.
   const descriptionAttr =
     leaf.description === undefined
       ? ''
       : ` title="${escapeHtml(leaf.description)}"`
-  const leafName = `<span class="leaf-name"${descriptionAttr}>${escapedKey}:</span>`
+  const leafName = `<span class="entry-name leaf"${descriptionAttr}>${escapedKey}:</span>`
   return `<li${liClass}>
   <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}
   <input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="9" spellcheck="false" placeholder="rrggbbaa" />
+  <span class="hint hash" title="${escapeHtml(HASH_OPTIONAL_HINT)}">[#]</span>
   <span class="sliders">
     ${sliders}
   </span>

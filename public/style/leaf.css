@@ -1,0 +1,131 @@
+/* Leaves list: name, swatch, hex input, hints */
+/**
+ * Not .entry-name.branch[cursor: inherit] — cursor is an inherited
+ * property, and a branch name span's ancestor <summary> already carries
+ * .clickable's cursor: pointer, so it inherits that for free with no
+ * rule of its own needed. Only the leaf case needs an explicit rule,
+ * since nothing upstream of a leaf name already sets cursor: help.
+ * [title] keeps it scoped to leaves that actually have a description —
+ * a description-less name shouldn't imply a tooltip that isn't there.
+ */
+.entry-name.leaf[title] {
+  cursor: help;
+}
+.entry.leaf {
+  padding-left: var(--padding-left--base);
+}
+.hint.deprecation {
+  color: var(--warning-color);
+}
+.hint.hash {
+  color: var(--muted-foreground);
+}
+.hint.transparent {
+  color: var(--muted-foreground);
+}
+.rgb-input {
+  --rgb-input-padding-horizontal: 0.3em;
+  --rgb-input-padding-vertical: 0.1em;
+  background-color: var(--vscode-input-background);
+  border-color: var(--vscode-input-border, var(--widget-border));
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  color: var(--vscode-input-foreground);
+  font-family: var(--vscode-editor-font-family, monospace);
+  padding-bottom: var(--rgb-input-padding-vertical);
+  padding-left: var(--rgb-input-padding-horizontal);
+  padding-right: var(--rgb-input-padding-horizontal);
+  padding-top: var(--rgb-input-padding-vertical);
+  text-transform: lowercase;
+  width: 5.5em;
+}
+.rgb-input.invalid {
+  border-color: var(
+    --vscode-inputValidation-errorBorder,
+    oklch(64.9% 0.202 24.7 / 1)
+  );
+}
+.rgb-input.shake {
+  animation-duration: 0.3s;
+  animation-name: rgbInputShake;
+}
+.rgb-input::placeholder {
+  color: var(--vscode-input-placeholderForeground, var(--muted-foreground));
+}
+.swatch {
+  /**
+   * A single theme-colored border can vanish against a same-luminance fill
+   * (a black swatch on a dark theme's near-black editor background is the
+   * worst case) — stacking a light ring just inside a dark ring means at
+   * least one of the two always contrasts against whatever's behind it,
+   * regardless of fill color or theme.
+   */
+  border-color: var(--widget-border);
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  box-shadow:
+    0 0 0 var(--base-unit) oklch(100% 0 0 / 0.5),
+    0 0 0 calc(var(--base-unit) * 2) oklch(0% 0 0 / 0.6);
+  display: inline-block;
+  height: var(--swatch-size);
+  margin-right: var(--swatch-gap);
+  vertical-align: middle;
+  width: var(--swatch-size);
+}
+/* Leaves list: R/G/B/A sliders */
+.slider {
+  width: 4em;
+}
+.slider.r {
+  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+}
+.slider.g {
+  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+}
+.slider.b {
+  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+}
+.slider.a {
+  accent-color: var(--muted-foreground);
+}
+.sliders {
+  --gap: 0.5em;
+  column-gap: var(--gap);
+  display: none;
+  margin-left: 0.5em;
+  row-gap: var(--gap);
+}
+.sliders label {
+  --gap: 0.2em;
+  align-items: center;
+  color: var(--muted-foreground);
+  column-gap: var(--gap);
+  display: inline-flex;
+  font-size: 0.75em;
+  row-gap: var(--gap);
+}
+li:focus-within > .sliders {
+  display: inline-flex;
+}
+/* Animations */
+@keyframes rgbInputShake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-3px);
+  }
+  40%,
+  60% {
+    transform: translateX(3px);
+  }
+}

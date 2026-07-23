@@ -1,10 +1,10 @@
-export interface LeafEditedMessage {
+interface LeafEditedMessage {
   command: 'leafEdited'
   fullKey: string
   hex: string
 }
 
-export interface LeafRemovedMessage {
+interface LeafRemovedMessage {
   command: 'leafRemoved'
   fullKey: string
 }

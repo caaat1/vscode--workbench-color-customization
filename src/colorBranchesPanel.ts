@@ -12,7 +12,7 @@ import {
   withRemovedLeaf,
   withUpdatedLeafColor,
 } from './colorData.js'
-import { isWebviewMessage } from './webviewMessages.js'
+import { isWebviewMessage } from './webviewMessage.js'
 import { renderColorEditorHtml } from './webviewRender.js'
 
 const HEX_PATTERN = /^[0-9a-f]{8}$/i
@@ -23,13 +23,17 @@ const HEX_PATTERN = /^[0-9a-f]{8}$/i
 // gets its own nonce'd <link>). Order only matters between files whose
 // selectors tie in specificity (see page.css's own .letter-group > ul vs
 // .branch-details > ul comment for what that looks like going wrong);
-// veil.css, serviceArea.css, and cover.css don't share any selector with
-// page.css or each other, so their position in this list is free.
+// veil.css, serviceArea.css, cover.css, and leaf.css don't share any
+// selector with page.css or each other — leaf.css's .entry.leaf and
+// .hint.deprecation/.hint.transparent extend page.css's .entry and .hint
+// with more specificity, not compete with them — so position in this list
+// is free.
 const STYLE_FILE_NAMES = [
   'style/page.css',
   'style/veil.css',
   'style/serviceArea.css',
   'style/cover.css',
+  'style/leaf.css',
 ]
 
 let colorBranchesPanel: vscode.WebviewPanel | undefined

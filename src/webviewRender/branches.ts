@@ -54,11 +54,11 @@ function renderBranchNode(
     : 'clickable entry branch unset'
   const nonStandardHint =
     hasNonStandard === true
-      ? ` <span class="hint-non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
+      ? ` <span class="hint non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
       : ''
   const childHtml = renderNodeList(source, registry, [...path, segment])
   return `<li><details class="branch-details">
-<summary class="${summaryClass}"><span class="branch-name">${escaped}</span>${nonStandardHint}</summary>
+<summary class="${summaryClass}"><span class="entry-name branch">${escaped}</span>${nonStandardHint}</summary>
 <ul>
 ${childHtml}
 </ul>

@@ -63,6 +63,28 @@ ul {
   padding-right: 0;
   padding-top: var(--li-padding-vertical);
 }
+/**
+ * Each name here is a real font with its own condensed face, not a
+ * generic family font-stretch: condensed can only narrow if the active
+ * font actually has one — so this list is deliberately per-platform, not
+ * a single guess: Bahnschrift ships with Windows 10+ (a genuine variable
+ * font with a width axis); Liberation Sans Narrow and DejaVu Sans
+ * Condensed are as close to guaranteed as Linux gets (liberation-fonts is
+ * Fedora/RHEL's default and a near-universal Debian/Ubuntu dependency via
+ * LibreOffice; DejaVu is the closest thing Linux has to a universal
+ * default sans-serif). Roboto Condensed and Arial Narrow are included for
+ * whichever platform happens to have them installed, but neither is a
+ * safe bet anywhere on its own. Falls back to the ordinary
+ * --vscode-font-family (unaffected by font-stretch, since it has no
+ * condensed face) wherever none of these are installed, so this never
+ * breaks, only sometimes doesn't narrow.
+ */
+.entry-name {
+  font-family:
+    Bahnschrift, 'Liberation Sans Narrow', 'DejaVu Sans Condensed',
+    'Roboto Condensed', 'Arial Narrow', var(--vscode-font-family);
+  font-stretch: condensed;
+}
 .entry.unset {
   opacity: 0.5;
 }
@@ -94,6 +116,7 @@ ul {
 }
 .branch-details > summary::before {
   --branch-marker-half-height: 0.3em;
+  --transform: translate(-50%, -50%);
   border-bottom-color: transparent;
   border-bottom-style: solid;
   border-bottom-width: var(--branch-marker-half-height);
@@ -110,7 +133,7 @@ ul {
   left: var(--padding-left--base);
   position: absolute;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: var(--transform);
   transition-duration: 0.1s;
   transition-property: transform;
   transition-timing-function: ease-out;
@@ -119,7 +142,7 @@ ul {
   display: none;
 }
 .branch-details[open] > summary::before {
-  transform: translate(-50%, -50%) rotate(90deg);
+  transform: var(--transform) rotate(90deg);
 }
 /**
  * Each recursion level compounds this on top of its parent's own margin,
@@ -148,6 +171,17 @@ ul {
   color: var(--muted-foreground);
   font-size: smaller;
 }
+/**
+ * The one warning banner this tool shows, rendered as a <p> right above
+ * the heading (see webviewRender/branches.ts's warningHtml). Only appears
+ * when getUserOnlyWarning() in colorBranchesPanel.ts fires — live data
+ * source, with workbench.colorCustomizations currently set at User scope
+ * only. live mode can only write the Workspace-scope settings file (see
+ * this project's own CLAUDE.md on the `live` data source), so editing
+ * there would create a new Workspace-scope override shadowing the real
+ * User-scope value instead of changing it — this banner is the only
+ * warning the user gets before that happens.
+ */
 .warning {
   --warning-padding-horizontal: 0.75em;
   --warning-padding-vertical: 0.5em;
@@ -224,156 +258,10 @@ ul {
   margin-right: var(--margin);
   margin-top: var(--margin);
 }
-/* Leaves list: swatch, hex input, hints */
+/* Hints: shared base, plus modifiers used by both branches and leaves */
 .hint {
   cursor: help;
 }
-.hint.deprecation {
-  color: var(--warning-color);
-}
 .hint.non-standard {
   color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
-}
-.hint.transparent {
-  color: var(--muted-foreground);
-}
-.hint-deprecation {
-  color: var(--warning-color);
-  cursor: help;
-}
-.hint-non-standard {
-  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
-  cursor: help;
-}
-.hint-transparency {
-  color: var(--muted-foreground);
-  cursor: help;
-}
-.entry.leaf {
-  padding-left: var(--padding-left--base);
-}
-/**
- * Bahnschrift ships with Windows 10+ as a real variable font with a width
- * axis, so font-stretch: condensed here renders an actually narrower
- * letterform rather than just shrinking the size — Roboto Condensed and
- * Arial Narrow are the same idea on the platforms that happen to have
- * them. Falls back to the ordinary --vscode-font-family (unaffected by
- * font-stretch, since it has no condensed face) wherever none of the
- * three are installed, so this never breaks, only sometimes doesn't
- * narrow.
- */
-.branch-name,
-.leaf-name {
-  font-family:
-    Bahnschrift, 'Roboto Condensed', 'Arial Narrow', var(--vscode-font-family);
-  font-stretch: condensed;
-}
-.leaf-name[title] {
-  cursor: help;
-}
-.rgb-input {
-  --rgb-input-padding-horizontal: 0.3em;
-  --rgb-input-padding-vertical: 0.1em;
-  background-color: var(--vscode-input-background);
-  border-color: var(--vscode-input-border, var(--widget-border));
-  border-radius: var(--border-radius);
-  border-style: solid;
-  border-width: var(--border-width);
-  color: var(--vscode-input-foreground);
-  font-family: var(--vscode-editor-font-family, monospace);
-  padding-bottom: var(--rgb-input-padding-vertical);
-  padding-left: var(--rgb-input-padding-horizontal);
-  padding-right: var(--rgb-input-padding-horizontal);
-  padding-top: var(--rgb-input-padding-vertical);
-  text-transform: lowercase;
-  width: 5.5em;
-}
-.rgb-input.invalid {
-  border-color: var(
-    --vscode-inputValidation-errorBorder,
-    oklch(64.9% 0.202 24.7 / 1)
-  );
-}
-.rgb-input.shake {
-  animation-duration: 0.3s;
-  animation-name: rgbInputShake;
-}
-.rgb-input::placeholder {
-  color: var(--vscode-input-placeholderForeground, var(--muted-foreground));
-}
-.swatch {
-  /**
-   * A single theme-colored border can vanish against a same-luminance fill
-   * (a black swatch on a dark theme's near-black editor background is the
-   * worst case) — stacking a light ring just inside a dark ring means at
-   * least one of the two always contrasts against whatever's behind it,
-   * regardless of fill color or theme.
-   */
-  border-color: var(--widget-border);
-  border-radius: var(--border-radius);
-  border-style: solid;
-  border-width: var(--border-width);
-  box-shadow:
-    0 0 0 var(--base-unit) oklch(100% 0 0 / 0.5),
-    0 0 0 calc(var(--base-unit) * 2) oklch(0% 0 0 / 0.6);
-  display: inline-block;
-  height: var(--swatch-size);
-  margin-right: var(--swatch-gap);
-  vertical-align: middle;
-  width: var(--swatch-size);
-}
-/* Leaves list: R/G/B/A sliders */
-li:focus-within > .sliders {
-  display: inline-flex;
-}
-.sliders {
-  --gap: 0.5em;
-  column-gap: var(--gap);
-  display: none;
-  margin-left: 0.5em;
-  row-gap: var(--gap);
-}
-.sliders label {
-  --gap: 0.2em;
-  align-items: center;
-  color: var(--muted-foreground);
-  column-gap: var(--gap);
-  display: inline-flex;
-  font-size: 0.75em;
-  row-gap: var(--gap);
-}
-.slider {
-  width: 4em;
-}
-.slider.r {
-  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
-}
-.slider.g {
-  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
-}
-.slider.b {
-  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
-}
-.slider.a {
-  accent-color: var(--muted-foreground);
-}
-/* Animations */
-@keyframes rgbInputShake {
-  10%,
-  90% {
-    transform: translateX(-1px);
-  }
-  20%,
-  80% {
-    transform: translateX(2px);
-  }
-  30%,
-  50%,
-  70% {
-    transform: translateX(-3px);
-  }
-  40%,
-  60% {
-    transform: translateX(3px);
-  }
 }
