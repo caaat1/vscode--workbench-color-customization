@@ -18,6 +18,11 @@ import { renderTierHtml } from './webviewRender.js'
 
 const HEX_PATTERN = /^[0-9a-f]{8}$/i
 
+// One entry per stylesheet file to link into the page — split page.css into
+// more files here later and this is the only line that needs to change (see
+// webviewRender/page.ts's renderPage: each gets its own nonce'd <link>).
+const STYLE_FILE_NAMES = ['page.css']
+
 let colorBranchesPanel: vscode.WebviewPanel | undefined
 let currentColorSource: unknown
 let currentColorRegistry: ColorRegistry = {}
@@ -50,43 +55,45 @@ function getPublicResourceUri(
     .toString()
 }
 
-// Every tier can mix branch buttons and inline leaf rows (see
-// getTierContents), so both view scripts are always loaded together
-// regardless of how deep currentPath is — there's no longer a "root page"
-// vs "leaves page" script split.
+/**
+ * Every tier can mix branch buttons and inline leaf rows (see
+ * getTierContents), so both view scripts are always loaded together
+ * regardless of how deep currentPath is — there's no longer a "root page"
+ * vs "leaves page" script split.
+ */
 function renderCurrentTier(context: vscode.ExtensionContext): void {
   if (colorBranchesPanel === undefined) {
     return
   }
+  const webview = colorBranchesPanel.webview
   const branchesScriptSrc = getPublicResourceUri(
     context,
-    colorBranchesPanel.webview,
+    webview,
     'branchesView.js'
   )
   const leavesScriptSrc = getPublicResourceUri(
     context,
-    colorBranchesPanel.webview,
+    webview,
     'leavesView.js'
   )
-  const styleSrc = getPublicResourceUri(
-    context,
-    colorBranchesPanel.webview,
-    'page.css'
+  const veilScriptSrc = getPublicResourceUri(context, webview, 'veil.js')
+  const styleSrcs = STYLE_FILE_NAMES.map((name): string =>
+    getPublicResourceUri(context, webview, name)
   )
   const { branches, leaves } = getTierContents(
     currentColorSource,
     currentColorRegistry,
     currentPath
   )
-  colorBranchesPanel.webview.html = renderTierHtml(
+  webview.html = renderTierHtml(
     currentPath,
     branches,
     leaves,
     countLeaves(currentColorRegistry),
     getCommitMode(),
     getImmediateDebounceMs(),
-    [branchesScriptSrc, leavesScriptSrc],
-    styleSrc,
+    [branchesScriptSrc, leavesScriptSrc, veilScriptSrc],
+    styleSrcs,
     currentPath.length === 0 ? getUserOnlyWarning() : undefined
   )
 }

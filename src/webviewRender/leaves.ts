@@ -25,12 +25,24 @@ const GENERIC_TRANSPARENT_ALPHA = '80'
 const TRANSPARENCY_HINT =
   'This color must be transparent or it will obscure content'
 
-// The alpha byte to assume for this leaf whenever no explicit alpha has been
-// typed or set: VS Code's own real default where it was mineable, else a
-// generic middle value for any other transparency-required leaf, else fully
-// opaque. Drives both the sliders' pre-interaction position (for an unset
-// leaf) and the client's own bare-6-digit-hex completion (see
-// data-unset-alpha in the markup below).
+// Shown on any leaf/branch not in media/colorRegistry.json — real values
+// this tool still picks up and lets you edit rather than hiding, since a
+// key genuinely being set (the only way one gets here at all, see
+// getTierContents) could be a color contributed by some other installed
+// extension, a real VS Code color newer than this registry's own last
+// mining pass, or a typo. Exported so branches.ts's renderBranchItem can
+// show the identical wording on ancestor branch buttons.
+export const NON_STANDARD_HINT =
+  "Not in this tool's known color registry — could be from an installed extension, a newer VS Code version, or a typo"
+
+/**
+ * The alpha byte to assume for this leaf whenever no explicit alpha has
+ * been typed or set: VS Code's own real default where it was mineable,
+ * else a generic middle value for any other transparency-required leaf,
+ * else fully opaque. Drives both the sliders' pre-interaction position
+ * (for an unset leaf) and the client's own bare-6-digit-hex completion
+ * (see data-unset-alpha in the markup below).
+ */
 function unsetAlphaFor(leaf: LeafColor): string {
   if (!leaf.needsTransparency) {
     return OPAQUE_ALPHA
@@ -74,7 +86,9 @@ export function renderLeafRow(leaf: LeafColor): string {
   const escapedFullKey = escapeHtml(leaf.fullKey)
   const escapedKey = escapeHtml(leaf.key)
   const escapedHex = escapeHtml(leaf.rgb + leaf.alpha)
-  const liClass = leaf.isSet ? ' class="leaf"' : ' class="leaf unset"'
+  const liClass = leaf.isSet
+    ? ' class="entry leaf"'
+    : ' class="entry leaf unset"'
   const swatchStyle = leaf.isSet
     ? ` style="background-color: #${escapedHex};"`
     : ''
@@ -93,12 +107,16 @@ export function renderLeafRow(leaf: LeafColor): string {
     leaf.deprecationMessage === undefined
       ? ''
       : ` <span class="deprecation-hint" title="${escapeHtml(leaf.deprecationMessage)}">⚠</span>`
+  const nonStandardHint =
+    leaf.isNonStandard === true
+      ? ` <span class="non-standard-hint" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
+      : ''
   const leafName =
     leaf.description === undefined
       ? `${escapedKey}:`
       : `<span class="leaf-name" title="${escapeHtml(leaf.description)}">${escapedKey}:</span>`
   return `<li${liClass}>
-  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}
+  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}
   <input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="8" spellcheck="false" />
   <span class="sliders">
     ${sliders}

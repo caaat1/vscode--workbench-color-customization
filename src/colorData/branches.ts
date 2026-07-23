@@ -8,6 +8,7 @@ export interface LeafColor {
   alpha: string
   isSet: boolean
   needsTransparency: boolean
+  isNonStandard: boolean
   defaultAlpha?: string
   description?: string
   deprecationMessage?: string
@@ -16,6 +17,7 @@ export interface LeafColor {
 export interface TierBranch {
   segment: string
   isSet: boolean
+  hasNonStandard: boolean
 }
 
 export interface TierContents {
@@ -66,6 +68,14 @@ function sourceFullKeys(source: unknown): Map<string, string> {
  * (the same treatment `(base)` properties always got at the root, now
  * general to any depth); a key with more segments beyond this point groups
  * by its next segment into a branch button leading one tier deeper.
+ *
+ * A key `source` actually has a value for but `registry` has never heard of
+ * is still picked up and rendered (never silently dropped) — the only way
+ * a settings-editing tool can also manage properties it doesn't recognize,
+ * e.g. a color contributed by some other installed extension, or a real
+ * VS Code color newer than this registry's own last mining pass. Flagged
+ * via `isNonStandard`/`hasNonStandard` rather than hidden, and bubbled up
+ * to every ancestor branch the same way `isSet` already is.
  */
 export function getTierContents(
   source: unknown,
@@ -81,6 +91,7 @@ export function getTierContents(
   )
 
   const branchIsSet = new Map<string, boolean>()
+  const branchHasNonStandard = new Map<string, boolean>()
   const leafKeys: string[] = []
   for (const fullKey of relevantKeys) {
     const rest = fullKey.slice(prefix.length)
@@ -92,17 +103,29 @@ export function getTierContents(
     const segment = rest.slice(0, dotIndex)
     const isSet = values.has(fullKey) || (branchIsSet.get(segment) ?? false)
     branchIsSet.set(segment, isSet)
+    // A key the registry has never heard of can only have gotten this far
+    // via `values` (an actual set customization) — never synthesized out of
+    // thin air — so this bubbles the same way `isSet` does: true for this
+    // segment the moment any descendant key, at any depth, isn't in `meta`.
+    const hasNonStandard =
+      !meta.has(fullKey) || (branchHasNonStandard.get(segment) ?? false)
+    branchHasNonStandard.set(segment, hasNonStandard)
   }
 
   const branches = [...branchIsSet.entries()]
     .sort(([a], [b]): number => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([segment, isSet]): TierBranch => ({ segment, isSet }))
+    .map(([segment, isSet]): TierBranch => ({
+      segment,
+      isSet,
+      hasNonStandard: branchHasNonStandard.get(segment) ?? false,
+    }))
 
   const leaves = leafKeys.sort().map((fullKey): LeafColor => {
     const key = fullKey.slice(prefix.length)
     const hex = values.get(fullKey)
     const leafMeta = meta.get(fullKey)
     const needsTransparency = leafMeta?.needsTransparency ?? false
+    const isNonStandard = leafMeta === undefined
     // exactOptionalPropertyTypes forbids assigning `undefined` to an
     // optional field directly — spread each in only when it's really there.
     const defaultAlpha =
@@ -125,6 +148,7 @@ export function getTierContents(
           alpha: '',
           isSet: false,
           needsTransparency,
+          isNonStandard,
           ...defaultAlpha,
           ...description,
           ...deprecation,
@@ -134,6 +158,7 @@ export function getTierContents(
           fullKey,
           isSet: true,
           needsTransparency,
+          isNonStandard,
           ...defaultAlpha,
           ...description,
           ...deprecation,

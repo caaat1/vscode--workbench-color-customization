@@ -1,19 +1,33 @@
 import type { CommitMode, LeafColor, TierBranch } from '../colorData.js'
 
-import { describeCommitMode, renderLeafRow } from './leaves.js'
+import {
+  NON_STANDARD_HINT,
+  describeCommitMode,
+  renderLeafRow,
+} from './leaves.js'
 import { escapeHtml, renderPage } from './page.js'
 
-const BREADCRUMB_SEPARATOR = ' › '
+const BREADCRUMB_SEPARATOR = '.'
 
 interface SortableEntry {
   sortKey: string
   html: string
 }
 
-function renderBranchItem({ segment, isSet }: TierBranch): string {
+function renderBranchItem({
+  segment,
+  isSet,
+  hasNonStandard,
+}: TierBranch): string {
   const escaped = escapeHtml(segment)
-  const liClass = isSet ? 'clickable branch' : 'clickable branch unset'
-  return `<li class="${liClass}" data-segment="${escaped}" tabindex="0" role="button">${escaped}</li>`
+  const liClass = isSet
+    ? 'clickable entry branch'
+    : 'clickable entry branch unset'
+  const nonStandardHint =
+    hasNonStandard === true
+      ? ` <span class="non-standard-hint" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
+      : ''
+  return `<li class="${liClass}" data-segment="${escaped}" tabindex="0" role="button">${escaped}${nonStandardHint}</li>`
 }
 
 /**
@@ -78,11 +92,15 @@ export function renderTierHtml(
   commitMode: CommitMode,
   immediateDebounceMs: number,
   scriptSrcs: string[],
-  styleSrc: string,
+  styleSrcs: string | string[],
   warningMessage?: string
 ): string {
   const isRoot = path.length === 0
-  const heading = isRoot ? 'Color Branches' : path.join(BREADCRUMB_SEPARATOR)
+  // Trailing dot signals this heading is a stem, not a complete key — every
+  // entry below it is that stem plus one more dot-joined segment.
+  const heading = isRoot
+    ? 'Color Branches'
+    : `${path.join(BREADCRUMB_SEPARATOR)}${BREADCRUMB_SEPARATOR}`
   const warningHtml =
     warningMessage === undefined
       ? ''
@@ -90,16 +108,29 @@ export function renderTierHtml(
   const backHtml = isRoot
     ? ''
     : '<div id="back" class="clickable" tabindex="0" role="button">&larr; Back</div>\n'
-  const commitModeHtml = isRoot
-    ? ''
-    : `<p><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
+  // Gated on "does this tier have any editable leaf," not on isRoot: the
+  // generalized tier model lets zero-dot base properties render as real
+  // leaf rows right at the root too, and this note describes how editing
+  // any leaf row saves — it's just as relevant there as anywhere deeper.
+  const commitModeHtml =
+    leaves.length === 0
+      ? ''
+      : `<p class="tier-caption"><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
   // branches.length + leaves.length is what the letter groups below actually
   // sum to (leaves render as their own first-tier rows right alongside
   // branch buttons), but "branches" on its own only ever means real
   // branches — spelling out the base-property count here too so the two
-  // figures don't look inconsistent with each other.
+  // figures don't look inconsistent with each other. Both figures already
+  // include any non-standard branch/leaf picked up from source (see
+  // getTierContents) — nonStandardCount is the same set the ❓ hints below
+  // mark, called out here so the union isn't only implicit in the icons.
+  const nonStandardCount =
+    branches.filter((branch): boolean => branch.hasNonStandard).length +
+    leaves.filter((leaf): boolean => leaf.isNonStandard).length
+  const nonStandardNote =
+    nonStandardCount === 0 ? '' : ` (${nonStandardCount} non-standard)`
   const coverageHtml = isRoot
-    ? `<p class="coverage-count">${branches.length} branches + ${leaves.length} base properties, ${leafCount} properties covered</p>\n`
+    ? `<p class="tier-caption">${branches.length} branches + ${leaves.length} base properties${nonStandardNote}, ${leafCount} properties covered</p>\n`
     : ''
   const entries = toEntries(branches, leaves)
   const listHtml =
@@ -123,7 +154,8 @@ ${items}
 ${entries.map((entry): string => entry.html).join('\n')}
 </ul>`
   const content = `${warningHtml}${backHtml}<h2>${escapeHtml(heading)}</h2>
-${commitModeHtml}${listHtml}`
+${listHtml}
+${commitModeHtml}`
   // Placeholders only — search is a separate end-to-end feature still to
   // come, and the settings menu's contents haven't been decided yet. Both
   // controls stay disabled until there's real behavior to wire up; the
@@ -140,5 +172,5 @@ ${commitModeHtml}${listHtml}`
 ${content}
 </div>
 ${serviceAreaHtml}`
-  return renderPage(heading, body, scriptSrcs, styleSrc)
+  return renderPage(heading, body, scriptSrcs, styleSrcs)
 }

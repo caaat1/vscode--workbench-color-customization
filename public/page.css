@@ -3,7 +3,6 @@
   --border-radius: calc(var(--base-unit) * 2);
   --border-width: calc(var(--base-unit) * 1);
   --muted-foreground: var(--vscode-descriptionForeground, oklch(68.3% 0 0 / 1));
-  /* --padding-left--base: 4em; */
   --swatch-gap: 0.5em;
   --swatch-size: calc(var(--base-unit) * 14);
   --warning-color: var(
@@ -29,6 +28,27 @@ ul {
   padding-right: 0;
   padding-top: 0;
 }
+/* Loading veil: blocks interaction until scripts finish wiring listeners */
+.loading-veil {
+  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  inset: 0;
+  opacity: 1;
+  pointer-events: auto;
+  position: fixed;
+  transition: opacity 0.15s ease-out;
+  z-index: 1000;
+}
+.loading-veil.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+/**
+ * .branch and .leaf share this same base look — a single ".entry" rule
+ * plus a ".entry.branch" / ".entry.leaf" modifier for the one property that
+ * actually differs between them (padding-left), rather than two fully
+ * duplicated rules. Either modifier can still gain more overrides later
+ * without touching the other or this shared base.
+ */
 .entry {
   --li-padding-vertical: 0.25em;
   --padding-left--base: 4em;
@@ -40,6 +60,15 @@ ul {
   padding-top: var(--li-padding-vertical);
 }
 .entry.branch {
+  /**
+   * Matches exactly where a leaf's own name starts: base padding, then
+   * the swatch's width, then the swatch's own border on both sides (it's
+   * content-box, so border adds to its footprint rather than eating into
+   * it), then --swatch-gap (the same custom property .swatch uses for its
+   * own margin-right, so the two can never drift apart) before its name
+   * text begins. The swatch's box-shadow ring doesn't count here —
+   * box-shadow is paint only, it never occupies layout space.
+   */
   padding-left: calc(
     var(--padding-left--base) + var(--swatch-size) + var(--border-width) * 2 +
       var(--swatch-gap)
@@ -48,28 +77,6 @@ ul {
 .entry.leaf {
   padding-left: var(--padding-left--base);
 }
-/* .branch and .leaf start out identical on purpose — split into their own
-  selectors (rather than one shared "li") specifically so each can diverge
-  independently later without the other having to change too. */
-.branch {
-  --li-padding-vertical: 0.25em;
-  border-bottom-color: var(--widget-border);
-  border-bottom-style: solid;
-  border-bottom-width: var(--border-width);
-  padding-bottom: var(--li-padding-vertical);
-  /* Matches exactly where a leaf's own name starts: 4em base padding, then
-    the swatch's width, then the swatch's own border on both sides (it's
-    content-box, so border adds to its footprint rather than eating into
-    it), then --swatch-gap (the same custom property .swatch uses for its
-    own margin-right, so the two can never drift apart) before its name
-    text begins. The swatch's box-shadow ring doesn't count here —
-    box-shadow is paint only, it never occupies layout space. */
-  padding-left: calc(
-    4em + var(--swatch-size) + var(--border-width) * 2 + var(--swatch-gap)
-  );
-  padding-right: 0;
-  padding-top: var(--li-padding-vertical);
-}
 .clickable {
   cursor: pointer;
 }
@@ -77,16 +84,6 @@ ul {
 .clickable:hover {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
-}
-.leaf {
-  --li-padding-vertical: 0.25em;
-  border-bottom-color: var(--widget-border);
-  border-bottom-style: solid;
-  border-bottom-width: var(--border-width);
-  padding-bottom: var(--li-padding-vertical);
-  padding-left: 4em;
-  padding-right: 0;
-  padding-top: var(--li-padding-vertical);
 }
 .warning {
   --warning-padding-horizontal: 0.75em;
@@ -104,11 +101,18 @@ ul {
   padding-right: var(--warning-padding-horizontal);
   padding-top: var(--warning-padding-vertical);
 }
-/* Branches list: letter groups + collapse-all */
-.coverage-count {
+/**
+ * Muted, smaller caption shared by any page-level meta text that isn't
+ * part of the property tree itself — the root tier's branch/leaf coverage
+ * count and the commitMode explainer (any tier with at least one leaf) both
+ * use this, so they read as the same "aside" register rather than each
+ * inventing their own styling.
+ */
+.tier-caption {
   color: var(--muted-foreground);
   font-size: smaller;
 }
+/* Branches list: letter groups + collapse-all */
 #collapse-all {
   --collapse-all-padding-horizontal: 0.6em;
   --collapse-all-padding-vertical: 0.2em;
@@ -119,7 +123,7 @@ ul {
   border-width: var(--border-width);
   color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
   cursor: pointer;
-  font-size: 0.8em;
+  font-size: smaller;
   margin-bottom: 0.5em;
   padding-bottom: var(--collapse-all-padding-vertical);
   padding-left: var(--collapse-all-padding-horizontal);
@@ -137,7 +141,7 @@ ul {
 .letter-group summary {
   --letter-group-summary-padding-vertical: 0.25em;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: bolder;
   padding-bottom: var(--letter-group-summary-padding-vertical);
   padding-left: 0;
   padding-right: 0;
@@ -150,7 +154,7 @@ ul {
 }
 .letter-group .count {
   color: var(--muted-foreground);
-  font-weight: 400;
+  font-weight: normal;
 }
 .letter-group ul {
   margin-bottom: 0.5em;
@@ -205,7 +209,7 @@ ul {
   background-color: transparent;
   border-style: none;
   color: var(--vscode-foreground);
-  font-size: 1.2em;
+  font-size: larger;
   padding-bottom: 0;
   padding-left: 0;
   padding-right: 0;
@@ -220,6 +224,10 @@ li.unset {
 }
 .deprecation-hint {
   color: var(--warning-color);
+  cursor: help;
+}
+.non-standard-hint {
+  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
   cursor: help;
 }
 .leaf-name {
@@ -253,11 +261,13 @@ li.unset {
   animation-name: rgbInputShake;
 }
 .swatch {
-  /* A single theme-colored border can vanish against a same-luminance fill
-    (a black swatch on a dark theme's near-black editor background is the
-    worst case) — stacking a light ring just inside a dark ring means at
-    least one of the two always contrasts against whatever's behind it,
-    regardless of fill color or theme. */
+  /**
+   * A single theme-colored border can vanish against a same-luminance fill
+   * (a black swatch on a dark theme's near-black editor background is the
+   * worst case) — stacking a light ring just inside a dark ring means at
+   * least one of the two always contrasts against whatever's behind it,
+   * regardless of fill color or theme.
+   */
   border-color: var(--widget-border);
   border-radius: var(--border-radius);
   border-style: solid;

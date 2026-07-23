@@ -6,8 +6,10 @@ const RGB_LENGTH = 6
 const RGB_SHORTHAND_LENGTH = 3
 const SHORTHAND_DIGIT_REPEAT = 2 // each shorthand digit expands to two identical hex digits
 
-// CSS-style shorthand expansion: each digit stands for itself twice, e.g.
-// 'f' -> 'ff', so '#abc' means the same color as '#aabbcc'.
+/**
+ * CSS-style shorthand expansion: each digit stands for itself twice, e.g.
+ * 'f' -> 'ff', so '#abc' means the same color as '#aabbcc'.
+ */
 function expandShorthandDigits(digits: string): string {
   return [...digits]
     .map((digit): string => digit.repeat(SHORTHAND_DIGIT_REPEAT))
