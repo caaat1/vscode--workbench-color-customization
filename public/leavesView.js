@@ -1,29 +1,12 @@
-// Every tier page also loads branchesView.js, and acquireVsCodeApi() throws
-// if called more than once per webview — whichever of the two scripts runs
-// first wins the real call, the other reuses it via window. Named
-// `vscodeApi` here rather than `vscode` (branchesView.js's own name for the
-// same object) deliberately: two classic <script> tags on the same page
-// redeclaring the identical top-level const/let throws a SyntaxError that
-// silently kills whichever script runs second, with no visible error at
-// all — this is exactly what was breaking every interaction in this file
-// (Back included) once both scripts started always loading together.
+// This page also loads branchesView.js and veil.js as separate classic
+// <script> tags sharing one top-level lexical scope — redeclaring the
+// identical top-level const/let in more than one of them throws a
+// SyntaxError that silently kills whichever runs second, with no visible
+// error at all (this is what broke every interaction in this file, Back
+// included, back when branchesView.js also called acquireVsCodeApi() under
+// the same `vscode` name). Named `vscodeApi` here to stay clear of that
+// namespace regardless of what any sibling script declares.
 const vscodeApi = window.vscode ?? (window.vscode = acquireVsCodeApi())
-
-// #back only exists below the root tier (where there's nowhere to go back
-// to). No Alt+Left shortcut here (yet) — it collided with VS Code's own
-// "Navigate Back" keybinding badly enough to wedge the command palette, so
-// keyboard support for Back is click/Enter/Space on the element itself
-// only, until a chord that doesn't collide is found.
-const back = document.getElementById('back')
-if (back) {
-  const goBack = () => vscodeApi.postMessage({ command: 'backClicked' })
-  back.addEventListener('click', goBack)
-  back.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      goBack()
-    }
-  })
-}
 
 const colorEditor = document.getElementById('color-editor')
 const commitMode = colorEditor.dataset.commitMode

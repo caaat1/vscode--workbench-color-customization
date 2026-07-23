@@ -30,8 +30,8 @@ const TRANSPARENCY_HINT =
 // key genuinely being set (the only way one gets here at all, see
 // getTierContents) could be a color contributed by some other installed
 // extension, a real VS Code color newer than this registry's own last
-// mining pass, or a typo. Exported so branches.ts's renderBranchItem can
-// show the identical wording on ancestor branch buttons.
+// mining pass, or a typo. Exported so branches.ts's renderBranchNode can
+// show the identical wording on ancestor branch entries.
 export const NON_STANDARD_HINT =
   "Not in this tool's known color registry — could be from an installed extension, a newer VS Code version, or a typo"
 

@@ -6,7 +6,6 @@ import {
   getCommitMode,
   getDataSourceMode,
   getImmediateDebounceMs,
-  getTierContents,
   loadColorData,
   loadColorRegistry,
   saveColorData,
@@ -14,7 +13,7 @@ import {
   withUpdatedLeafColor,
 } from './colorData.js'
 import { isWebviewMessage } from './webviewMessages.js'
-import { renderTierHtml } from './webviewRender.js'
+import { renderColorEditorHtml } from './webviewRender.js'
 
 const HEX_PATTERN = /^[0-9a-f]{8}$/i
 
@@ -26,7 +25,6 @@ const STYLE_FILE_NAMES = ['page.css']
 let colorBranchesPanel: vscode.WebviewPanel | undefined
 let currentColorSource: unknown
 let currentColorRegistry: ColorRegistry = {}
-let currentPath: string[] = []
 
 function getUserOnlyWarning(): string | undefined {
   if (
@@ -56,12 +54,12 @@ function getPublicResourceUri(
 }
 
 /**
- * Every tier can mix branch buttons and inline leaf rows (see
- * getTierContents), so both view scripts are always loaded together
- * regardless of how deep currentPath is — there's no longer a "root page"
- * vs "leaves page" script split.
+ * Builds the whole property tree in one shot — every branch expands to its
+ * own children inline (see renderColorEditorHtml/getTierContents), so
+ * there's no more per-navigation re-render: this runs exactly once per
+ * panel open (or command re-invocation), not once per click.
  */
-function renderCurrentTier(context: vscode.ExtensionContext): void {
+function renderColorEditor(context: vscode.ExtensionContext): void {
   if (colorBranchesPanel === undefined) {
     return
   }
@@ -80,21 +78,15 @@ function renderCurrentTier(context: vscode.ExtensionContext): void {
   const styleSrcs = STYLE_FILE_NAMES.map((name): string =>
     getPublicResourceUri(context, webview, name)
   )
-  const { branches, leaves } = getTierContents(
+  webview.html = renderColorEditorHtml(
     currentColorSource,
     currentColorRegistry,
-    currentPath
-  )
-  webview.html = renderTierHtml(
-    currentPath,
-    branches,
-    leaves,
     countLeaves(currentColorRegistry),
     getCommitMode(),
     getImmediateDebounceMs(),
     [branchesScriptSrc, leavesScriptSrc, veilScriptSrc],
     styleSrcs,
-    currentPath.length === 0 ? getUserOnlyWarning() : undefined
+    getUserOnlyWarning()
   )
 }
 
@@ -106,16 +98,6 @@ async function handleWebviewMessage(
     return
   }
   switch (message.command) {
-    case 'backClicked': {
-      currentPath = currentPath.slice(0, -1)
-      renderCurrentTier(context)
-      return
-    }
-    case 'nodeClicked': {
-      currentPath = [...currentPath, message.segment]
-      renderCurrentTier(context)
-      return
-    }
     case 'leafEdited': {
       // No re-render: the webview already updated its own swatch/input
       // locally, and regenerating the HTML here would blow away the
@@ -163,7 +145,6 @@ export async function showColorBranches(
   try {
     currentColorSource = await loadColorData(context)
     currentColorRegistry = await loadColorRegistry(context)
-    currentPath = []
     const panelTitle = `Color Branches (${getDataSourceMode()})`
 
     if (colorBranchesPanel !== undefined) {
@@ -189,7 +170,7 @@ export async function showColorBranches(
           handleWebviewMessage(context, message)
       )
     }
-    renderCurrentTier(context)
+    renderColorEditor(context)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     await vscode.window.showErrorMessage(

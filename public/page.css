@@ -2,6 +2,7 @@
   --base-unit: 1px;
   --border-radius: calc(var(--base-unit) * 2);
   --border-width: calc(var(--base-unit) * 1);
+  --branch-indent: 1.5em;
   --muted-foreground: var(--vscode-descriptionForeground, oklch(68.3% 0 0 / 1));
   --swatch-gap: 0.5em;
   --swatch-size: calc(var(--base-unit) * 14);
@@ -35,7 +36,9 @@ ul {
   opacity: 1;
   pointer-events: auto;
   position: fixed;
-  transition: opacity 0.15s ease-out;
+  transition-duration: 0.15s;
+  transition-property: opacity;
+  transition-timing-function: ease-out;
   z-index: 1000;
 }
 .loading-veil.hidden {
@@ -52,6 +55,8 @@ ul {
 .entry {
   --li-padding-vertical: 0.25em;
   --padding-left--base: 4em;
+  --swatch-displacement: var(--border-width) * 2 + var(--swatch-gap) +
+    var(--swatch-size);
   border-bottom-color: var(--widget-border);
   border-bottom-style: solid;
   border-bottom-width: var(--border-width);
@@ -69,13 +74,61 @@ ul {
    * text begins. The swatch's box-shadow ring doesn't count here —
    * box-shadow is paint only, it never occupies layout space.
    */
-  padding-left: calc(
-    var(--padding-left--base) + var(--swatch-size) + var(--border-width) * 2 +
-      var(--swatch-gap)
-  );
+  padding-left: calc(var(--padding-left--base) + var(--swatch-displacement));
 }
 .entry.leaf {
   padding-left: var(--padding-left--base);
+}
+/**
+ * A branch is a native <details>/<summary> — expanding inline to its own
+ * children, never navigating anywhere (see webviewRender/branches.ts). The
+ * browser's own disclosure marker sits flush at the row's own left edge,
+ * ahead of .entry.branch's padding-left above — that padding exists to
+ * align branch text with sibling leaf text past its swatch, so a native
+ * marker there would leave a stray gap. Suppressed here and redrawn as a
+ * custom triangle sitting where a leaf's swatch would be instead, rotating
+ * 90° when open the same way a native marker conventionally would.
+ */
+.branch-details > summary {
+  list-style: none;
+  position: relative;
+}
+.branch-details > summary::-webkit-details-marker {
+  display: none;
+}
+.branch-details > summary::before {
+  --branch-marker-half-height: 0.3em;
+  border-bottom-color: transparent;
+  border-bottom-style: solid;
+  border-bottom-width: var(--branch-marker-half-height);
+  border-left-color: var(--vscode-foreground);
+  border-left-style: solid;
+  border-left-width: 0.4em;
+  border-right-color: transparent;
+  border-right-style: solid;
+  border-right-width: 0;
+  border-top-color: transparent;
+  border-top-style: solid;
+  border-top-width: var(--branch-marker-half-height);
+  content: '';
+  left: var(--padding-left--base);
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition-duration: 0.1s;
+  transition-property: transform;
+  transition-timing-function: ease-out;
+}
+.branch-details[open] > summary::before {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+/**
+ * Each recursion level compounds this on top of its parent's own margin,
+ * through ordinary CSS box nesting — no numeric depth tracked anywhere in
+ * the render code (see renderNodeList/renderBranchNode).
+ */
+.branch-details > ul {
+  margin-left: var(--branch-indent);
 }
 .clickable {
   cursor: pointer;
@@ -140,11 +193,12 @@ ul {
 }
 .letter-group summary {
   --letter-group-summary-padding-vertical: 0.25em;
+  --padding--horizontal: 0;
   cursor: pointer;
   font-weight: bolder;
   padding-bottom: var(--letter-group-summary-padding-vertical);
-  padding-left: 0;
-  padding-right: 0;
+  padding-left: var(--padding--horizontal);
+  padding-right: var(--padding--horizontal);
   padding-top: var(--letter-group-summary-padding-vertical);
 }
 .letter-group summary:focus,
@@ -156,14 +210,16 @@ ul {
   color: var(--muted-foreground);
   font-weight: normal;
 }
-.letter-group ul {
+.letter-group > ul {
+  --margin: 0;
   margin-bottom: 0.5em;
-  margin-left: 0;
-  margin-right: 0;
-  margin-top: 0;
+  margin-left: var(--margin);
+  margin-right: var(--margin);
+  margin-top: var(--margin);
 }
 /* Service area: search + settings, pinned under the letter list */
 .service-area {
+  --padding--vertical: 0.75em;
   align-items: center;
   background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
   border-top-color: var(--widget-border);
@@ -173,8 +229,8 @@ ul {
   column-gap: 0.75em;
   display: flex;
   min-height: 3.5em;
-  padding-bottom: 0.75em;
-  padding-top: 0.75em;
+  padding-bottom: var(--padding--vertical);
+  padding-top: var(--padding--vertical);
   position: sticky;
 }
 .search-wrapper {
@@ -182,16 +238,18 @@ ul {
   position: relative;
 }
 .search-icon {
+  --size: 0.9em;
   color: var(--muted-foreground);
-  height: 0.9em;
+  height: var(--size);
   left: 0.6em;
   pointer-events: none;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 0.9em;
+  width: var(--size);
 }
 .search-input {
+  --padding--vertical: 0.3em;
   background-color: var(--vscode-input-background);
   border-color: var(--vscode-input-border, oklch(0% 0 0 / 0));
   border-radius: var(--border-radius);
@@ -199,27 +257,28 @@ ul {
   border-width: var(--border-width);
   box-sizing: border-box;
   color: var(--vscode-input-foreground);
-  padding-bottom: 0.3em;
+  padding-bottom: var(--padding--vertical);
   padding-left: 2em;
   padding-right: 0.5em;
-  padding-top: 0.3em;
+  padding-top: var(--padding--vertical);
   width: 100%;
 }
 .settings-button {
+  --padding: 0;
   background-color: transparent;
   border-style: none;
   color: var(--vscode-foreground);
   font-size: larger;
-  padding-bottom: 0;
-  padding-left: 0;
-  padding-right: 0;
-  padding-top: 0;
+  padding-bottom: var(--padding);
+  padding-left: var(--padding);
+  padding-right: var(--padding);
+  padding-top: var(--padding);
 }
 .settings-button:not(:disabled) {
   cursor: pointer;
 }
 /* Leaves list: swatch, hex input, unset state */
-li.unset {
+.unset {
   opacity: 0.5;
 }
 .deprecation-hint {
@@ -237,7 +296,7 @@ li.unset {
   --rgb-input-padding-horizontal: 0.3em;
   --rgb-input-padding-vertical: 0.1em;
   background-color: var(--vscode-input-background);
-  border-color: var(--vscode-input-border, oklch(0% 0 0 / 0));
+  border-color: var(--vscode-input-border, var(--widget-border));
   border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);
@@ -286,7 +345,7 @@ li.unset {
   cursor: help;
 }
 /* Leaves list: R/G/B/A sliders */
-li:focus-within .sliders {
+li:focus-within > .sliders {
   display: inline-flex;
 }
 .sliders {

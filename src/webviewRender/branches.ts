@@ -1,4 +1,10 @@
-import type { CommitMode, LeafColor, TierBranch } from '../colorData.js'
+import type {
+  CommitMode,
+  ColorRegistry,
+  LeafColor,
+  TierBranch,
+} from '../colorData.js'
+import { getTierContents } from '../colorData.js'
 
 import {
   NON_STANDARD_HINT,
@@ -7,43 +13,75 @@ import {
 } from './leaves.js'
 import { escapeHtml, renderPage } from './page.js'
 
-const BREADCRUMB_SEPARATOR = '.'
-
 interface SortableEntry {
   sortKey: string
   html: string
 }
 
-function renderBranchItem({
-  segment,
-  isSet,
-  hasNonStandard,
-}: TierBranch): string {
+/**
+ * One level's worth of already-sorted <li> markup, no wrapping <ul> of its
+ * own — the caller (either the root's letter-groups or a branch's own
+ * <ul>) owns the wrapping element. Calling getTierContents here (rather
+ * than receiving pre-shaped data) means this render layer now owns the
+ * recursive tree walk itself, not just presentation of a single tier.
+ */
+function renderNodeList(
+  source: unknown,
+  registry: ColorRegistry,
+  path: string[]
+): string {
+  const { branches, leaves } = getTierContents(source, registry, path)
+  return toEntries(source, registry, path, branches, leaves)
+    .map((entry): string => entry.html)
+    .join('\n')
+}
+
+/**
+ * A branch is a nested <details>, expanding inline to its own children the
+ * exact same way the root's letter-groups already expand — never a
+ * navigation trigger. The custom-marker/no-native-marker split lives in
+ * page.css; this only ever emits the class, not the glyph.
+ */
+function renderBranchNode(
+  source: unknown,
+  registry: ColorRegistry,
+  path: string[],
+  { segment, isSet, hasNonStandard }: TierBranch
+): string {
   const escaped = escapeHtml(segment)
-  const liClass = isSet
+  const summaryClass = isSet
     ? 'clickable entry branch'
     : 'clickable entry branch unset'
   const nonStandardHint =
     hasNonStandard === true
       ? ` <span class="non-standard-hint" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
       : ''
-  return `<li class="${liClass}" data-segment="${escaped}" tabindex="0" role="button">${escaped}${nonStandardHint}</li>`
+  const childHtml = renderNodeList(source, registry, [...path, segment])
+  return `<li><details class="branch-details">
+<summary class="${summaryClass}">${escaped}${nonStandardHint}</summary>
+<ul>
+${childHtml}
+</ul>
+</details></li>`
 }
 
 /**
- * Every tier mixes two kinds of children: a branch button leading one tier
- * deeper, and a leaf row that terminates right here (see getTierContents) —
- * interleaved alphabetically by their own segment/key name, the same
- * treatment `(base)` properties always got at the root, now general to
- * every tier.
+ * Every level mixes two kinds of children: a branch expanding to its own
+ * nested level, and a leaf row that terminates right here (see
+ * getTierContents) — interleaved alphabetically by their own segment/key
+ * name, the same treatment `(base)` properties always got at the root, now
+ * general to every level.
  */
 function toEntries(
+  source: unknown,
+  registry: ColorRegistry,
+  path: string[],
   branches: TierBranch[],
   leaves: LeafColor[]
 ): SortableEntry[] {
   const branchEntries = branches.map((branch): SortableEntry => ({
     sortKey: branch.segment,
-    html: renderBranchItem(branch),
+    html: renderBranchNode(source, registry, path, branch),
   }))
   const leafEntries = leaves.map((leaf): SortableEntry => ({
     sortKey: leaf.key,
@@ -57,8 +95,8 @@ function toEntries(
 /**
  * Entries arrive pre-sorted (see toEntries), so same-first-letter entries
  * are already contiguous — a single linear pass groups them without
- * re-sorting. Root-only: deeper tiers are small enough that a flat list
- * reads fine without a letter index.
+ * re-sorting. Root-only: nested branches expand inline instead, so there's
+ * only ever one letter-indexed list on the whole page.
  */
 function groupByFirstLetter(
   entries: SortableEntry[]
@@ -77,17 +115,15 @@ function groupByFirstLetter(
 }
 
 /**
- * The single render entry point for every tier of the property tree, from
- * the root (path []) to however many segments deep a chain like
- * mergeEditor.conflict.handled.border goes. The root gets the full
- * letter-indexed browsing UI (coverage count, collapse-all); any deeper
- * tier gets a `Back` button and a plain alphabetized list instead — its
- * child count is always small enough not to need letter grouping.
+ * The single render entry point for the whole property tree. There's only
+ * one page now — a branch expands to its own children inline (see
+ * renderBranchNode) rather than navigating anywhere, so this only ever
+ * renders the root level's own letter-indexed browsing UI (coverage count,
+ * collapse-all); everything below it is reached by expanding, not paging.
  */
-export function renderTierHtml(
-  path: string[],
-  branches: TierBranch[],
-  leaves: LeafColor[],
+export function renderColorEditorHtml(
+  source: unknown,
+  registry: ColorRegistry,
   leafCount: number,
   commitMode: CommitMode,
   immediateDebounceMs: number,
@@ -95,30 +131,19 @@ export function renderTierHtml(
   styleSrcs: string | string[],
   warningMessage?: string
 ): string {
-  const isRoot = path.length === 0
-  // Trailing dot signals this heading is a stem, not a complete key — every
-  // entry below it is that stem plus one more dot-joined segment.
-  const heading = isRoot
-    ? 'Color Branches'
-    : `${path.join(BREADCRUMB_SEPARATOR)}${BREADCRUMB_SEPARATOR}`
+  const heading = 'Color Branches'
   const warningHtml =
     warningMessage === undefined
       ? ''
       : `<p class="warning">${escapeHtml(warningMessage)}</p>\n`
-  const backHtml = isRoot
-    ? ''
-    : '<div id="back" class="clickable" tabindex="0" role="button">&larr; Back</div>\n'
-  // Gated on "does this tier have any editable leaf," not on isRoot: the
-  // generalized tier model lets zero-dot base properties render as real
-  // leaf rows right at the root too, and this note describes how editing
-  // any leaf row saves — it's just as relevant there as anywhere deeper.
+  const { branches, leaves } = getTierContents(source, registry, [])
   const commitModeHtml =
     leaves.length === 0
       ? ''
       : `<p class="tier-caption"><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
   // branches.length + leaves.length is what the letter groups below actually
-  // sum to (leaves render as their own first-tier rows right alongside
-  // branch buttons), but "branches" on its own only ever means real
+  // sum to (leaves render as their own root-level rows right alongside
+  // branch entries), but "branches" on its own only ever means real
   // branches — spelling out the base-property count here too so the two
   // figures don't look inconsistent with each other. Both figures already
   // include any non-standard branch/leaf picked up from source (see
@@ -129,31 +154,25 @@ export function renderTierHtml(
     leaves.filter((leaf): boolean => leaf.isNonStandard).length
   const nonStandardNote =
     nonStandardCount === 0 ? '' : ` (${nonStandardCount} non-standard)`
-  const coverageHtml = isRoot
-    ? `<p class="tier-caption">${branches.length} branches + ${leaves.length} base properties${nonStandardNote}, ${leafCount} properties covered</p>\n`
-    : ''
-  const entries = toEntries(branches, leaves)
+  const coverageHtml = `<p class="tier-caption">${branches.length} branches + ${leaves.length} base properties${nonStandardNote}, ${leafCount} properties covered</p>\n`
+  const entries = toEntries(source, registry, [], branches, leaves)
   const listHtml =
     entries.length === 0
       ? `<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : isRoot
-        ? `${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
-            entries
-          )
-            .map(([letter, group]): string => {
-              const items = group.map((entry): string => entry.html).join('\n')
-              return `<details class="letter-group">
+      : `${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
+          entries
+        )
+          .map(([letter, group]): string => {
+            const items = group.map((entry): string => entry.html).join('\n')
+            return `<details class="letter-group">
 <summary>${letter} <span class="count">${group.length}</span></summary>
 <ul>
 ${items}
 </ul>
 </details>`
-            })
-            .join('\n')}`
-        : `<ul>
-${entries.map((entry): string => entry.html).join('\n')}
-</ul>`
-  const content = `${warningHtml}${backHtml}<h2>${escapeHtml(heading)}</h2>
+          })
+          .join('\n')}`
+  const content = `${warningHtml}<h2>${escapeHtml(heading)}</h2>
 ${listHtml}
 ${commitModeHtml}`
   // Placeholders only — search is a separate end-to-end feature still to
