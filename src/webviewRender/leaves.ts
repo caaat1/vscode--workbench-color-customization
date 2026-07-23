@@ -116,6 +116,7 @@ export function renderLeafRow(leaf: LeafColor): string {
     leaf.isNonStandard === true
       ? ` <span class="hint non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
       : ''
+  const hashHint = ` <span class="hint hash" title="${escapeHtml(HASH_OPTIONAL_HINT)}">[#]</span>`
   // Always wrapped (even with no description to show) so the name has a
   // stable element to hang the condensed-font styling on; the help cursor
   // itself stays conditional on an actual title via page.css's
@@ -127,9 +128,8 @@ export function renderLeafRow(leaf: LeafColor): string {
       : ` title="${escapeHtml(leaf.description)}"`
   const leafName = `<span class="entry-name leaf"${descriptionAttr}>${escapedKey}:</span>`
   return `<li${liClass}>
-  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}
+  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}${hashHint}
   <input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="9" spellcheck="false" placeholder="rrggbbaa" />
-  <span class="hint hash" title="${escapeHtml(HASH_OPTIONAL_HINT)}">[#]</span>
   <span class="sliders">
     ${sliders}
   </span>

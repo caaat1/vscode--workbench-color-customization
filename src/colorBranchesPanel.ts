@@ -20,20 +20,18 @@ const HEX_PATTERN = /^[0-9a-f]{8}$/i
 // One entry per stylesheet file (paths relative to public/) to link into
 // the page — split more of page.css out here later and this is the only
 // line that needs to change (see webviewRender/page.ts's renderPage: each
-// gets its own nonce'd <link>). Order only matters between files whose
-// selectors tie in specificity (see page.css's own .letter-group > ul vs
-// .branch-details > ul comment for what that looks like going wrong);
-// veil.css, serviceArea.css, cover.css, and leaf.css don't share any
-// selector with page.css or each other — leaf.css's .entry.leaf and
-// .hint.deprecation/.hint.transparent extend page.css's .entry and .hint
-// with more specificity, not compete with them — so position in this list
-// is free.
+// gets its own nonce'd <link>). Load order doesn't affect the page (see
+// page.css's own .letter-group > ul vs .branch-details > ul comment for
+// what it would look like if it ever did — none of these five tie in
+// specificity today), so this list is kept alphabetical purely to mirror
+// public/style/'s own listing in the Explorer, not because it has to be.
 const STYLE_FILE_NAMES = [
-  'style/page.css',
-  'style/veil.css',
-  'style/serviceArea.css',
   'style/cover.css',
   'style/leaf.css',
+  'style/page.css',
+  'style/scrollNav.css',
+  'style/serviceArea.css',
+  'style/veil.css',
 ]
 
 let colorBranchesPanel: vscode.WebviewPanel | undefined
@@ -94,6 +92,11 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     webview,
     'script/coverPage.js'
   )
+  const scrollNavScriptSrc = getPublicResourceUri(
+    context,
+    webview,
+    'script/scrollNav.js'
+  )
   const styleSrcs = STYLE_FILE_NAMES.map((name): string =>
     getPublicResourceUri(context, webview, name)
   )
@@ -109,7 +112,13 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     getImmediateDebounceMs(),
     logoSrc,
     webview.cspSource,
-    [branchesScriptSrc, leavesScriptSrc, veilScriptSrc, coverScriptSrc],
+    [
+      branchesScriptSrc,
+      leavesScriptSrc,
+      veilScriptSrc,
+      coverScriptSrc,
+      scrollNavScriptSrc,
+    ],
     styleSrcs,
     getUserOnlyWarning()
   )

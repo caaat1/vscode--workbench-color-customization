@@ -53,7 +53,7 @@ ul {
  */
 .entry {
   --li-padding-vertical: 0.25em;
-  --padding-left--base: 3em;
+  --padding-left--base: 2em;
   --swatch-displacement: var(--border-width) * 2 + var(--swatch-gap) +
     var(--swatch-size);
   border-bottom-color: var(--widget-border);
@@ -115,11 +115,11 @@ ul {
   position: relative;
 }
 .branch-details > summary::before {
-  --branch-marker-half-height: 0.3em;
+  --branch-marker-height-smaller: 0.4em;
   --transform: translate(-50%, -50%);
   border-bottom-color: transparent;
   border-bottom-style: solid;
-  border-bottom-width: var(--branch-marker-half-height);
+  border-bottom-width: var(--branch-marker-height-smaller);
   border-left-color: var(--vscode-foreground);
   border-left-style: solid;
   border-left-width: 0.4em;
@@ -128,7 +128,7 @@ ul {
   border-right-width: 0;
   border-top-color: transparent;
   border-top-style: solid;
-  border-top-width: var(--branch-marker-half-height);
+  border-top-width: var(--branch-marker-height-smaller);
   content: '';
   left: var(--padding-left--base);
   position: absolute;
@@ -165,16 +165,44 @@ ul {
  * part of the property tree itself — the root tier's branch/leaf coverage
  * count and the commitMode explainer (any tier with at least one leaf) both
  * use this, so they read as the same "aside" register rather than each
- * inventing their own styling.
+ * inventing their own styling. .setting below nudges the color for the
+ * one that reflects an actual configured value, not just a fact about
+ * the tree — same register, subtly different domain.
  */
 .tier-caption {
   color: var(--muted-foreground);
   font-size: smaller;
 }
+.tier-caption.setting {
+  color: var(--vscode-textPreformat-foreground, var(--muted-foreground));
+}
 /**
- * The one warning banner this tool shows, rendered as a <p> right above
- * the heading (see webviewRender/branches.ts's warningHtml). Only appears
- * when getUserOnlyWarning() in colorBranchesPanel.ts fires — live data
+ * Sticky at the top for the same reason .service-area is sticky at the
+ * bottom — the heading, the warning banner, and Collapse all all stay
+ * reachable regardless of how far down a long, many-unfolded list you've
+ * scrolled (see webviewRender/branches.ts's mastheadHtml). Needs its own
+ * explicit z-index, unlike .service-area: .service-area is the *last*
+ * element in the DOM, so normal paint order already puts it above every
+ * earlier sibling with no z-index needed; this is the *first* element,
+ * so it still has to paint above the list scrolling underneath it, which
+ * default stacking order alone won't give it.
+ */
+.masthead {
+  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  border-bottom-color: var(--widget-border);
+  border-bottom-style: solid;
+  border-bottom-width: var(--border-width);
+  padding-bottom: 0.5em;
+  padding-top: 0.5em;
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-index--max) - 3);
+}
+/**
+ * The one warning banner this tool shows, rendered as a <p> inside the
+ * sticky masthead, right above the heading (see
+ * webviewRender/branches.ts's warningHtml). Only appears when
+ * getUserOnlyWarning() in colorBranchesPanel.ts fires — live data
  * source, with workbench.colorCustomizations currently set at User scope
  * only. live mode can only write the Workspace-scope settings file (see
  * this project's own CLAUDE.md on the `live` data source), so editing
@@ -241,6 +269,11 @@ ul {
 }
 .letter-group .count {
   color: var(--muted-foreground);
+  font-weight: normal;
+}
+.letter-group .preview {
+  color: var(--muted-foreground);
+  font-size: smaller;
   font-weight: normal;
 }
 /**

@@ -18,6 +18,65 @@ interface SortableEntry {
   html: string
 }
 
+// "editorGroupHeader" -> "editor", "gitDecoration" -> "git". Root-level
+// branch segments are always lowerCamelCase by VS Code's own naming
+// convention, so the leading run of lowercase/digit characters is exactly
+// the first camelCase word — falls back to the whole segment on the rare
+// non-standard branch (see TierBranch.hasNonStandard) that doesn't follow
+// that convention, rather than showing nothing.
+function firstCamelCaseSegment(segment: string): string {
+  return /^[a-z0-9]+/.exec(segment)?.[0] ?? segment
+}
+
+/**
+ * A quick "what's actually in here" preview for each letter-group's
+ * summary line, so scanning the collapsed list — before expanding
+ * anything — already tells editor from editorError from extension rather
+ * than just "E 47". Root-level branches only (see renderColorEditorHtml's
+ * caller): leaves are already fully spelled out the moment their own
+ * letter group opens, so they don't share this ambiguity the way a
+ * branch's own name might hide multiple differently-prefixed children.
+ * Deduplicated per letter — checked against the real registry once
+ * (2026-07-23): the worst case (S) is 10 short words, comfortably within
+ * what a wrapping, muted summary line can hold, so no truncation here.
+ *
+ * A stem only gets a trailing "…" when it's actually standing in for
+ * something longer — either several branches share it ("editor…" for
+ * `editor`, `editorError`, `editorGroupHeader`, ...), or the one branch
+ * that produces it is itself longer than the stem (a lone `radioGroup`
+ * still shows as "radio…", since "radio" alone isn't its real name).
+ * When a stem is exactly one branch's complete name and nothing else
+ * shares it — `badge`, `tab`, `widget` — it shows bare: it already *is*
+ * the whole answer, so implying more would exist is simply wrong, not
+ * just imprecise. Checked against the real registry (2026-07-23): roughly
+ * half of all stems land in this exact/unique case.
+ */
+function buildBranchPreviewsByLetter(
+  branches: TierBranch[]
+): Map<string, string> {
+  const segmentsByStem = new Map<string, Set<string>>()
+  for (const branch of branches) {
+    const stem = firstCamelCaseSegment(branch.segment)
+    const segments = segmentsByStem.get(stem) ?? new Set<string>()
+    segments.add(branch.segment)
+    segmentsByStem.set(stem, segments)
+  }
+  const wordsByLetter = new Map<string, Set<string>>()
+  for (const [stem, segments] of segmentsByStem) {
+    const isExactAndUnique = segments.size === 1 && segments.has(stem)
+    const letter = stem.charAt(0).toUpperCase()
+    const words = wordsByLetter.get(letter) ?? new Set<string>()
+    words.add(isExactAndUnique ? stem : `${stem}…`)
+    wordsByLetter.set(letter, words)
+  }
+  return new Map(
+    [...wordsByLetter].map(([letter, words]): [string, string] => [
+      letter,
+      [...words].sort().join(', '),
+    ])
+  )
+}
+
 /**
  * One level's worth of already-sorted <li> markup, no wrapping <ul> of its
  * own — the caller (either the root's letter-groups or a branch's own
@@ -139,10 +198,15 @@ export function renderColorEditorHtml(
       ? ''
       : `<p class="warning">${escapeHtml(warningMessage)}</p>\n`
   const { branches, leaves } = getTierContents(source, registry, [])
+  const branchPreviewsByLetter = buildBranchPreviewsByLetter(branches)
+  // .setting, not bare .tier-caption like coverageHtml below — this one
+  // reflects an actual configured value (and immediateDebounceMs may
+  // join it here later), not just a descriptive fact about the tree, so
+  // it earns a subtly different tint tying it to the <code> it contains.
   const commitModeHtml =
     leaves.length === 0
       ? ''
-      : `<p class="tier-caption"><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
+      : `<p class="tier-caption setting"><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
   // branches.length + leaves.length is what the letter groups below actually
   // sum to (leaves render as their own root-level rows right alongside
   // branch entries), but "branches" on its own only ever means real
@@ -161,22 +225,46 @@ export function renderColorEditorHtml(
   const listHtml =
     entries.length === 0
       ? `<p>No <code>workbench.colorCustomizations</code> found in the current configuration.</p>`
-      : `${coverageHtml}<button type="button" id="collapse-all">Collapse all</button>\n${groupByFirstLetter(
-          entries
-        )
+      : groupByFirstLetter(entries)
           .map(([letter, group]): string => {
             const items = group.map((entry): string => entry.html).join('\n')
+            const preview = branchPreviewsByLetter.get(letter)
+            const previewHtml =
+              preview === undefined
+                ? ''
+                : ` <span class="preview">(${escapeHtml(preview)})</span>`
             return `<details class="letter-group">
-<summary>${letter} <span class="count">${group.length}</span></summary>
+<summary>${letter} <span class="count">${group.length}</span>${previewHtml}</summary>
 <ul>
 ${items}
 </ul>
 </details>`
           })
-          .join('\n')}`
-  const content = `${warningHtml}<h2>${escapeHtml(heading)}</h2>
+          .join('\n')
+  // Collapse all only when there's actually a list below to collapse —
+  // same condition the pre-restructure version gated it on.
+  const collapseAllHtml =
+    entries.length === 0
+      ? ''
+      : `<button type="button" id="collapse-all">Collapse all</button>\n`
+  // Sticky top strip — heading, the live/User-only warning when present,
+  // and Collapse all — stays reachable no matter how far down a long,
+  // many-unfolded list you've scrolled, the same reason the scroll-nav
+  // buttons and the sticky .service-area footer exist. coverageHtml
+  // deliberately isn't here: it's an aside about the data, not a control
+  // you need pinned, so it sits with commitModeHtml below instead — two
+  // informational asides together (what's covered, how edits behave)
+  // rather than split across the top and bottom of the page.
+  const mastheadHtml = `<header class="masthead">
+${warningHtml}<h2>${escapeHtml(heading)}</h2>
+${collapseAllHtml}</header>`
+  // Same entries.length gate coverageHtml always had, just applied after
+  // the fact now that it's been pulled out of the (also entries.length-
+  // gated) collapse-all block above.
+  const coverageCaptionHtml = entries.length === 0 ? '' : coverageHtml
+  const content = `${mastheadHtml}
 ${listHtml}
-${commitModeHtml}`
+${coverageCaptionHtml}${commitModeHtml}`
   // Placeholders only — search is a separate end-to-end feature still to
   // come, and the settings menu's contents haven't been decided yet. Both
   // controls stay disabled until there's real behavior to wire up; the
@@ -189,9 +277,18 @@ ${commitModeHtml}`
 </span>
 <button type="button" class="settings-button" title="Settings (coming soon)" disabled>&#9881;</button>
 </footer>`
+  // Small and unconditional for now, by design — always rendered rather
+  // than only appearing once the page is actually tall enough to scroll.
+  // Clicking either while already at that end is a harmless no-op
+  // (scrollTo clamps to the real range on its own).
+  const scrollNavHtml = `<nav class="scroll-nav" aria-label="Quick scroll">
+<button type="button" id="scroll-top" class="scroll-nav-button" title="Scroll to top" aria-label="Scroll to top">↑</button>
+<button type="button" id="scroll-bottom" class="scroll-nav-button" title="Scroll to bottom" aria-label="Scroll to bottom">↓</button>
+</nav>`
   const body = `<div id="color-editor" data-commit-mode="${escapeHtml(commitMode)}" data-immediate-debounce-ms="${immediateDebounceMs}">
 ${content}
 </div>
+${scrollNavHtml}
 ${serviceAreaHtml}`
   return renderPage(
     heading,

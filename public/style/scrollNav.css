@@ -1,0 +1,32 @@
+/* Scroll nav: floating fast-scroll shortcuts for a long expanded tree
+   (see public/script/scrollNav.js) */
+.scroll-nav {
+  bottom: 4.5em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  position: fixed;
+  right: 1em;
+  z-index: calc(var(--z-index--max) - 2);
+}
+.scroll-nav-button {
+  background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
+  border-color: var(--vscode-button-border, var(--widget-border));
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  cursor: pointer;
+  font-size: 1em;
+  height: 2em;
+  line-height: 1;
+  width: 2em;
+}
+.scroll-nav-button:focus,
+.scroll-nav-button:hover {
+  background-color: var(
+    --vscode-button-secondaryHoverBackground,
+    var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
+  );
+  outline-style: none;
+}
