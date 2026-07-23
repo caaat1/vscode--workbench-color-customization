@@ -17,10 +17,19 @@ import { renderColorEditorHtml } from './webviewRender.js'
 
 const HEX_PATTERN = /^[0-9a-f]{8}$/i
 
-// One entry per stylesheet file to link into the page — split page.css into
-// more files here later and this is the only line that needs to change (see
-// webviewRender/page.ts's renderPage: each gets its own nonce'd <link>).
-const STYLE_FILE_NAMES = ['page.css']
+// One entry per stylesheet file (paths relative to public/) to link into
+// the page — split more of page.css out here later and this is the only
+// line that needs to change (see webviewRender/page.ts's renderPage: each
+// gets its own nonce'd <link>). Order only matters between files whose
+// selectors tie in specificity (see page.css's own .letter-group > ul vs
+// .branch-details > ul comment for what that looks like going wrong);
+// veil.css and serviceArea.css don't share any selector with page.css or
+// each other, so their position in this list is free.
+const STYLE_FILE_NAMES = [
+  'style/page.css',
+  'style/veil.css',
+  'style/serviceArea.css',
+]
 
 let colorBranchesPanel: vscode.WebviewPanel | undefined
 let currentColorSource: unknown

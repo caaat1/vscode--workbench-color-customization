@@ -1,0 +1,60 @@
+/* Service area: search + settings, pinned under the letter list */
+.service-area {
+  --padding--vertical: 0.75em;
+  align-items: center;
+  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  border-top-color: var(--widget-border);
+  border-top-style: solid;
+  border-top-width: var(--border-width);
+  bottom: 0;
+  column-gap: 0.75em;
+  display: flex;
+  min-height: 3.5em;
+  padding-bottom: var(--padding--vertical);
+  padding-top: var(--padding--vertical);
+  position: sticky;
+}
+.search-wrapper {
+  flex-grow: 1;
+  position: relative;
+}
+.search-icon {
+  --size: 0.9em;
+  color: var(--muted-foreground);
+  height: var(--size);
+  left: 0.6em;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--size);
+}
+.search-input {
+  --padding--vertical: 0.3em;
+  background-color: var(--vscode-input-background);
+  border-color: var(--vscode-input-border, oklch(0% 0 0 / 0));
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  box-sizing: border-box;
+  color: var(--vscode-input-foreground);
+  padding-bottom: var(--padding--vertical);
+  padding-left: 2em;
+  padding-right: 0.5em;
+  padding-top: var(--padding--vertical);
+  width: 100%;
+}
+.settings-button {
+  --padding: 0;
+  background-color: transparent;
+  border-style: none;
+  color: var(--vscode-foreground);
+  font-size: larger;
+  padding-bottom: var(--padding);
+  padding-left: var(--padding);
+  padding-right: var(--padding);
+  padding-top: var(--padding);
+}
+.settings-button:not(:disabled) {
+  cursor: pointer;
+}

@@ -1,0 +1,16 @@
+/* Loading veil: blocks interaction until scripts finish wiring listeners */
+.loading-veil {
+  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  inset: 0;
+  opacity: 1;
+  pointer-events: auto;
+  position: fixed;
+  transition-duration: 0.15s;
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+  z-index: var(--z-index--max);
+}
+.loading-veil.hidden {
+  opacity: 0;
+  pointer-events: none;
+}

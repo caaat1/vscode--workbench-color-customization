@@ -11,6 +11,21 @@
     oklch(74% 0.152 92.8 / 1)
   );
   --widget-border: var(--vscode-widget-border, oklch(35.6% 0 0 / 1));
+  /**
+   * z-index is an <integer>, and browsers store it as a 32-bit signed one —
+   * 2147483647 (2^31 − 1) is the actual ceiling, not a "large enough"
+   * guess. Anything that must sit above every other layered element takes
+   * this directly rather than some arbitrary four-digit number; anything
+   * that needs to sit one layer below it takes calc(var(--z-index--max) -
+   * 1), so relative stacking stays legible instead of a pile of unrelated
+   * magic numbers.
+   */
+  --z-index--max: 2147483647;
+  /**
+   * Kept in terms of --z-index--max rather than its own literal, so the
+   * pair can only ever drift together.
+   */
+  --z-index--min: calc(1 - var(--z-index--max));
 }
 /* Base */
 body {
@@ -28,22 +43,6 @@ ul {
   padding-left: 0;
   padding-right: 0;
   padding-top: 0;
-}
-/* Loading veil: blocks interaction until scripts finish wiring listeners */
-.loading-veil {
-  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
-  inset: 0;
-  opacity: 1;
-  pointer-events: auto;
-  position: fixed;
-  transition-duration: 0.15s;
-  transition-property: opacity;
-  transition-timing-function: ease-out;
-  z-index: 1000;
-}
-.loading-veil.hidden {
-  opacity: 0;
-  pointer-events: none;
 }
 /**
  * .branch and .leaf share this same base look — a single ".entry" rule
@@ -64,6 +63,9 @@ ul {
   padding-right: 0;
   padding-top: var(--li-padding-vertical);
 }
+.unset {
+  opacity: 0.5;
+}
 .entry.branch {
   /**
    * Matches exactly where a leaf's own name starts: base padding, then
@@ -75,9 +77,6 @@ ul {
    * box-shadow is paint only, it never occupies layout space.
    */
   padding-left: calc(var(--padding-left--base) + var(--swatch-displacement));
-}
-.entry.leaf {
-  padding-left: var(--padding-left--base);
 }
 /**
  * A branch is a native <details>/<summary> — expanding inline to its own
@@ -92,9 +91,6 @@ ul {
 .branch-details > summary {
   list-style: none;
   position: relative;
-}
-.branch-details > summary::-webkit-details-marker {
-  display: none;
 }
 .branch-details > summary::before {
   --branch-marker-half-height: 0.3em;
@@ -119,6 +115,9 @@ ul {
   transition-property: transform;
   transition-timing-function: ease-out;
 }
+.branch-details > summary::-webkit-details-marker {
+  display: none;
+}
 .branch-details[open] > summary::before {
   transform: translate(-50%, -50%) rotate(90deg);
 }
@@ -137,6 +136,9 @@ ul {
 .clickable:hover {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
+}
+.entry.leaf {
+  padding-left: var(--padding-left--base);
 }
 .warning {
   --warning-padding-horizontal: 0.75em;
@@ -210,76 +212,20 @@ ul {
   color: var(--muted-foreground);
   font-weight: normal;
 }
+/**
+ * Direct-child combinator, not a descendant selector — this only ever
+ * resets the letter-group's own top-level list. A descendant selector here
+ * would also reach every nested branch's own <ul> further down the tree,
+ * tying in specificity with .branch-details > ul above and (by source
+ * order) winning, silently zeroing out branch-indent at every nesting
+ * level below the first.
+ */
 .letter-group > ul {
   --margin: 0;
   margin-bottom: 0.5em;
   margin-left: var(--margin);
   margin-right: var(--margin);
   margin-top: var(--margin);
-}
-/* Service area: search + settings, pinned under the letter list */
-.service-area {
-  --padding--vertical: 0.75em;
-  align-items: center;
-  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
-  border-top-color: var(--widget-border);
-  border-top-style: solid;
-  border-top-width: var(--border-width);
-  bottom: 0;
-  column-gap: 0.75em;
-  display: flex;
-  min-height: 3.5em;
-  padding-bottom: var(--padding--vertical);
-  padding-top: var(--padding--vertical);
-  position: sticky;
-}
-.search-wrapper {
-  flex-grow: 1;
-  position: relative;
-}
-.search-icon {
-  --size: 0.9em;
-  color: var(--muted-foreground);
-  height: var(--size);
-  left: 0.6em;
-  pointer-events: none;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: var(--size);
-}
-.search-input {
-  --padding--vertical: 0.3em;
-  background-color: var(--vscode-input-background);
-  border-color: var(--vscode-input-border, oklch(0% 0 0 / 0));
-  border-radius: var(--border-radius);
-  border-style: solid;
-  border-width: var(--border-width);
-  box-sizing: border-box;
-  color: var(--vscode-input-foreground);
-  padding-bottom: var(--padding--vertical);
-  padding-left: 2em;
-  padding-right: 0.5em;
-  padding-top: var(--padding--vertical);
-  width: 100%;
-}
-.settings-button {
-  --padding: 0;
-  background-color: transparent;
-  border-style: none;
-  color: var(--vscode-foreground);
-  font-size: larger;
-  padding-bottom: var(--padding);
-  padding-left: var(--padding);
-  padding-right: var(--padding);
-  padding-top: var(--padding);
-}
-.settings-button:not(:disabled) {
-  cursor: pointer;
-}
-/* Leaves list: swatch, hex input, unset state */
-.unset {
-  opacity: 0.5;
 }
 .deprecation-hint {
   color: var(--warning-color);
