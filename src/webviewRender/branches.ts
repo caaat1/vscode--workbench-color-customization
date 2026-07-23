@@ -54,11 +54,11 @@ function renderBranchNode(
     : 'clickable entry branch unset'
   const nonStandardHint =
     hasNonStandard === true
-      ? ` <span class="non-standard-hint" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
+      ? ` <span class="hint-non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
       : ''
   const childHtml = renderNodeList(source, registry, [...path, segment])
   return `<li><details class="branch-details">
-<summary class="${summaryClass}">${escaped}${nonStandardHint}</summary>
+<summary class="${summaryClass}"><span class="branch-name">${escaped}</span>${nonStandardHint}</summary>
 <ul>
 ${childHtml}
 </ul>
@@ -127,11 +127,13 @@ export function renderColorEditorHtml(
   leafCount: number,
   commitMode: CommitMode,
   immediateDebounceMs: number,
+  logoSrc: string,
+  cspImageSource: string,
   scriptSrcs: string[],
   styleSrcs: string | string[],
   warningMessage?: string
 ): string {
-  const heading = 'Color Branches'
+  const heading = 'workbench.colorCustomizations'
   const warningHtml =
     warningMessage === undefined
       ? ''
@@ -191,5 +193,12 @@ ${commitModeHtml}`
 ${content}
 </div>
 ${serviceAreaHtml}`
-  return renderPage(heading, body, scriptSrcs, styleSrcs)
+  return renderPage(
+    heading,
+    logoSrc,
+    cspImageSource,
+    body,
+    scriptSrcs,
+    styleSrcs
+  )
 }

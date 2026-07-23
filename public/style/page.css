@@ -53,7 +53,7 @@ ul {
  */
 .entry {
   --li-padding-vertical: 0.25em;
-  --padding-left--base: 4em;
+  --padding-left--base: 3em;
   --swatch-displacement: var(--border-width) * 2 + var(--swatch-gap) +
     var(--swatch-size);
   border-bottom-color: var(--widget-border);
@@ -63,7 +63,7 @@ ul {
   padding-right: 0;
   padding-top: var(--li-padding-vertical);
 }
-.unset {
+.entry.unset {
   opacity: 0.5;
 }
 .entry.branch {
@@ -137,8 +137,16 @@ ul {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
 }
-.entry.leaf {
-  padding-left: var(--padding-left--base);
+/**
+ * Muted, smaller caption shared by any page-level meta text that isn't
+ * part of the property tree itself — the root tier's branch/leaf coverage
+ * count and the commitMode explainer (any tier with at least one leaf) both
+ * use this, so they read as the same "aside" register rather than each
+ * inventing their own styling.
+ */
+.tier-caption {
+  color: var(--muted-foreground);
+  font-size: smaller;
 }
 .warning {
   --warning-padding-horizontal: 0.75em;
@@ -155,17 +163,6 @@ ul {
   padding-left: var(--warning-padding-horizontal);
   padding-right: var(--warning-padding-horizontal);
   padding-top: var(--warning-padding-vertical);
-}
-/**
- * Muted, smaller caption shared by any page-level meta text that isn't
- * part of the property tree itself — the root tier's branch/leaf coverage
- * count and the commitMode explainer (any tier with at least one leaf) both
- * use this, so they read as the same "aside" register rather than each
- * inventing their own styling.
- */
-.tier-caption {
-  color: var(--muted-foreground);
-  font-size: smaller;
 }
 /* Branches list: letter groups + collapse-all */
 #collapse-all {
@@ -227,15 +224,51 @@ ul {
   margin-right: var(--margin);
   margin-top: var(--margin);
 }
-.deprecation-hint {
+/* Leaves list: swatch, hex input, hints */
+.hint {
+  cursor: help;
+}
+.hint.deprecation {
+  color: var(--warning-color);
+}
+.hint.non-standard {
+  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
+}
+.hint.transparent {
+  color: var(--muted-foreground);
+}
+.hint-deprecation {
   color: var(--warning-color);
   cursor: help;
 }
-.non-standard-hint {
+.hint-non-standard {
   color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
   cursor: help;
 }
+.hint-transparency {
+  color: var(--muted-foreground);
+  cursor: help;
+}
+.entry.leaf {
+  padding-left: var(--padding-left--base);
+}
+/**
+ * Bahnschrift ships with Windows 10+ as a real variable font with a width
+ * axis, so font-stretch: condensed here renders an actually narrower
+ * letterform rather than just shrinking the size — Roboto Condensed and
+ * Arial Narrow are the same idea on the platforms that happen to have
+ * them. Falls back to the ordinary --vscode-font-family (unaffected by
+ * font-stretch, since it has no condensed face) wherever none of the
+ * three are installed, so this never breaks, only sometimes doesn't
+ * narrow.
+ */
+.branch-name,
 .leaf-name {
+  font-family:
+    Bahnschrift, 'Roboto Condensed', 'Arial Narrow', var(--vscode-font-family);
+  font-stretch: condensed;
+}
+.leaf-name[title] {
   cursor: help;
 }
 .rgb-input {
@@ -265,6 +298,9 @@ ul {
   animation-duration: 0.3s;
   animation-name: rgbInputShake;
 }
+.rgb-input::placeholder {
+  color: var(--vscode-input-placeholderForeground, var(--muted-foreground));
+}
 .swatch {
   /**
    * A single theme-colored border can vanish against a same-luminance fill
@@ -285,10 +321,6 @@ ul {
   margin-right: var(--swatch-gap);
   vertical-align: middle;
   width: var(--swatch-size);
-}
-.transparency-hint {
-  color: var(--muted-foreground);
-  cursor: help;
 }
 /* Leaves list: R/G/B/A sliders */
 li:focus-within > .sliders {

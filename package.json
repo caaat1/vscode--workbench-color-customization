@@ -11,8 +11,8 @@
         "title": "Hello World"
       },
       {
-        "command": "workbench-color-customization.showColorBranches",
-        "title": "Show Color Branches"
+        "command": "workbench-color-customization.editWorkbenchColorCustomizations",
+        "title": "Edit workbench.colorCustomizations"
       }
     ],
     "configuration": {
@@ -32,7 +32,7 @@
         },
         "workbench-color-customization.dataSource": {
           "default": "mock",
-          "description": "Which data source Show Color Branches reads and edits.",
+          "description": "Which data source the \"Edit workbench.colorCustomizations\" command reads and edits.",
           "enum": [
             "mock",
             "live"
@@ -130,5 +130,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.32"
+  "version": "0.1.33"
 }

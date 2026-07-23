@@ -15,6 +15,8 @@ function createNonce(): string {
 
 export function renderPage(
   title: string,
+  logoSrc: string,
+  cspImageSource: string,
   bodyHtml: string,
   scriptSrcs: string | string[],
   styleSrcs: string | string[]
@@ -37,12 +39,16 @@ export function renderPage(
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src-attr 'unsafe-inline'; style-src-elem 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${cspImageSource}; style-src-attr 'unsafe-inline'; style-src-elem 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
 <title>${escapeHtml(title)}</title>
 ${styles}
 </head>
 <body>
 <div id="loading-veil" class="loading-veil" aria-hidden="true"></div>
+<div id="cover-page" class="cover-page">
+<img class="cover-page-logo" src="${logoSrc}" alt="workbench.colorCustomizations hue-ring logo" />
+<p class="cover-page-hint">Click anywhere to continue</p>
+</div>
 ${bodyHtml}
 ${scripts}
 </body>

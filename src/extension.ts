@@ -1,6 +1,6 @@
 import * as vscode from 'vscode'
 
-import { showColorBranches } from './colorBranchesPanel.js'
+import { editWorkbenchColorCustomizations } from './colorBranchesPanel.js'
 
 export function activate(context: vscode.ExtensionContext): void {
   const helloWorld = vscode.commands.registerCommand(
@@ -13,13 +13,13 @@ export function activate(context: vscode.ExtensionContext): void {
   )
   context.subscriptions.push(helloWorld)
 
-  const showBranches = vscode.commands.registerCommand(
-    'workbench-color-customization.showColorBranches',
+  const editColorCustomizations = vscode.commands.registerCommand(
+    'workbench-color-customization.editWorkbenchColorCustomizations',
     async (): Promise<void> => {
-      await showColorBranches(context)
+      await editWorkbenchColorCustomizations(context)
     }
   )
-  context.subscriptions.push(showBranches)
+  context.subscriptions.push(editColorCustomizations)
 }
 
 export function deactivate(): void {}

@@ -14,6 +14,17 @@ const immediateDebounceMs = Number(colorEditor.dataset.immediateDebounceMs) || 0
 const shorthandPattern = /^[0-9a-fA-F]{3,4}$/
 const bareRgbPattern = /^[0-9a-fA-F]{6}$/
 const fullPattern = /^[0-9a-fA-F]{8}$/
+const leadingHashPattern = /^#/
+
+// A leading '#' is what every value actually looks like once it's stored
+// in workbench.colorCustomizations (see colorData/branches.ts's
+// withUpdatedLeafColor), and it's what gets pasted in from CSS or a color
+// picker — accepting and discarding it here is strictly more permissive
+// than requiring the bare form the wire format (leafEdited's `hex`) and
+// this field's own placeholder both still use.
+function stripHash(value) {
+  return value.replace(leadingHashPattern, '')
+}
 
 // CSS-style shorthand: 'f0a' means 'ff00aa', 'f0a8' means 'ff00aa88' — each
 // digit stands for itself twice. Only ever applied to the value we
@@ -41,7 +52,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
   const unsetAlpha = input.dataset.unsetAlpha
 
   function normalize(value) {
-    return normalizeAlpha(expandShorthand(value), unsetAlpha)
+    return normalizeAlpha(expandShorthand(stripHash(value)), unsetAlpha)
   }
 
   // Sliders are rendered R, G, B, A in that order — reading/writing them by

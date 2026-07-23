@@ -23,12 +23,13 @@ const HEX_PATTERN = /^[0-9a-f]{8}$/i
 // gets its own nonce'd <link>). Order only matters between files whose
 // selectors tie in specificity (see page.css's own .letter-group > ul vs
 // .branch-details > ul comment for what that looks like going wrong);
-// veil.css and serviceArea.css don't share any selector with page.css or
-// each other, so their position in this list is free.
+// veil.css, serviceArea.css, and cover.css don't share any selector with
+// page.css or each other, so their position in this list is free.
 const STYLE_FILE_NAMES = [
   'style/page.css',
   'style/veil.css',
   'style/serviceArea.css',
+  'style/cover.css',
 ]
 
 let colorBranchesPanel: vscode.WebviewPanel | undefined
@@ -76,24 +77,35 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
   const branchesScriptSrc = getPublicResourceUri(
     context,
     webview,
-    'branchesView.js'
+    'script/branchesView.js'
   )
   const leavesScriptSrc = getPublicResourceUri(
     context,
     webview,
-    'leavesView.js'
+    'script/leavesView.js'
   )
-  const veilScriptSrc = getPublicResourceUri(context, webview, 'veil.js')
+  const veilScriptSrc = getPublicResourceUri(context, webview, 'script/veil.js')
+  const coverScriptSrc = getPublicResourceUri(
+    context,
+    webview,
+    'script/coverPage.js'
+  )
   const styleSrcs = STYLE_FILE_NAMES.map((name): string =>
     getPublicResourceUri(context, webview, name)
   )
+  // Reuses the same public/image/hueRing.svg the panel's own tab iconPath
+  // points at (see editWorkbenchColorCustomizations below) — one source
+  // image for both, no second copy needed.
+  const logoSrc = getPublicResourceUri(context, webview, 'image/hueRing.svg')
   webview.html = renderColorEditorHtml(
     currentColorSource,
     currentColorRegistry,
     countLeaves(currentColorRegistry),
     getCommitMode(),
     getImmediateDebounceMs(),
-    [branchesScriptSrc, leavesScriptSrc, veilScriptSrc],
+    logoSrc,
+    webview.cspSource,
+    [branchesScriptSrc, leavesScriptSrc, veilScriptSrc, coverScriptSrc],
     styleSrcs,
     getUserOnlyWarning()
   )
@@ -148,13 +160,13 @@ async function handleWebviewMessage(
   }
 }
 
-export async function showColorBranches(
+export async function editWorkbenchColorCustomizations(
   context: vscode.ExtensionContext
 ): Promise<void> {
   try {
     currentColorSource = await loadColorData(context)
     currentColorRegistry = await loadColorRegistry(context)
-    const panelTitle = `Color Branches (${getDataSourceMode()})`
+    const panelTitle = `workbench.colorCustomizations (${getDataSourceMode()})`
 
     if (colorBranchesPanel !== undefined) {
       colorBranchesPanel.title = panelTitle
@@ -170,6 +182,24 @@ export async function showColorBranches(
             vscode.Uri.joinPath(context.extensionUri, 'public'),
           ],
         }
+      )
+      // A full hue ring rendered in its own real colors, not a theme
+      // foreground/accent color — it reads the same regardless of color
+      // theme, so one icon covers both the light and dark tab-icon slots
+      // rather than needing a { light, dark } pair. Lives under public/
+      // image/, not media/ (media/ is extension-host-only data read via
+      // fs — colorRegistry.json, the sample JSON — never served to the
+      // webview), because this same file also has to be webview-loadable
+      // for the cover page's logo (see renderColorEditor's logoSrc).
+      // iconPath itself doesn't care which folder — it's a raw Uri read
+      // outside the webview sandbox — but keeping one file in one place
+      // beats a second copy or a localResourceRoots entry that only one
+      // asset needed.
+      colorBranchesPanel.iconPath = vscode.Uri.joinPath(
+        context.extensionUri,
+        'public',
+        'image',
+        'hueRing.svg'
       )
       colorBranchesPanel.onDidDispose((): void => {
         colorBranchesPanel = undefined

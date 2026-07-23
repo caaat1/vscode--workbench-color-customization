@@ -1,0 +1,33 @@
+/* Cover page: dismissible splash shown before the tree — a visualization
+   aid, not a production feature (see public/script/coverPage.js) */
+.cover-page {
+  --gap: 1em;
+  align-items: center;
+  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: center;
+  opacity: 1;
+  pointer-events: auto;
+  position: fixed;
+  row-gap: var(--gap);
+  transition-duration: 0.15s;
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+  z-index: calc(var(--z-index--max) - 1);
+}
+.cover-page.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.cover-page-hint {
+  color: var(--muted-foreground);
+  font-size: smaller;
+}
+.cover-page-logo {
+  height: 8em;
+  width: 8em;
+}
