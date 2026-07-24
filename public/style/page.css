@@ -99,22 +99,36 @@ ul {
  * instead, rotating 90° when open the same way a native marker
  * conventionally would.
  *
- * .letter-group summary shares this exact triangle for a second, less
- * obvious reason: its own row content is wrapped in .letter-group-header,
- * a display: flex (block-level) box, and CSS's block-in-inline box-fixup
+ * A letter-group shares this exact triangle for a second, less obvious
+ * reason: its own row content is wrapped in .letter-group-header, a
+ * display: flex (block-level) box, and CSS's block-in-inline box-fixup
  * rules pull a block-level child apart from an inline marker preceding it
  * onto its own line — a native marker there would end up rendering a
  * whole line above the row instead of beside it. A custom, absolutely-
  * positioned triangle sidesteps box-fixup entirely, since it never
  * participates in that inline flow to begin with.
+ *
+ * Written against the bare details/summary elements, not
+ * .branch-details/.letter-group — those two classes are, today, the only
+ * things in this webview that ever render a <details>, so there's nothing
+ * a plain element selector would catch that the class pair wouldn't. This
+ * also sidesteps a real bug the class-pair version had: each context's own
+ * triangle-offset override (.letter-group > summary::before below,
+ * .branch-details > summary::before in branch.css) is one class + one
+ * type + one pseudo-element, which tied in specificity with a
+ * class-pair'd shared rule and fell back to source order — page.css
+ * loading after branch.css meant a nested branch's own offset silently
+ * lost to its ancestor letter-group's. A bare element selector has no
+ * class in it at all, so both per-context overrides now win outright
+ * rather than by source-order luck. If a third kind of <details> is ever
+ * added to this webview and shouldn't get this triangle, exclude it
+ * explicitly (e.g. a :not()) rather than reintroducing the class pair.
  */
-.branch-details > summary,
-.letter-group summary {
+details > summary {
   list-style: none;
   position: relative;
 }
-.branch-details > summary::before,
-.letter-group summary::before {
+details > summary::before {
   --disclosure-marker-height-smaller: 0.4em;
   --half-percentage: 50%;
   --half-percentage-negative: calc(var(--half-percentage) * -1);
@@ -142,18 +156,13 @@ ul {
   transition-property: transform;
   transition-timing-function: ease-out;
 }
-.branch-details > summary::before {
-  left: var(--padding-left--base);
-}
-.letter-group summary::before {
+.letter-group > summary::before {
   left: 0.5em;
 }
-.branch-details > summary::-webkit-details-marker,
-.letter-group summary::-webkit-details-marker {
+details > summary::-webkit-details-marker {
   display: none;
 }
-.branch-details[open] > summary::before,
-.letter-group[open] > summary::before {
+details[open] > summary::before {
   transform: var(--transform) rotate(90deg);
 }
 /**
@@ -256,7 +265,7 @@ ul {
   );
   outline-style: none;
 }
-.letter-group summary {
+.letter-group > summary {
   --letter-group-summary-padding-vertical: 0.25em;
   --padding--horizontal: 0;
   cursor: pointer;
@@ -271,8 +280,8 @@ ul {
   padding-right: var(--padding--horizontal);
   padding-top: var(--letter-group-summary-padding-vertical);
 }
-.letter-group summary:focus,
-.letter-group summary:hover {
+.letter-group > summary:focus,
+.letter-group > summary:hover {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
 }
@@ -288,8 +297,8 @@ ul {
  * itself on every line.
  */
 .letter-group-header {
-  --count-width: 2.25em;
-  --letter-width: 1.25em;
+  --count-width: 2em;
+  --letter-width: 1em;
   align-items: baseline;
   column-gap: 0.4em;
   display: flex;
@@ -313,9 +322,10 @@ ul {
  * Direct-child combinator, not a descendant selector — this only ever
  * resets the letter-group's own top-level list. A descendant selector here
  * would also reach every nested branch's own <ul> further down the tree,
- * tying in specificity with .branch-details > ul above and (by source
- * order) winning, silently zeroing out branch-indent at every nesting
- * level below the first.
+ * tying in specificity with .branch-details > ul (branch.css, loaded
+ * before this file — see colorBranchesPanel.ts's STYLE_FILE_NAMES) and
+ * (by source order) winning, silently zeroing out branch-indent at every
+ * nesting level below the first.
  */
 .letter-group > ul {
   --margin: 0;
@@ -324,9 +334,19 @@ ul {
   margin-right: var(--margin);
   margin-top: var(--margin);
 }
-/* Hints: shared base, plus modifiers used by both branches and leaves */
+/**
+ * Shared base for every hint span, plus modifiers used by both branches
+ * and leaves. margin-left here is the one gap all of them need — before
+ * whichever hint happens to render first (transparency, deprecation,
+ * non-standard, or hash) and between any two that render side by side —
+ * a real CSS margin rather than a leading space baked into each render
+ * function's own template string, so the gap is a style concern, not
+ * text content.
+ */
 .hint {
+  --hint-gap-left: 0.3em;
   cursor: help;
+  margin-left: var(--hint-gap-left);
 }
 .hint.non-standard {
   color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));

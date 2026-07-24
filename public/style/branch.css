@@ -14,6 +14,17 @@
    */
   padding-left: calc(var(--padding-left--base) + var(--swatch-displacement));
 }
+/**
+ * The custom disclosure triangle's left offset for a branch row — the
+ * triangle rule itself (list-style, ::before geometry, [open] rotation)
+ * stays merged with .letter-group's own counterpart in page.css since both
+ * genuinely share it; only this offset differs per context, so only it
+ * lives here. See page.css's .letter-group summary::before for the
+ * sibling value.
+ */
+.branch-details > summary::before {
+  left: var(--padding-left--base);
+}
 .clickable {
   cursor: pointer;
 }

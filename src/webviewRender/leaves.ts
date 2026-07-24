@@ -106,17 +106,17 @@ export function renderLeafRow(leaf: LeafColor): string {
     })
     .join('\n    ')
   const transparencyHint = leaf.needsTransparency
-    ? ` <span class="hint transparent" title="${escapeHtml(TRANSPARENCY_HINT)}">ⓘ</span>`
+    ? `<span class="hint transparent" title="${escapeHtml(TRANSPARENCY_HINT)}">ⓘ</span>`
     : ''
   const deprecationHint =
     leaf.deprecationMessage === undefined
       ? ''
-      : ` <span class="hint deprecation" title="${escapeHtml(leaf.deprecationMessage)}">⚠</span>`
+      : `<span class="hint deprecation" title="${escapeHtml(leaf.deprecationMessage)}">⚠</span>`
   const nonStandardHint =
     leaf.isNonStandard === true
-      ? ` <span class="hint non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
+      ? `<span class="hint non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
       : ''
-  const hashHint = ` <span class="hint hash" title="${escapeHtml(HASH_OPTIONAL_HINT)}">[#]</span>`
+  const hashHint = `<span class="hint hash" title="${escapeHtml(HASH_OPTIONAL_HINT)}">[#]</span>`
   // Always wrapped (even with no description to show) so the name has a
   // stable element to hang the condensed-font styling on; the help cursor
   // itself stays conditional on an actual title via page.css's

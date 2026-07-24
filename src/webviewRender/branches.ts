@@ -118,7 +118,7 @@ function renderBranchNode(
   const hintAttr = hint === undefined ? '' : ` title="${escapeHtml(hint)}"`
   const nonStandardHint =
     hasNonStandard === true
-      ? ` <span class="hint non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
+      ? `<span class="hint non-standard" title="${escapeHtml(NON_STANDARD_HINT)}">❓</span>`
       : ''
   const childHtml = renderNodeList(source, registry, [...path, segment])
   return `<li><details class="branch-details">
@@ -297,7 +297,7 @@ ${coverageCaptionHtml}${commitModeHtml}<div class="service-area-controls">
 <input type="search" class="search-input" placeholder="Search colors… (coming soon)" disabled />
 </span>
 <span class="menu-wrapper">
-<button type="button" id="menu-button" class="menu-button" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-dropdown">☰</button>
+<button type="button" id="menu-button" class="menu-button" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-dropdown">&#9881;</button>
 <ul id="menu-dropdown" class="menu-dropdown hidden" role="menu" aria-label="More options">
 <li role="none"><button type="button" class="menu-item" role="menuitem" title="Settings (coming soon)" disabled>Settings</button></li>
 <li role="none"><button type="button" class="menu-item" role="menuitem" title="Help (coming soon)" disabled>Help</button></li>

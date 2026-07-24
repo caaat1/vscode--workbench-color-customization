@@ -18,16 +18,16 @@
   color: var(--warning-color);
 }
 /**
- * Unlike the other hint-to-hint gaps (each baked in as a literal leading
- * space inside its own string in leaves.ts), this one is a real CSS
- * margin on purpose — it's the one gap actually still undecided, so
- * changing --hash-hint-gap-right to 0 here is the whole experiment,
- * rather than editing the render code to compare both looks.
+ * The hash hint's own gap to its right, toward the input field — separate
+ * from page.css's .hint margin-left, which handles the gap on the other
+ * side (toward whatever precedes it). This one is the gap actually still
+ * undecided, so changing --hint-hash-gap-right to 0 here is the whole
+ * experiment, rather than editing the render code to compare both looks.
  */
 .hint.hash {
-  --hash-hint-gap-right: 0.3em;
+  --hint-hash-gap-right: 0.3em;
   color: var(--muted-foreground);
-  margin-right: var(--hash-hint-gap-right);
+  margin-right: var(--hint-hash-gap-right);
 }
 .hint.transparent {
   color: var(--muted-foreground);
