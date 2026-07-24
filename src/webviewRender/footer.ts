@@ -1,0 +1,85 @@
+import type { CommitMode, LeafColor, TierBranch } from '../colorData.js'
+
+import { describeCommitMode } from './leaves.js'
+import { escapeHtml } from './page.js'
+
+/**
+ * The sticky footer: coverage/commitMode captions, then the search box,
+ * the standalone Settings cog, and the Help/Import/Export/About dropdown
+ * menu — everything that isn't part of the property tree itself. Split
+ * out of branches.ts once this grew past "two captions" into a real
+ * control row of its own, on the assumption it keeps growing (real
+ * search, real settings, import/export) rather than staying put.
+ */
+export function renderServiceAreaHtml(
+  branches: TierBranch[],
+  leaves: LeafColor[],
+  leafCount: number,
+  commitMode: CommitMode,
+  immediateDebounceMs: number
+): string {
+  // .setting, not bare .tier-caption like coverageHtml below — this one
+  // reflects an actual configured value (and immediateDebounceMs may
+  // join it here later), not just a descriptive fact about the tree, so
+  // it earns a subtly different tint tying it to the <code> it contains.
+  const commitModeHtml =
+    leaves.length === 0
+      ? ''
+      : `<p class="tier-caption setting"><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
+  // branches.length + leaves.length is what the letter groups above actually
+  // sum to (leaves render as their own root-level rows right alongside
+  // branch entries), but "branches" on its own only ever means real
+  // branches — spelling out the base-property count here too so the two
+  // figures don't look inconsistent with each other. Both figures already
+  // include any non-standard branch/leaf picked up from source (see
+  // getTierContents) — nonStandardCount is the same set the ❓ hints mark,
+  // called out here so the union isn't only implicit in the icons.
+  const nonStandardCount =
+    branches.filter((branch): boolean => branch.hasNonStandard).length +
+    leaves.filter((leaf): boolean => leaf.isNonStandard).length
+  const nonStandardNote =
+    nonStandardCount === 0 ? '' : ` (${nonStandardCount} non-standard)`
+  const coverageHtml = `<p class="tier-caption">${branches.length} branches + ${leaves.length} base properties${nonStandardNote}, ${leafCount} properties covered</p>\n`
+  // Same "is there anything to show" gate the list above renders against
+  // (see renderColorEditorHtml's entries) — branches.length + leaves.length
+  // is exactly what that combined, sorted list sums to, so there's no need
+  // to receive entries itself just to check whether it's empty.
+  const coverageCaptionHtml =
+    branches.length + leaves.length === 0 ? '' : coverageHtml
+  // Sticky at the bottom, exactly as reachable as the masthead regardless
+  // of scroll position — captions sit above the search/menu row as their
+  // own line, not squeezed into it: both can run to a full sentence, which
+  // a shared horizontal row with a growing search box has no good way to
+  // accommodate.
+  //
+  // search is a separate end-to-end feature still to come — the input
+  // stays disabled until there's real behavior to wire up. Settings,
+  // Help, Import, and Export all post a stub webview command instead
+  // (see colorBranchesPanel.ts's STUB_FEATURE_LABELS) that just tells the
+  // user the feature isn't built yet — every trigger here is genuinely
+  // clickable, none are disabled placeholders. About is the one item
+  // with real behavior already (see getAboutMessage). Settings is its
+  // own standalone cog, not a menu item — the one action common enough
+  // (and familiar enough from before the menu existed) to deserve a
+  // direct trigger rather than a click-through-the-menu detour; Help,
+  // Import, and Export share the dropdown since none of them are that
+  // frequent yet.
+  return `<footer class="service-area"><div class="field-auxiliary"></div>
+${coverageCaptionHtml}${commitModeHtml}<div class="service-area-controls">
+<span class="search-wrapper">
+<svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
+<input type="search" class="search-input" placeholder="Search colors… (coming soon)" disabled />
+</span>
+<button type="button" id="settings-button" class="settings-button" title="Settings" aria-label="Settings" data-command="settingsRequested">&#9881;</button>
+<span class="menu-wrapper">
+<button type="button" id="menu-button" class="menu-button" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-dropdown">☰</button>
+<ul id="menu-dropdown" class="menu-dropdown hidden" role="menu" aria-label="More options">
+<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="helpRequested">Help</button></li>
+<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="importRequested">Import</button></li>
+<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="exportRequested">Export</button></li>
+<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="aboutRequested">About</button></li>
+</ul>
+</span>
+</div>
+</footer>`
+}

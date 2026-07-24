@@ -13,8 +13,30 @@ interface AboutRequestedMessage {
   command: 'aboutRequested'
 }
 
+interface SettingsRequestedMessage {
+  command: 'settingsRequested'
+}
+
+interface HelpRequestedMessage {
+  command: 'helpRequested'
+}
+
+interface ImportRequestedMessage {
+  command: 'importRequested'
+}
+
+interface ExportRequestedMessage {
+  command: 'exportRequested'
+}
+
 export type WebviewMessage =
-  LeafEditedMessage | LeafRemovedMessage | AboutRequestedMessage
+  | LeafEditedMessage
+  | LeafRemovedMessage
+  | AboutRequestedMessage
+  | SettingsRequestedMessage
+  | HelpRequestedMessage
+  | ImportRequestedMessage
+  | ExportRequestedMessage
 
 export function isWebviewMessage(value: unknown): value is WebviewMessage {
   if (typeof value !== 'object' || value === null || !('command' in value)) {
@@ -31,5 +53,11 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
   if (value.command === 'leafRemoved') {
     return 'fullKey' in value && typeof value.fullKey === 'string'
   }
-  return value.command === 'aboutRequested'
+  return (
+    value.command === 'aboutRequested' ||
+    value.command === 'settingsRequested' ||
+    value.command === 'helpRequested' ||
+    value.command === 'importRequested' ||
+    value.command === 'exportRequested'
+  )
 }

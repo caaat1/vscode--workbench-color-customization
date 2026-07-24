@@ -156,14 +156,14 @@ details > summary::before {
   transition-property: transform;
   transition-timing-function: ease-out;
 }
-.letter-group > summary::before {
-  left: 0.5em;
-}
 details > summary::-webkit-details-marker {
   display: none;
 }
 details[open] > summary::before {
   transform: var(--transform) rotate(90deg);
+}
+.field-auxiliary {
+  height: fit-content;
 }
 /**
  * Sticky at the top for the same reason .service-area is sticky at the
@@ -265,6 +265,23 @@ details[open] > summary::before {
   );
   outline-style: none;
 }
+/**
+ * Shared base for every hint span, plus modifiers used by both branches
+ * and leaves. margin-left here is the one gap all of them need — before
+ * whichever hint happens to render first (transparency, deprecation,
+ * non-standard, or hash) and between any two that render side by side —
+ * a real CSS margin rather than a leading space baked into each render
+ * function's own template string, so the gap is a style concern, not
+ * text content.
+ */
+.hint {
+  --hint-gap-left: 0.3em;
+  cursor: help;
+  margin-left: var(--hint-gap-left);
+}
+.hint.non-standard {
+  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
+}
 .letter-group > summary {
   --letter-group-summary-padding-vertical: 0.25em;
   --padding--horizontal: 0;
@@ -280,28 +297,13 @@ details[open] > summary::before {
   padding-right: var(--padding--horizontal);
   padding-top: var(--letter-group-summary-padding-vertical);
 }
+.letter-group > summary::before {
+  left: 0.5em;
+}
 .letter-group > summary:focus,
 .letter-group > summary:hover {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
-}
-/**
- * Fixed-width .letter/.count columns (not content-sized) are what makes
- * every letter-group's summary line up with every other one — each is
- * its own independent <summary>, so alignment only holds because the
- * same literal widths repeat via this one shared rule, not because
- * anything coordinates across rows. .preview takes whatever's left and
- * wraps within its own column when long, rather than the whole row
- * wrapping — a flex item's own content wraps without moving the item's
- * horizontal position, so a multi-line preview still starts flush under
- * itself on every line.
- */
-.letter-group-header {
-  --count-width: 2em;
-  --letter-width: 1em;
-  align-items: baseline;
-  column-gap: 0.4em;
-  display: flex;
 }
 .letter-group .letter {
   flex: 0 0 var(--letter-width);
@@ -335,19 +337,20 @@ details[open] > summary::before {
   margin-top: var(--margin);
 }
 /**
- * Shared base for every hint span, plus modifiers used by both branches
- * and leaves. margin-left here is the one gap all of them need — before
- * whichever hint happens to render first (transparency, deprecation,
- * non-standard, or hash) and between any two that render side by side —
- * a real CSS margin rather than a leading space baked into each render
- * function's own template string, so the gap is a style concern, not
- * text content.
+ * Fixed-width .letter/.count columns (not content-sized) are what makes
+ * every letter-group's summary line up with every other one — each is
+ * its own independent <summary>, so alignment only holds because the
+ * same literal widths repeat via this one shared rule, not because
+ * anything coordinates across rows. .preview takes whatever's left and
+ * wraps within its own column when long, rather than the whole row
+ * wrapping — a flex item's own content wraps without moving the item's
+ * horizontal position, so a multi-line preview still starts flush under
+ * itself on every line.
  */
-.hint {
-  --hint-gap-left: 0.3em;
-  cursor: help;
-  margin-left: var(--hint-gap-left);
-}
-.hint.non-standard {
-  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
+.letter-group-header {
+  --count-width: 2em;
+  --letter-width: 1em;
+  align-items: baseline;
+  column-gap: 0.4em;
+  display: flex;
 }

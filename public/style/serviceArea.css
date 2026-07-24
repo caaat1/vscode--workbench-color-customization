@@ -1,5 +1,5 @@
-/* Service area: coverage/commitMode captions, then search + menu, pinned
-   under the letter list */
+/* Service area: coverage/commitMode captions, then search + settings +
+   menu, pinned under the letter list */
 .service-area {
   --padding--vertical: 0.75em;
   background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));

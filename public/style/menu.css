@@ -1,9 +1,11 @@
-/* More-options menu: replaces the settings-only cog with a dropdown
-   holding Settings, Help, and About together (see public/script/menu.js) */
+/* Service-footer triggers: the standalone Settings cog plus the
+   Help/Import/Export/About dropdown menu next to it (see
+   public/script/menu.js) */
 .menu-wrapper {
   position: relative;
 }
-.menu-button {
+.menu-button,
+.settings-button {
   --padding: 0;
   background-color: transparent;
   border-style: none;
@@ -51,12 +53,8 @@
   text-align: left;
   width: 100%;
 }
-.menu-item:disabled {
-  color: var(--muted-foreground);
-  cursor: default;
-}
-.menu-item:not(:disabled):focus,
-.menu-item:not(:disabled):hover {
+.menu-item:focus,
+.menu-item:hover {
   background-color: var(--vscode-list-hoverBackground, oklch(0% 0 0 / 0.1));
   outline-style: none;
 }

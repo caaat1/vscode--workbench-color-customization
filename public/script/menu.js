@@ -53,10 +53,15 @@ function getVscodeApi() {
   return window.vscode ?? (window.vscode = acquireVsCodeApi())
 }
 
-const aboutButton = document.getElementById('menu-about')
-if (aboutButton) {
-  aboutButton.addEventListener('click', () => {
-    getVscodeApi().postMessage({ command: 'aboutRequested' })
+// Every action trigger in the service footer — the standalone Settings
+// cog and each item inside the dropdown — carries its own webview command
+// as data-command, so wiring up a new one (a real Import/Export
+// implementation, say) only ever touches the markup, never this loop.
+// closeMenu() is a harmless no-op for the cog, which was never open to
+// begin with.
+for (const trigger of document.querySelectorAll('[data-command]')) {
+  trigger.addEventListener('click', () => {
+    getVscodeApi().postMessage({ command: trigger.dataset.command })
     closeMenu()
   })
 }

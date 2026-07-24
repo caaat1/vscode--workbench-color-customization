@@ -78,6 +78,21 @@ function getAboutMessage(context: vscode.ExtensionContext): string {
   return `${name} v${version}${description === '' ? '' : ` — ${description}`}`
 }
 
+// Every service-footer trigger besides About posts one of these — a real
+// implementation isn't built yet, so the handler is just this label,
+// shown back as "<label> isn't implemented yet." When one of these gains
+// real behavior, pull its command out into its own switch case (see
+// 'aboutRequested' below) and drop it from this map.
+const STUB_FEATURE_LABELS: Record<
+  'settingsRequested' | 'helpRequested' | 'importRequested' | 'exportRequested',
+  string
+> = {
+  exportRequested: 'Export',
+  helpRequested: 'Help',
+  importRequested: 'Import',
+  settingsRequested: 'Settings',
+}
+
 function getPublicResourceUri(
   context: vscode.ExtensionContext,
   webview: vscode.Webview,
@@ -183,6 +198,16 @@ async function handleWebviewMessage(
     }
     case 'aboutRequested': {
       await vscode.window.showInformationMessage(getAboutMessage(context))
+      return
+    }
+    case 'settingsRequested':
+    case 'helpRequested':
+    case 'importRequested':
+    case 'exportRequested': {
+      const label: string = STUB_FEATURE_LABELS[message.command]
+      await vscode.window.showInformationMessage(
+        `${label} isn't implemented yet.`
+      )
       return
     }
     case 'leafRemoved': {
