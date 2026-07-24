@@ -30,7 +30,9 @@
   margin-right: var(--hint-hash-gap-right);
 }
 .hint.transparent {
+  --hint-transparent-gap-right: 0em;
   color: var(--muted-foreground);
+  margin-right: var(--hint-transparent-gap-right);
 }
 .rgb-input {
   --rgb-input-padding-horizontal: 0.3em;

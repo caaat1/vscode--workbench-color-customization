@@ -64,10 +64,19 @@ export function renderServiceAreaHtml(
   // direct trigger rather than a click-through-the-menu detour; Help,
   // Import, and Export share the dropdown since none of them are that
   // frequent yet.
+  //
+  // The search icon's width/height="16" attributes duplicate what
+  // .search-icon's CSS already sets via --size — deliberately: an <svg>
+  // with only a viewBox has no intrinsic size of its own, so if it ever
+  // paints even one frame before serviceArea.css has applied (webview
+  // resource loading occasionally races this), the browser falls back to
+  // its own oversized replaced-element default instead. The attributes
+  // give it a real intrinsic size from the moment it's parsed, closing
+  // that window; real CSS still wins the instant it loads, same as ever.
   return `<footer class="service-area"><div class="field-auxiliary"></div>
 ${coverageCaptionHtml}${commitModeHtml}<div class="service-area-controls">
 <span class="search-wrapper">
-<svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
+<svg class="search-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
 <input type="search" class="search-input" placeholder="Search colors… (coming soon)" disabled />
 </span>
 <button type="button" id="settings-button" class="settings-button" title="Settings" aria-label="Settings" data-command="settingsRequested">&#9881;</button>

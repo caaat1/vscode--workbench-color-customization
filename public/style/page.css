@@ -3,6 +3,15 @@
   --border-radius: calc(var(--base-unit) * 2);
   --border-width: calc(var(--base-unit) * 1);
   --branch-indent: 1.5em;
+  /**
+   * The triangle's own rotation duration. Also mirrored as a plain
+   * literal in DISCLOSURE_TRANSITION_MS (public/script/branch.js), which
+   * animates the content the triangle points at — CSS custom properties
+   * aren't readable from there without an extra getComputedStyle call, so
+   * that comment is what keeps the two in sync instead, not a shared
+   * value.
+   */
+  --disclosure-transition-duration: 0.1s;
   --muted-foreground: var(--vscode-descriptionForeground, oklch(68.3% 0 0 / 1));
   --swatch-gap: 0.5em;
   --swatch-size: calc(var(--base-unit) * 14);
@@ -37,12 +46,112 @@ body {
   padding-right: var(--body-padding-horizontal);
   padding-top: 0;
 }
+/**
+ * A branch is a native <details>/<summary> — expanding inline to its own
+ * children, never navigating anywhere (see webviewRender/branch.ts). The
+ * browser's own disclosure marker sits flush at the row's own left edge,
+ * ahead of .entry.branch's own padding-left (branch.css) — that padding
+ * exists to align branch text with sibling leaf text past its swatch, so
+ * a native marker there would leave a stray gap. Suppressed here and
+ * redrawn as a custom triangle sitting where a leaf's swatch would be
+ * instead, rotating 90° when open the same way a native marker
+ * conventionally would.
+ *
+ * A letter-group shares this exact triangle for a second, less obvious
+ * reason: its own row content is wrapped in .letter-group-header, a
+ * display: flex (block-level) box, and CSS's block-in-inline box-fixup
+ * rules pull a block-level child apart from an inline marker preceding it
+ * onto its own line — a native marker there would end up rendering a
+ * whole line above the row instead of beside it. A custom, absolutely-
+ * positioned triangle sidesteps box-fixup entirely, since it never
+ * participates in that inline flow to begin with.
+ *
+ * Written against the bare details/summary elements, not
+ * .branch-details/.letter-group — those two classes are, today, the only
+ * things in this webview that ever render a <details>, so there's nothing
+ * a plain element selector would catch that the class pair wouldn't. This
+ * also sidesteps a real bug the class-pair version had: each context's own
+ * triangle-offset override (.letter-group > summary::before below,
+ * .branch-details > summary::before in branch.css) is one class + one
+ * type + one pseudo-element, which tied in specificity with a
+ * class-pair'd shared rule and fell back to source order — page.css
+ * loading after branch.css meant a nested branch's own offset silently
+ * lost to its ancestor letter-group's. A bare element selector has no
+ * class in it at all, so both per-context overrides now win outright
+ * rather than by source-order luck. If a third kind of <details> is ever
+ * added to this webview and shouldn't get this triangle, exclude it
+ * explicitly (e.g. a :not()) rather than reintroducing the class pair.
+ */
+details > summary {
+  list-style-type: none;
+  position: relative;
+}
+details > summary::before {
+  --disclosure-marker-height-smaller: 0.4em;
+  --half-percentage: 50%;
+  --half-percentage-negative: calc(var(--half-percentage) * -1);
+  --transform: translate(
+    var(--half-percentage-negative),
+    var(--half-percentage-negative)
+  );
+  border-bottom-color: transparent;
+  border-bottom-style: solid;
+  border-bottom-width: var(--disclosure-marker-height-smaller);
+  border-left-color: var(--vscode-foreground);
+  border-left-style: solid;
+  border-left-width: 0.4em;
+  border-right-color: transparent;
+  border-right-style: solid;
+  border-right-width: 0;
+  border-top-color: transparent;
+  border-top-style: solid;
+  border-top-width: var(--disclosure-marker-height-smaller);
+  content: '';
+  position: absolute;
+  top: var(--half-percentage);
+  transform: var(--transform);
+  transition-duration: var(--disclosure-transition-duration);
+  transition-property: transform;
+  transition-timing-function: ease-out;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] > summary::before {
+  transform: var(--transform) rotate(90deg);
+}
 ul {
   list-style-type: none;
   padding-bottom: 0;
   padding-left: 0;
   padding-right: 0;
   padding-top: 0;
+}
+/* Branches list: letter groups + collapse-all */
+#collapse-all {
+  --collapse-all-padding-horizontal: 0.6em;
+  --collapse-all-padding-vertical: 0.2em;
+  background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
+  border-color: var(--vscode-button-border, var(--widget-border));
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  cursor: pointer;
+  font-size: smaller;
+  margin-bottom: 0.5em;
+  padding-bottom: var(--collapse-all-padding-vertical);
+  padding-left: var(--collapse-all-padding-horizontal);
+  padding-right: var(--collapse-all-padding-horizontal);
+  padding-top: var(--collapse-all-padding-vertical);
+}
+#collapse-all:focus,
+#collapse-all:hover {
+  background-color: var(
+    --vscode-button-secondaryHoverBackground,
+    var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
+  );
+  outline-style: none;
 }
 /**
  * .branch and .leaf share this same base look — a single ".entry" rule
@@ -88,82 +197,105 @@ ul {
 .entry.unset {
   opacity: 0.5;
 }
-/**
- * A branch is a native <details>/<summary> — expanding inline to its own
- * children, never navigating anywhere (see webviewRender/branch.ts). The
- * browser's own disclosure marker sits flush at the row's own left edge,
- * ahead of .entry.branch's own padding-left (branch.css) — that padding
- * exists to align branch text with sibling leaf text past its swatch, so
- * a native marker there would leave a stray gap. Suppressed here and
- * redrawn as a custom triangle sitting where a leaf's swatch would be
- * instead, rotating 90° when open the same way a native marker
- * conventionally would.
- *
- * A letter-group shares this exact triangle for a second, less obvious
- * reason: its own row content is wrapped in .letter-group-header, a
- * display: flex (block-level) box, and CSS's block-in-inline box-fixup
- * rules pull a block-level child apart from an inline marker preceding it
- * onto its own line — a native marker there would end up rendering a
- * whole line above the row instead of beside it. A custom, absolutely-
- * positioned triangle sidesteps box-fixup entirely, since it never
- * participates in that inline flow to begin with.
- *
- * Written against the bare details/summary elements, not
- * .branch-details/.letter-group — those two classes are, today, the only
- * things in this webview that ever render a <details>, so there's nothing
- * a plain element selector would catch that the class pair wouldn't. This
- * also sidesteps a real bug the class-pair version had: each context's own
- * triangle-offset override (.letter-group > summary::before below,
- * .branch-details > summary::before in branch.css) is one class + one
- * type + one pseudo-element, which tied in specificity with a
- * class-pair'd shared rule and fell back to source order — page.css
- * loading after branch.css meant a nested branch's own offset silently
- * lost to its ancestor letter-group's. A bare element selector has no
- * class in it at all, so both per-context overrides now win outright
- * rather than by source-order luck. If a third kind of <details> is ever
- * added to this webview and shouldn't get this triangle, exclude it
- * explicitly (e.g. a :not()) rather than reintroducing the class pair.
- */
-details > summary {
-  list-style: none;
-  position: relative;
-}
-details > summary::before {
-  --disclosure-marker-height-smaller: 0.4em;
-  --half-percentage: 50%;
-  --half-percentage-negative: calc(var(--half-percentage) * -1);
-  --transform: translate(
-    var(--half-percentage-negative),
-    var(--half-percentage-negative)
-  );
-  border-bottom-color: transparent;
-  border-bottom-style: solid;
-  border-bottom-width: var(--disclosure-marker-height-smaller);
-  border-left-color: var(--vscode-foreground);
-  border-left-style: solid;
-  border-left-width: 0.4em;
-  border-right-color: transparent;
-  border-right-style: solid;
-  border-right-width: 0;
-  border-top-color: transparent;
-  border-top-style: solid;
-  border-top-width: var(--disclosure-marker-height-smaller);
-  content: '';
-  position: absolute;
-  top: var(--half-percentage);
-  transform: var(--transform);
-  transition-duration: 0.1s;
-  transition-property: transform;
-  transition-timing-function: ease-out;
-}
-details > summary::-webkit-details-marker {
-  display: none;
-}
-details[open] > summary::before {
-  transform: var(--transform) rotate(90deg);
-}
 .field-auxiliary {
   height: fit-content;
+}
+/**
+ * Shared base for every hint span, plus modifiers used by both branches
+ * and leaves. margin-left here is the one gap all of them need — before
+ * whichever hint happens to render first (transparency, deprecation,
+ * non-standard, or hash) and between any two that render side by side —
+ * a real CSS margin rather than a leading space baked into each render
+ * function's own template string, so the gap is a style concern, not
+ * text content.
+ */
+.hint {
+  --hint-gap-left: 0.3em;
+  cursor: help;
+  margin-left: var(--hint-gap-left);
+}
+.hint.non-standard {
+  --hint-non-standard-gap-right: 0em;
+  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
+  margin-right: var(--hint-non-standard-gap-right);
+}
+.letter-group > summary {
+  --letter-group-summary-padding-vertical: 0.25em;
+  --padding--horizontal: 0;
+  cursor: pointer;
+  font-weight: bolder;
+  padding-bottom: var(--letter-group-summary-padding-vertical);
+  /**
+   * Clears the custom triangle's own footprint (centered at left: 0.5em,
+   * 0.4em wide) with a little room to spare, same idea as branch.css's
+   * .entry.branch padding-left clearing its own marker.
+   */
+  padding-left: 1em;
+  padding-right: var(--padding--horizontal);
+  padding-top: var(--letter-group-summary-padding-vertical);
+}
+.letter-group > summary::before {
+  left: 0.5em;
+}
+.letter-group > summary:focus,
+.letter-group > summary:hover {
+  color: var(--vscode-textLink-activeForeground);
+  outline-style: none;
+}
+.letter-group .count {
+  color: var(--muted-foreground);
+  flex-basis: var(--count-width);
+  flex-grow: 0;
+  flex-shrink: 0;
+  font-weight: normal;
+  text-align: right;
+}
+.letter-group .letter {
+  flex-basis: var(--letter-width);
+  flex-grow: 0;
+  flex-shrink: 0;
+}
+.letter-group .preview {
+  color: var(--muted-foreground);
+  flex-basis: auto;
+  flex-grow: 1;
+  flex-shrink: 1;
+  font-size: smaller;
+  font-weight: normal;
+}
+/**
+ * Direct-child combinator, not a descendant selector — this only ever
+ * resets the letter-group's own top-level list. A descendant selector here
+ * would also reach every nested branch's own <ul> further down the tree,
+ * tying in specificity with .branch-details > ul (branch.css, loaded
+ * before this file — see colorBranchesPanel.ts's STYLE_FILE_NAMES) and
+ * (by source order) winning, silently zeroing out branch-indent at every
+ * nesting level below the first.
+ */
+.letter-group > ul {
+  --margin: 0;
+  margin-bottom: 0.5em;
+  margin-left: var(--margin);
+  margin-right: var(--margin);
+  margin-top: var(--margin);
+}
+/**
+ * Fixed-width .letter/.count columns (not content-sized) are what makes
+ * every letter-group's summary line up with every other one — each is
+ * its own independent <summary>, so alignment only holds because the
+ * same literal widths repeat via this one shared rule, not because
+ * anything coordinates across rows. .preview takes whatever's left and
+ * wraps within its own column when long, rather than the whole row
+ * wrapping — a flex item's own content wraps without moving the item's
+ * horizontal position, so a multi-line preview still starts flush under
+ * itself on every line.
+ */
+.letter-group-header {
+  --count-width: 2em;
+  --letter-width: 1em;
+  align-items: baseline;
+  column-gap: 0.4em;
+  display: flex;
 }
 /**
  * Sticky at the top for the same reason .service-area is sticky at the
@@ -238,119 +370,4 @@ details[open] > summary::before {
   padding-left: var(--warning-padding-horizontal);
   padding-right: var(--warning-padding-horizontal);
   padding-top: var(--warning-padding-vertical);
-}
-/* Branches list: letter groups + collapse-all */
-#collapse-all {
-  --collapse-all-padding-horizontal: 0.6em;
-  --collapse-all-padding-vertical: 0.2em;
-  background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
-  border-color: var(--vscode-button-border, var(--widget-border));
-  border-radius: var(--border-radius);
-  border-style: solid;
-  border-width: var(--border-width);
-  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
-  cursor: pointer;
-  font-size: smaller;
-  margin-bottom: 0.5em;
-  padding-bottom: var(--collapse-all-padding-vertical);
-  padding-left: var(--collapse-all-padding-horizontal);
-  padding-right: var(--collapse-all-padding-horizontal);
-  padding-top: var(--collapse-all-padding-vertical);
-}
-#collapse-all:focus,
-#collapse-all:hover {
-  background-color: var(
-    --vscode-button-secondaryHoverBackground,
-    var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
-  );
-  outline-style: none;
-}
-/**
- * Shared base for every hint span, plus modifiers used by both branches
- * and leaves. margin-left here is the one gap all of them need — before
- * whichever hint happens to render first (transparency, deprecation,
- * non-standard, or hash) and between any two that render side by side —
- * a real CSS margin rather than a leading space baked into each render
- * function's own template string, so the gap is a style concern, not
- * text content.
- */
-.hint {
-  --hint-gap-left: 0.3em;
-  cursor: help;
-  margin-left: var(--hint-gap-left);
-}
-.hint.non-standard {
-  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
-}
-.letter-group > summary {
-  --letter-group-summary-padding-vertical: 0.25em;
-  --padding--horizontal: 0;
-  cursor: pointer;
-  font-weight: bolder;
-  padding-bottom: var(--letter-group-summary-padding-vertical);
-  /**
-   * Clears the custom triangle's own footprint (centered at left: 0.5em,
-   * 0.4em wide) with a little room to spare, same idea as branch.css's
-   * .entry.branch padding-left clearing its own marker.
-   */
-  padding-left: 1em;
-  padding-right: var(--padding--horizontal);
-  padding-top: var(--letter-group-summary-padding-vertical);
-}
-.letter-group > summary::before {
-  left: 0.5em;
-}
-.letter-group > summary:focus,
-.letter-group > summary:hover {
-  color: var(--vscode-textLink-activeForeground);
-  outline-style: none;
-}
-.letter-group .count {
-  color: var(--muted-foreground);
-  flex: 0 0 var(--count-width);
-  font-weight: normal;
-  text-align: right;
-}
-.letter-group .letter {
-  flex: 0 0 var(--letter-width);
-}
-.letter-group .preview {
-  color: var(--muted-foreground);
-  flex: 1 1 auto;
-  font-size: smaller;
-  font-weight: normal;
-}
-/**
- * Direct-child combinator, not a descendant selector — this only ever
- * resets the letter-group's own top-level list. A descendant selector here
- * would also reach every nested branch's own <ul> further down the tree,
- * tying in specificity with .branch-details > ul (branch.css, loaded
- * before this file — see colorBranchesPanel.ts's STYLE_FILE_NAMES) and
- * (by source order) winning, silently zeroing out branch-indent at every
- * nesting level below the first.
- */
-.letter-group > ul {
-  --margin: 0;
-  margin-bottom: 0.5em;
-  margin-left: var(--margin);
-  margin-right: var(--margin);
-  margin-top: var(--margin);
-}
-/**
- * Fixed-width .letter/.count columns (not content-sized) are what makes
- * every letter-group's summary line up with every other one — each is
- * its own independent <summary>, so alignment only holds because the
- * same literal widths repeat via this one shared rule, not because
- * anything coordinates across rows. .preview takes whatever's left and
- * wraps within its own column when long, rather than the whole row
- * wrapping — a flex item's own content wraps without moving the item's
- * horizontal position, so a multi-line preview still starts flush under
- * itself on every line.
- */
-.letter-group-header {
-  --count-width: 2em;
-  --letter-width: 1em;
-  align-items: baseline;
-  column-gap: 0.4em;
-  display: flex;
 }

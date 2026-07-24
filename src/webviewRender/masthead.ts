@@ -27,5 +27,5 @@ export function renderMastheadHtml(
     : ''
   return `<header class="masthead">
 ${warningHtml}<h2>${escapeHtml(heading)}</h2>
-${collapseAllHtml}</header>`
+${collapseAllHtml}<div class="field-auxiliary"></div></header>`
 }

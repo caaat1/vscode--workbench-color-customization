@@ -1,10 +1,23 @@
-/* Loading veil: blocks interaction until scripts finish wiring listeners */
+/**
+ * Loading veil: blocks interaction until scripts finish wiring listeners.
+ * background-color/bottom/left/position/right/top/z-index are duplicated
+ * as an inline <style> in page.ts's renderPage (z-index as the literal
+ * 2147483647, not var(--z-index--max) — that variable is defined here,
+ * the very stylesheet the duplicate exists to not depend on) — this file
+ * loading as a separate webview resource has occasionally still been in
+ * flight for the first paint or two, and the veil covering the whole
+ * screen is the one thing this page can't afford to have race. Change
+ * one of those seven properties, change the other copy too.
+ */
 .loading-veil {
   background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
-  inset: 0;
+  bottom: 0;
+  left: 0;
   opacity: 1;
   pointer-events: auto;
   position: fixed;
+  right: 0;
+  top: 0;
   transition-duration: 0.15s;
   transition-property: opacity;
   transition-timing-function: ease-out;

@@ -4,9 +4,9 @@
   bottom: 4.5em;
   display: flex;
   flex-direction: column;
-  gap: 0.4em;
   position: fixed;
   right: 1em;
+  row-gap: 0.4em;
   z-index: calc(var(--z-index--max) - 2);
 }
 .scroll-nav-button {

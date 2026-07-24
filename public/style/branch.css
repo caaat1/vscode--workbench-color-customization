@@ -19,7 +19,7 @@
  * triangle rule itself (list-style, ::before geometry, [open] rotation)
  * stays merged with .letter-group's own counterpart in page.css since both
  * genuinely share it; only this offset differs per context, so only it
- * lives here. See page.css's .letter-group summary::before for the
+ * lives here. See page.css's .letter-group > summary::before for the
  * sibling value.
  */
 .branch-details > summary::before {
