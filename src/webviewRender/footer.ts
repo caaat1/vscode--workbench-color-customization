@@ -1,13 +1,13 @@
 import type { CommitMode, LeafColor, TierBranch } from '../colorData.js'
 
-import { describeCommitMode } from './leaves.js'
+import { describeCommitMode } from './leaf.js'
 import { escapeHtml } from './page.js'
 
 /**
  * The sticky footer: coverage/commitMode captions, then the search box,
  * the standalone Settings cog, and the Help/Import/Export/About dropdown
  * menu — everything that isn't part of the property tree itself. Split
- * out of branches.ts once this grew past "two captions" into a real
+ * out of branch.ts once this grew past "two captions" into a real
  * control row of its own, on the assumption it keeps growing (real
  * search, real settings, import/export) rather than staying put.
  */

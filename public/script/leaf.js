@@ -1,9 +1,9 @@
-// This page also loads branchesView.js and veil.js as separate classic
+// This page also loads branch.js and veil.js as separate classic
 // <script> tags sharing one top-level lexical scope — redeclaring the
 // identical top-level const/let in more than one of them throws a
 // SyntaxError that silently kills whichever runs second, with no visible
 // error at all (this is what broke every interaction in this file, Back
-// included, back when branchesView.js also called acquireVsCodeApi() under
+// included, back when branch.js also called acquireVsCodeApi() under
 // the same `vscode` name). Named `vscodeApi` here to stay clear of that
 // namespace regardless of what any sibling script declares.
 const vscodeApi = window.vscode ?? (window.vscode = acquireVsCodeApi())
@@ -17,7 +17,7 @@ const fullPattern = /^[0-9a-fA-F]{8}$/
 const leadingHashPattern = /^#/
 
 // A leading '#' is what every value actually looks like once it's stored
-// in workbench.colorCustomizations (see colorData/branches.ts's
+// in workbench.colorCustomizations (see colorData/branch.ts's
 // withUpdatedLeafColor), and it's what gets pasted in from CSS or a color
 // picker — accepting and discarding it here is strictly more permissive
 // than requiring the bare form the wire format (leafEdited's `hex`) and
@@ -41,7 +41,7 @@ function expandShorthand(value) {
 // own data-unset-alpha (the server already worked out whether that's the
 // leaf's real shipped default, a generic middle value for a
 // transparency-required leaf with no mineable default, or plain opaque for
-// an ordinary leaf; see leaves.ts's unsetAlphaFor).
+// an ordinary leaf; see leaf.ts's unsetAlphaFor).
 function normalizeAlpha(value, unsetAlpha) {
   return bareRgbPattern.test(value) ? value + unsetAlpha : value
 }

@@ -6,7 +6,7 @@
 // dotted path (not just its own last segment), so a hint never bleeds
 // onto an unrelated branch elsewhere in the tree that happens to share a
 // segment name at a different depth.
-export const BRANCH_HINTS: Record<string, string> = {
+export const BRANCH_HINT: Record<string, string> = {
   walkThrough:
     'Distinct from "walkthrough" (all lowercase) — that one is the walkthrough step UI\'s own heading color. This camelCase branch is the Interactive Playground\'s embedded editor background. Both real VS Code color IDs, not a typo.',
   walkthrough:

@@ -1,6 +1,6 @@
 // Closes every open <details> in one pass — letter-groups and nested
 // branch-details alike, at any depth, since a branch is never anything
-// more than a <details> now (see webviewRender/branches.ts).
+// more than a <details> now (see webviewRender/branch.ts).
 const collapseAllButton = document.getElementById('collapse-all')
 if (collapseAllButton) {
   collapseAllButton.addEventListener('click', () => {

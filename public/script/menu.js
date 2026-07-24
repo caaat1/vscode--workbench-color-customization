@@ -41,7 +41,7 @@ if (menuButton && menuDropdown) {
   })
 }
 
-// Not a bare top-level `const vscodeApi` — leavesView.js already declares
+// Not a bare top-level `const vscodeApi` — leaf.js already declares
 // one by that exact name, and these classic <script> tags share one
 // lexical scope (see its own comment), so redeclaring it here would throw
 // a SyntaxError. Wrapped in a function instead so this file has no

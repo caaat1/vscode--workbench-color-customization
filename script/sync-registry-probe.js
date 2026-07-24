@@ -9,7 +9,7 @@ const probeDir = path.join(rootDir, '-registry-probe', '.vscode')
 const probePath = path.join(probeDir, 'settings.json')
 
 const PLACEHOLDER = '#ff00ffff'
-// Mirrors colorData/branches.ts's BASE_BRANCH: a handful of real color IDs
+// Mirrors colorData/branch.ts's BASE_BRANCH: a handful of real color IDs
 // have no branch at all (contrastBorder, focusBorder, foreground, ...) and
 // are grouped under this reserved key rather than each getting its own
 // one-leaf top-level branch — so its "leaves" ARE the full settings keys,

@@ -114,21 +114,17 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     return
   }
   const webview = colorBranchesPanel.webview
-  const branchesScriptSrc = getPublicResourceUri(
+  const branchScriptSrc = getPublicResourceUri(
     context,
     webview,
-    'script/branchesView.js'
+    'script/branch.js'
   )
-  const leavesScriptSrc = getPublicResourceUri(
-    context,
-    webview,
-    'script/leavesView.js'
-  )
+  const leafScriptSrc = getPublicResourceUri(context, webview, 'script/leaf.js')
   const veilScriptSrc = getPublicResourceUri(context, webview, 'script/veil.js')
   const coverScriptSrc = getPublicResourceUri(
     context,
     webview,
-    'script/coverPage.js'
+    'script/cover.js'
   )
   const scrollNavScriptSrc = getPublicResourceUri(
     context,
@@ -152,8 +148,8 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     logoSrc,
     webview.cspSource,
     [
-      branchesScriptSrc,
-      leavesScriptSrc,
+      branchScriptSrc,
+      leafScriptSrc,
       veilScriptSrc,
       coverScriptSrc,
       scrollNavScriptSrc,

@@ -90,7 +90,7 @@ ul {
 }
 /**
  * A branch is a native <details>/<summary> — expanding inline to its own
- * children, never navigating anywhere (see webviewRender/branches.ts). The
+ * children, never navigating anywhere (see webviewRender/branch.ts). The
  * browser's own disclosure marker sits flush at the row's own left edge,
  * ahead of .entry.branch's own padding-left (branch.css) — that padding
  * exists to align branch text with sibling leaf text past its swatch, so
@@ -169,7 +169,7 @@ details[open] > summary::before {
  * Sticky at the top for the same reason .service-area is sticky at the
  * bottom — the heading, the warning banner, and Collapse all all stay
  * reachable regardless of how far down a long, many-unfolded list you've
- * scrolled (see webviewRender/branches.ts's mastheadHtml). Needs its own
+ * scrolled (see webviewRender/masthead.ts's renderMastheadHtml). Needs its own
  * explicit z-index, unlike .service-area: .service-area is the *last*
  * element in the DOM, so normal paint order already puts it above every
  * earlier sibling with no z-index needed; this is the *first* element,
@@ -193,7 +193,7 @@ details[open] > summary::before {
  * count and the commitMode explainer (any tier with at least one leaf) both
  * use this, so they read as the same "aside" register rather than each
  * inventing their own styling. Both now live inside .service-area (see
- * webviewRender/branches.ts's serviceAreaHtml) rather than at the end of
+ * webviewRender/footer.ts's renderServiceAreaHtml) rather than at the end of
  * the list, so margin is reset to 0 here — spacing between them, and
  * between them and the search/menu row, is .service-area's own row-gap
  * instead of each <p>'s default browser margin. .setting below nudges
@@ -214,7 +214,7 @@ details[open] > summary::before {
 /**
  * The one warning banner this tool shows, rendered as a <p> inside the
  * sticky masthead, right above the heading (see
- * webviewRender/branches.ts's warningHtml). Only appears when
+ * webviewRender/masthead.ts's renderMastheadHtml). Only appears when
  * getUserOnlyWarning() in colorBranchesPanel.ts fires — live data
  * source, with workbench.colorCustomizations currently set at User scope
  * only. live mode can only write the Workspace-scope settings file (see
@@ -305,14 +305,14 @@ details[open] > summary::before {
   color: var(--vscode-textLink-activeForeground);
   outline-style: none;
 }
-.letter-group .letter {
-  flex: 0 0 var(--letter-width);
-}
 .letter-group .count {
   color: var(--muted-foreground);
   flex: 0 0 var(--count-width);
   font-weight: normal;
   text-align: right;
+}
+.letter-group .letter {
+  flex: 0 0 var(--letter-width);
 }
 .letter-group .preview {
   color: var(--muted-foreground);

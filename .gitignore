@@ -17,7 +17,7 @@ tmp/
 # isn't purely a build artifact reproducible from other tracked sources: it
 # accumulates hand-added "Pending" keys (see script/sync-registry-probe.js
 # and the comment inside the file itself) that live nowhere else. Losing it
-# to a clean/reclone would silently lose real, uncommitted work — worth
+# to a clean/re-clone would silently lose real, uncommitted work — worth
 # tracking despite the leading-dash convention. Every ancestor directory
 # needs its own negation too (git won't look inside an already-excluded
 # directory for deeper un-ignores) — this only re-includes this one file,

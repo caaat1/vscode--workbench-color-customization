@@ -1,14 +1,13 @@
 import type { ColorRegistry, LeafColor, TierBranch } from '../colorData.js'
 import { getTierContents } from '../colorData.js'
 
-import { NON_STANDARD_HINT, renderLeafRow } from './leaves.js'
+import { NON_STANDARD_HINT, renderLeafRow } from './leaf.js'
 import { escapeHtml } from './page.js'
 
 interface SortableEntry {
   sortKey: string
   html: string
 }
-
 // "editorGroupHeader" -> "editor", "gitDecoration" -> "git". Root-level
 // branch segments are always lowerCamelCase by VS Code's own naming
 // convention, so the leading run of lowercase/digit characters is exactly
@@ -18,7 +17,6 @@ interface SortableEntry {
 function firstCamelCaseSegment(segment: string): string {
   return /^[a-z0-9]+/.exec(segment)?.[0] ?? segment
 }
-
 /**
  * A quick "what's actually in here" preview for each letter-group's
  * summary line, so scanning the collapsed list — before expanding
@@ -67,7 +65,6 @@ function buildBranchPreviewsByLetter(
     ])
   )
 }
-
 /**
  * One level's worth of already-sorted <li> markup, no wrapping <ul> of its
  * own — the caller (either the root's letter-groups or a branch's own
@@ -85,7 +82,6 @@ function renderNodeList(
     .map((entry): string => entry.html)
     .join('\n')
 }
-
 /**
  * A branch is a nested <details>, expanding inline to its own children the
  * exact same way the root's letter-groups already expand — never a
@@ -126,7 +122,6 @@ ${childHtml}
 </ul>
 </details></li>`
 }
-
 /**
  * Every level mixes two kinds of children: a branch expanding to its own
  * nested level, and a leaf row that terminates right here (see
@@ -153,7 +148,6 @@ function toEntries(
     a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : 0
   )
 }
-
 /**
  * Entries arrive pre-sorted (see toEntries), so same-first-letter entries
  * are already contiguous — a single linear pass groups them without
@@ -175,7 +169,6 @@ function groupByFirstLetter(
   }
   return groups
 }
-
 /**
  * The property tree itself — the root's letter-indexed list, or the "no
  * customizations" empty state. Root-only: nested branches expand inline

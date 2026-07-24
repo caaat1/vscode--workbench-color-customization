@@ -1,7 +1,7 @@
 import type { ColorRegistry, CommitMode } from '../colorData.js'
 import { getTierContents } from '../colorData.js'
 
-import { renderPropertyListHtml } from './branches.js'
+import { renderPropertyListHtml } from './branch.js'
 import { renderServiceAreaHtml } from './footer.js'
 import { renderMastheadHtml } from './masthead.js'
 import { escapeHtml, renderPage } from './page.js'
@@ -9,7 +9,7 @@ import { renderScrollNavHtml } from './scrollNav.js'
 
 /**
  * The single render entry point for the whole page. There's only one page
- * now — a branch expands to its own children inline (see branches.ts's
+ * now — a branch expands to its own children inline (see branch.ts's
  * renderBranchNode) rather than navigating anywhere — so this just wires
  * each region's own render function together (masthead, property list,
  * scroll-nav, footer) and hands the assembled body to page.ts's renderPage

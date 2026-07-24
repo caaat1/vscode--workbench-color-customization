@@ -1,4 +1,4 @@
-import { BRANCH_HINTS } from './branchHints.js'
+import { BRANCH_HINT } from './branchHint.js'
 import { splitHex } from './hex.js'
 import type { ColorRegistry, LeafMeta } from './registry.js'
 
@@ -119,8 +119,8 @@ export function getTierContents(
     .map(([segment, isSet]): TierBranch => {
       // Keyed by full path, not bare segment, so a hint never bleeds onto
       // an unrelated branch elsewhere in the tree sharing the same last
-      // segment at a different depth — see branchHints.ts.
-      const hint = BRANCH_HINTS[[...path, segment].join('.')]
+      // segment at a different depth — see branchHint.ts.
+      const hint = BRANCH_HINT[[...path, segment].join('.')]
       return {
         segment,
         isSet,

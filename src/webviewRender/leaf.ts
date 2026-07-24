@@ -26,7 +26,7 @@ const TRANSPARENCY_HINT =
   'This color must be transparent or it will obscure content'
 
 // Same wording for every leaf's hex input — the leading # a pasted CSS/
-// picker value carries is stripped before validation (see leavesView.js's
+// picker value carries is stripped before validation (see leaf.js's
 // stripHash), so it's accepted either way, not just tolerated.
 const HASH_OPTIONAL_HINT = 'A leading # is optional here'
 
@@ -35,7 +35,7 @@ const HASH_OPTIONAL_HINT = 'A leading # is optional here'
 // key genuinely being set (the only way one gets here at all, see
 // getTierContents) could be a color contributed by some other installed
 // extension, a real VS Code color newer than this registry's own last
-// mining pass, or a typo. Exported so branches.ts's renderBranchNode can
+// mining pass, or a typo. Exported so branch.ts's renderBranchNode can
 // show the identical wording on ancestor branch entries.
 export const NON_STANDARD_HINT =
   "Not in this tool's known color registry — could be from an installed extension, a newer VS Code version, or a typo"
