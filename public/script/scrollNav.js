@@ -143,13 +143,24 @@ function updateLetterJumpButtonsUntilStable(bar, rebuild) {
   }
 }
 
+// Both bars' buttons land here — a footer button doesn't just barely
+// reveal its letter-group above the footer, it brings it all the way up
+// to the same reading position a masthead button would, right below the
+// masthead. Which letters get a button in which bar still depends on
+// that bar's own geometry (see the two isHidden tests below); only the
+// destination once you click is shared and always the top of the list.
+function computeTopOfListScrollTarget(summaryRect) {
+  const mastheadHeight = masthead ? masthead.getBoundingClientRect().height : 0
+  return summaryRect.top + window.scrollY - mastheadHeight
+}
+
 function updateMastheadLetterJumpButtons() {
   updateLetterJumpButtonsUntilStable(masthead, () => {
     const mastheadRect = masthead.getBoundingClientRect()
     buildLetterJumpButtons(
       letterJumpContainer,
       (summaryRect) => summaryRect.bottom <= mastheadRect.bottom,
-      (summaryRect) => summaryRect.top + window.scrollY - mastheadRect.height
+      computeTopOfListScrollTarget
     )
   })
 }
@@ -160,10 +171,7 @@ function updateFooterLetterJumpButtons() {
     buildLetterJumpButtons(
       footerLetterJumpContainer,
       (summaryRect) => summaryRect.top >= footerRect.top,
-      (summaryRect) =>
-        summaryRect.bottom +
-        window.scrollY -
-        (window.innerHeight - footerRect.height)
+      computeTopOfListScrollTarget
     )
   })
 }
