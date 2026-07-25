@@ -61,19 +61,168 @@ function updateScrollNavVisibility() {
   }
 }
 
-if (scrollTopButton || scrollBottomButton) {
-  window.addEventListener('scroll', updateScrollNavVisibility, {
+// One jump button per letter-group whose own header has scrolled up
+// behind the sticky masthead, or down behind the sticky footer —
+// appended into masthead.ts's #letter-jump-buttons and footer.ts's
+// #footer-letter-jump-buttons respectively. letterGroups is built once,
+// up front, and shared by both: DOM order already matches alphabetical
+// order (see branch.ts's groupByFirstLetter), so no separate sorting is
+// needed either here or when either row of buttons renders.
+const letterJumpContainer = document.getElementById('letter-jump-buttons')
+const footerLetterJumpContainer = document.getElementById(
+  'footer-letter-jump-buttons'
+)
+const masthead = document.querySelector('.masthead')
+const footer = document.querySelector('.service-area')
+const letterGroups = []
+for (const details of document.querySelectorAll('.letter-group')) {
+  const summary = details.querySelector(':scope > summary')
+  if (summary) {
+    letterGroups.push({
+      summary,
+      letter: details.querySelector('.letter')?.textContent ?? '',
+    })
+  }
+}
+
+// Shared by both the masthead and footer rows below — only the "is this
+// one hidden" test and the scroll target differ between the two, so
+// those are the only two things each caller passes in. Rebuilt from
+// scratch on every check rather than diffed against whatever's already
+// there: the list is at most a couple dozen buttons, cheap enough to
+// just recreate outright, and it means this never needs a second
+// state-tracking scheme alongside the geometry check itself.
+function buildLetterJumpButtons(container, isHidden, computeScrollTarget) {
+  if (!container || letterGroups.length === 0) {
+    return
+  }
+  container.replaceChildren()
+  for (const { summary, letter } of letterGroups) {
+    const summaryRect = summary.getBoundingClientRect()
+    if (!isHidden(summaryRect)) {
+      continue
+    }
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'toggle-all-button letter-jump-button'
+    button.textContent = letter
+    button.title = `Jump to ${letter}`
+    button.addEventListener('click', () => {
+      smoothScrollTo(computeScrollTarget(summary.getBoundingClientRect()))
+    })
+    container.append(button)
+  }
+}
+
+// Adding a letter-jump button can itself grow the bar it's added to
+// (wrapping onto another line), which can hide more letters, which can
+// need more buttons. Left alone, that growth is exactly the kind of
+// resize the ResizeObserver below reacts to, so it converges eventually
+// — but only across however many further, asynchronous callbacks that
+// takes, which measurably let a click land mid-settle: confirmed by
+// tracing an actual run where the bar's own height was still climbing
+// across three separate callback firings (116px, then 174px, then
+// 203px) before stabilizing, and a click landing in that window
+// computed a real, wrong scroll target from a stale height. Iterating
+// here to a fixed point synchronously means a call to this always
+// returns fully converged, with nothing left to settle later.
+const MAX_LETTER_JUMP_ITERATIONS = 5
+
+function updateLetterJumpButtonsUntilStable(bar, rebuild) {
+  if (!bar) {
+    return
+  }
+  let previousHeight = null
+  for (let i = 0; i < MAX_LETTER_JUMP_ITERATIONS; i++) {
+    const height = bar.getBoundingClientRect().height
+    if (height === previousHeight) {
+      return
+    }
+    previousHeight = height
+    rebuild()
+  }
+}
+
+function updateMastheadLetterJumpButtons() {
+  updateLetterJumpButtonsUntilStable(masthead, () => {
+    const mastheadRect = masthead.getBoundingClientRect()
+    buildLetterJumpButtons(
+      letterJumpContainer,
+      (summaryRect) => summaryRect.bottom <= mastheadRect.bottom,
+      (summaryRect) => summaryRect.top + window.scrollY - mastheadRect.height
+    )
+  })
+}
+
+function updateFooterLetterJumpButtons() {
+  updateLetterJumpButtonsUntilStable(footer, () => {
+    const footerRect = footer.getBoundingClientRect()
+    buildLetterJumpButtons(
+      footerLetterJumpContainer,
+      (summaryRect) => summaryRect.top >= footerRect.top,
+      (summaryRect) =>
+        summaryRect.bottom +
+        window.scrollY -
+        (window.innerHeight - footerRect.height)
+    )
+  })
+}
+
+// Rebuilding either letter-jump row on every single 'scroll' event
+// (rather than the settled position only) looks fine for an ordinary
+// scroll, but smoothScrollTo above fires a fresh 'scroll' event on every
+// rAF tick of its own ~300ms animation, and the set of hidden letters
+// genuinely does change continuously as that plays out — rebuilding a
+// whole row every ~16ms reads as a rapid-fire blink instead of one clean
+// update. This debounce is what keeps each rebuild to a single pass,
+// once scrolling has actually stopped, rather than trying to make one
+// running the whole time look smooth. updateScrollNavVisibility doesn't
+// need the same treatment: it only toggles a class on two already-
+// existing elements, nothing is ever created or destroyed, so there's no
+// flicker to debounce.
+const LETTER_JUMP_UPDATE_DEBOUNCE_MS = 50
+let letterJumpUpdateTimer = null
+
+function scheduleLetterJumpUpdate() {
+  if (letterJumpUpdateTimer !== null) {
+    clearTimeout(letterJumpUpdateTimer)
+  }
+  letterJumpUpdateTimer = setTimeout(() => {
+    letterJumpUpdateTimer = null
+    updateMastheadLetterJumpButtons()
+    updateFooterLetterJumpButtons()
+  }, LETTER_JUMP_UPDATE_DEBOUNCE_MS)
+}
+
+function handleScrollOrResize() {
+  updateScrollNavVisibility()
+  scheduleLetterJumpUpdate()
+}
+
+if (
+  scrollTopButton ||
+  scrollBottomButton ||
+  letterJumpContainer ||
+  footerLetterJumpContainer
+) {
+  window.addEventListener('scroll', handleScrollOrResize, {
     passive: true,
   })
   // Catches every other way the page's height can change that scroll
-  // alone wouldn't — a branch expanding/collapsing (including via
-  // Collapse all, which toggles many at once without necessarily firing
-  // a 'toggle' event per branch), a window resize, content still
-  // settling right after load. ResizeObserver doesn't care why the size
-  // changed, only that it did, so it covers all of those with one
-  // listener instead of hunting down each individual cause.
-  new ResizeObserver(updateScrollNavVisibility).observe(
-    document.documentElement
-  )
+  // alone wouldn't — a branch expanding/collapsing (including via a
+  // bulk toggle-all action, which toggles many at once without
+  // necessarily firing a 'toggle' event per branch), a window resize,
+  // content still settling right after load. ResizeObserver doesn't
+  // care why the size changed, only that it did, so it covers all of
+  // those with one listener instead of hunting down each individual
+  // cause — and doubles as exactly the trigger the letter-jump buttons
+  // need too, since a branch resizing is the same thing that moves
+  // letter-group headers in and out from behind the masthead or footer.
+  new ResizeObserver(handleScrollOrResize).observe(document.documentElement)
+  // Initial paint bypasses the debounce entirely — there's no rapid-fire
+  // scroll event stream to protect against yet, just a one-time correct
+  // starting state to establish immediately.
   updateScrollNavVisibility()
+  updateMastheadLetterJumpButtons()
+  updateFooterLetterJumpButtons()
 }

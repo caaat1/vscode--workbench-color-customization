@@ -30,9 +30,15 @@ export function renderMastheadHtml(
   // configuration remembered yet, so that's the one state hardcoded
   // here — branch.js takes over for every state after this first paint,
   // and starts from exactly what's rendered here, not by guessing.
+  //
+  // #letter-jump-buttons starts empty on purpose — which letter-groups
+  // have scrolled up behind this sticky masthead is a runtime-only fact
+  // (scrollNav.js populates it with one button per hidden letter,
+  // rebuilt on every scroll/resize), never known at render time.
   const toggleAllHtml = hasEntries
     ? `<button type="button" id="toggle-button-1" class="toggle-all-button hidden">Expand partially</button>
 <button type="button" id="toggle-button-2" class="toggle-all-button">Expand all</button>
+<span id="letter-jump-buttons"></span>
 `
     : ''
   return `<header class="masthead">

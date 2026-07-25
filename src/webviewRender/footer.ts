@@ -73,7 +73,15 @@ export function renderServiceAreaHtml(
   // its own oversized replaced-element default instead. The attributes
   // give it a real intrinsic size from the moment it's parsed, closing
   // that window; real CSS still wins the instant it loads, same as ever.
+  //
+  // #footer-letter-jump-buttons mirrors #letter-jump-buttons in
+  // masthead.ts — starts empty for the same reason: which letter-groups
+  // have scrolled down behind this sticky footer is a runtime-only fact
+  // (scrollNav.js populates both). A dedicated element, not
+  // .field-auxiliary above — independent of whatever that div's own
+  // still-undecided purpose turns out to be.
   return `<footer class="service-area"><div class="field-auxiliary"></div>
+<span id="footer-letter-jump-buttons"></span>
 ${coverageCaptionHtml}${commitModeHtml}<div class="service-area-controls">
 <span class="search-wrapper">
 <svg class="search-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
