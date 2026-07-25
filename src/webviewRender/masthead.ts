@@ -22,12 +22,17 @@ export function renderMastheadHtml(
       : `<p class="warning">${escapeHtml(warningMessage)}</p>\n`
   // Collapse/Expand all only when there's actually a list below to act
   // on — same condition the pre-restructure version gated Collapse all
-  // on. Expand all sits to Collapse all's right, matching source order
-  // (both are inline-block by default, same shared .toggle-all-button
-  // style — see page.css) — no explicit layout needed for that.
+  // on. Both are 2-way toggles now (see branch.js), not fixed to one
+  // action each — toggle-button-1 reads "Expand partially" once there's
+  // a remembered mixed configuration to restore, else "Collapse all";
+  // toggle-button-2 mirrors that against "Expand all"/"Collapse
+  // partially". A fresh render is always fully collapsed with no
+  // configuration remembered yet, so that's the one state hardcoded
+  // here — branch.js takes over for every state after this first paint,
+  // and starts from exactly what's rendered here, not by guessing.
   const toggleAllHtml = hasEntries
-    ? `<button type="button" id="collapse-all" class="toggle-all-button">Collapse all</button>
-<button type="button" id="expand-all" class="toggle-all-button">Expand all</button>
+    ? `<button type="button" id="toggle-button-1" class="toggle-all-button hidden">Expand partially</button>
+<button type="button" id="toggle-button-2" class="toggle-all-button">Expand all</button>
 `
     : ''
   return `<header class="masthead">

@@ -1,28 +1,136 @@
-// Closes (or opens) every <details> in one pass — letter-groups and
-// nested branch-details alike, at any depth, since a branch is never
-// anything more than a <details> now (see webviewRender/branch.ts).
-// Bypasses animateDisclosure below entirely (bulk toggling is instant,
-// not animated — every row easing open/closed at once reads as chaos,
-// not polish), but still has to clear animatingDetails for anything it
-// interrupts mid-animation — otherwise that entry's own pending
-// setTimeout is the only thing left to eventually clear it, and a click
-// on that same row in the meantime silently does nothing until it does.
-const collapseAllButton = document.getElementById('collapse-all')
-if (collapseAllButton) {
-  collapseAllButton.addEventListener('click', () => {
-    document.querySelectorAll('details[open]').forEach((details) => {
-      details.removeAttribute('open')
-      animatingDetails.delete(details)
-    })
+// State for the two toggle buttons below: every <details> on the page
+// (letter-groups and nested branch-details alike, at any depth, since a
+// branch is never anything more than a <details> now — see
+// webviewRender/branch.ts) is either all collapsed, all expanded, or a
+// mix. partialSnapshot remembers the last genuinely mixed configuration
+// the user reached by toggling individual rows — null until that's ever
+// happened once, a Set of exactly the <details> that were open in it
+// from then on, even across later trips back to fully collapsed/
+// expanded. Not persisted anywhere more permanent than this variable —
+// it only needs to survive as long as the page does.
+let partialSnapshot = null
+
+function getAllDetails() {
+  return document.querySelectorAll('details')
+}
+
+function classifyTreeState() {
+  let anyOpen = false
+  let anyClosed = false
+  for (const details of getAllDetails()) {
+    if (details.open) {
+      anyOpen = true
+    } else {
+      anyClosed = true
+    }
+    if (anyOpen && anyClosed) {
+      return 'partial'
+    }
+  }
+  return anyOpen ? 'expanded' : 'collapsed'
+}
+
+const toggleButton1 = document.getElementById('toggle-button-1')
+const toggleButton2 = document.getElementById('toggle-button-2')
+
+// Called after every point where an individual <details> actually
+// finishes opening or closing (both from summary clicks and from a
+// toggle button restoring a snapshot) — bulk collapse/expand-all calls
+// this too, but only to refresh the buttons, since going to a full
+// extreme is never itself a new partial configuration worth remembering.
+function onDisclosureSettled() {
+  const state = classifyTreeState()
+  if (state === 'partial') {
+    partialSnapshot = new Set()
+    for (const details of getAllDetails()) {
+      if (details.open) {
+        partialSnapshot.add(details)
+      }
+    }
+  }
+  updateToggleButtons(state)
+}
+
+// Each button only ever shows one of two labels across all three states
+// (see test/sandbox/collapse-expand-buttons-state.json) — toggle-button-1
+// reads "Collapse all" except when the tree is already fully collapsed,
+// where its job flips to "Expand partially"; toggle-button-2 mirrors that
+// against "Expand all" and "Collapse partially". Whichever of those two
+// would be a no-op right now (nothing collapsed to expand back to, or no
+// mixed configuration ever recorded yet) is hidden entirely rather than
+// left clickable-but-inert.
+function updateToggleButtons(state) {
+  if (!toggleButton1 || !toggleButton2) {
+    return
+  }
+  const hasSnapshot = partialSnapshot !== null
+  if (state === 'collapsed') {
+    toggleButton1.textContent = 'Expand partially'
+    toggleButton1.classList.toggle('hidden', !hasSnapshot)
+    toggleButton2.textContent = 'Expand all'
+    toggleButton2.classList.remove('hidden')
+  } else if (state === 'expanded') {
+    toggleButton1.textContent = 'Collapse all'
+    toggleButton1.classList.remove('hidden')
+    toggleButton2.textContent = 'Collapse partially'
+    toggleButton2.classList.toggle('hidden', !hasSnapshot)
+  } else {
+    toggleButton1.textContent = 'Collapse all'
+    toggleButton1.classList.remove('hidden')
+    toggleButton2.textContent = 'Expand all'
+    toggleButton2.classList.remove('hidden')
+  }
+}
+
+// Bulk toggling (both the two buttons below and restoring a snapshot) is
+// always instant, never animated through animateDisclosure — every row
+// easing open/closed at once reads as chaos, not polish — but still has
+// to clear animatingDetails for anything it interrupts mid-animation,
+// otherwise that entry's own pending setTimeout is the only thing left
+// to eventually clear it, and a click on that same row in the meantime
+// silently does nothing until it does.
+if (toggleButton1) {
+  toggleButton1.addEventListener('click', () => {
+    if (classifyTreeState() === 'collapsed') {
+      // Expand partially: only reachable while visible, i.e. only once a
+      // snapshot exists — open exactly what it remembers. Everything
+      // else is already closed, so nothing else needs touching.
+      if (partialSnapshot) {
+        for (const details of partialSnapshot) {
+          details.setAttribute('open', '')
+          animatingDetails.delete(details)
+        }
+      }
+    } else {
+      for (const details of getAllDetails()) {
+        details.removeAttribute('open')
+        animatingDetails.delete(details)
+      }
+    }
+    onDisclosureSettled()
   })
 }
-const expandAllButton = document.getElementById('expand-all')
-if (expandAllButton) {
-  expandAllButton.addEventListener('click', () => {
-    document.querySelectorAll('details:not([open])').forEach((details) => {
-      details.setAttribute('open', '')
-      animatingDetails.delete(details)
-    })
+if (toggleButton2) {
+  toggleButton2.addEventListener('click', () => {
+    if (classifyTreeState() === 'expanded') {
+      // Collapse partially: only reachable while visible, i.e. only once
+      // a snapshot exists — everything is currently open, so only close
+      // whatever the snapshot says wasn't part of it.
+      if (partialSnapshot) {
+        for (const details of getAllDetails()) {
+          if (!partialSnapshot.has(details)) {
+            details.removeAttribute('open')
+            animatingDetails.delete(details)
+          }
+        }
+      }
+    } else {
+      for (const details of getAllDetails()) {
+        details.setAttribute('open', '')
+        animatingDetails.delete(details)
+      }
+    }
+    onDisclosureSettled()
   })
 }
 
@@ -73,6 +181,7 @@ function animateDisclosure(details, content, opening) {
   if (opening) {
     content.style.height = '0px'
     details.open = true
+    onDisclosureSettled()
   }
   const startHeight = opening ? 0 : content.getBoundingClientRect().height
   const endHeight = opening ? content.scrollHeight : 0
@@ -96,6 +205,7 @@ function animateDisclosure(details, content, opening) {
     content.style.height = ''
     if (!opening) {
       details.open = false
+      onDisclosureSettled()
     }
     animatingDetails.delete(details)
   }, DISCLOSURE_TRANSITION_MS)

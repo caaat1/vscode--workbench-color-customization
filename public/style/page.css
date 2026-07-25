@@ -128,14 +128,17 @@ ul {
   padding-top: 0;
 }
 /**
- * Branches list: letter groups + Collapse all/Expand all. One shared
- * class, not #collapse-all/#expand-all each styled separately — the two
- * buttons are visually identical, only their id (for branch.js's own
- * targeting) and label differ. margin-right is the deliberate gap
- * between them (and after Expand all, before whatever follows) — a real
- * margin rather than relying on the incidental whitespace between the
- * two <button> tags in masthead.ts's own template, which would work but
- * ties the gap to formatting rather than being a controlled value.
+ * Branches list: letter groups + the two Collapse/Expand-all toggle
+ * buttons (see branch.js — each is a 2-way toggle whose label and
+ * function both depend on current state, not a fixed "Collapse all" and
+ * "Expand all"). One shared class, not #toggle-button-1/#toggle-button-2
+ * each styled separately — the two buttons are visually identical, only
+ * their id (for branch.js's own targeting) and label differ.
+ * margin-right is the deliberate gap between them (and after the second
+ * one, before whatever follows) — a real margin rather than relying on
+ * the incidental whitespace between the two <button> tags in
+ * masthead.ts's own template, which would work but ties the gap to
+ * formatting rather than being a controlled value.
  */
 .toggle-all-button {
   --toggle-all-padding-horizontal: 0.6em;
@@ -162,6 +165,22 @@ ul {
     var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
   );
   outline-style: none;
+}
+/**
+ * Hidden, not just disabled, for the one state each button's action
+ * would be a no-op — fully collapsed with no remembered mixed
+ * configuration to restore (toggle-button-1), or the expanded mirror
+ * (toggle-button-2) — the same "don't show a control with nothing to do"
+ * treatment .scroll-nav-button.hidden already uses. display: none rather
+ * than that rule's opacity/pointer-events pair: these buttons sit in
+ * normal inline flow (not position: fixed like the scroll-nav ones), so
+ * actually removing a hidden one from layout is what avoids a dead gap
+ * next to whichever button is still showing, not just avoiding a visual
+ * flash — no shared selector between the two .hidden rules, so this
+ * doesn't have to reconcile with that one's own reasoning.
+ */
+.toggle-all-button.hidden {
+  display: none;
 }
 /**
  * .branch and .leaf share this same base look — a single ".entry" rule
