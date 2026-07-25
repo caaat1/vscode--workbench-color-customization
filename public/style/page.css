@@ -127,10 +127,19 @@ ul {
   padding-right: 0;
   padding-top: 0;
 }
-/* Branches list: letter groups + collapse-all */
-#collapse-all {
-  --collapse-all-padding-horizontal: 0.6em;
-  --collapse-all-padding-vertical: 0.2em;
+/**
+ * Branches list: letter groups + Collapse all/Expand all. One shared
+ * class, not #collapse-all/#expand-all each styled separately — the two
+ * buttons are visually identical, only their id (for branch.js's own
+ * targeting) and label differ. margin-right is the deliberate gap
+ * between them (and after Expand all, before whatever follows) — a real
+ * margin rather than relying on the incidental whitespace between the
+ * two <button> tags in masthead.ts's own template, which would work but
+ * ties the gap to formatting rather than being a controlled value.
+ */
+.toggle-all-button {
+  --toggle-all-padding-horizontal: 0.6em;
+  --toggle-all-padding-vertical: 0.2em;
   background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
   border-color: var(--vscode-button-border, var(--widget-border));
   border-radius: var(--border-radius);
@@ -140,13 +149,14 @@ ul {
   cursor: pointer;
   font-size: smaller;
   margin-bottom: 0.5em;
-  padding-bottom: var(--collapse-all-padding-vertical);
-  padding-left: var(--collapse-all-padding-horizontal);
-  padding-right: var(--collapse-all-padding-horizontal);
-  padding-top: var(--collapse-all-padding-vertical);
+  margin-right: 0.5em;
+  padding-bottom: var(--toggle-all-padding-vertical);
+  padding-left: var(--toggle-all-padding-horizontal);
+  padding-right: var(--toggle-all-padding-horizontal);
+  padding-top: var(--toggle-all-padding-vertical);
 }
-#collapse-all:focus,
-#collapse-all:hover {
+.toggle-all-button:focus,
+.toggle-all-button:hover {
   background-color: var(
     --vscode-button-secondaryHoverBackground,
     var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))

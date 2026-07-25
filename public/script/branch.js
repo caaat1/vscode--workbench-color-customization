@@ -1,8 +1,9 @@
-// Closes every open <details> in one pass — letter-groups and nested
-// branch-details alike, at any depth, since a branch is never anything
-// more than a <details> now (see webviewRender/branch.ts). Bypasses
-// animateDisclosure below entirely (bulk-closing is instant, not
-// animated), but still has to clear animatingDetails for anything it
+// Closes (or opens) every <details> in one pass — letter-groups and
+// nested branch-details alike, at any depth, since a branch is never
+// anything more than a <details> now (see webviewRender/branch.ts).
+// Bypasses animateDisclosure below entirely (bulk toggling is instant,
+// not animated — every row easing open/closed at once reads as chaos,
+// not polish), but still has to clear animatingDetails for anything it
 // interrupts mid-animation — otherwise that entry's own pending
 // setTimeout is the only thing left to eventually clear it, and a click
 // on that same row in the meantime silently does nothing until it does.
@@ -11,6 +12,15 @@ if (collapseAllButton) {
   collapseAllButton.addEventListener('click', () => {
     document.querySelectorAll('details[open]').forEach((details) => {
       details.removeAttribute('open')
+      animatingDetails.delete(details)
+    })
+  })
+}
+const expandAllButton = document.getElementById('expand-all')
+if (expandAllButton) {
+  expandAllButton.addEventListener('click', () => {
+    document.querySelectorAll('details:not([open])').forEach((details) => {
+      details.setAttribute('open', '')
       animatingDetails.delete(details)
     })
   })
