@@ -1,4 +1,4 @@
-/* Scroll nav: floating fast-scroll shortcuts for a long expanded tree
+/** Scroll nav: floating fast-scroll shortcuts for a long expanded tree
    (see public/script/scroll.js) */
 .scroll-nav {
   bottom: 4.5em;
@@ -21,14 +21,16 @@
   height: 2em;
   line-height: 1;
   opacity: 1;
-  transition-duration: 0.15s;
+  transition-duration: 0.2s;
   transition-property: opacity;
   transition-timing-function: ease-out;
   width: 2em;
 }
-/* Each button hides independently (see scroll.js's
-   updateScrollNavVisibility) — not display: none, so the fade stays
-   smooth instead of an abrupt pop. */
+/**
+ * Each button hides independently (see scroll.js's
+ * updateScrollNavVisibility) — not display: none, so the fade stays
+ * smooth instead of an abrupt pop.
+ */
 .scroll-nav-button.hidden {
   opacity: 0;
   pointer-events: none;

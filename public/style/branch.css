@@ -1,4 +1,4 @@
-/* Branches list: name hints, indent, clickable state */
+/** Branches list: name hints, indent, clickable state */
 .entry-name.branch[title] {
   cursor: help;
 }

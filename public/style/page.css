@@ -245,9 +245,9 @@ ul {
   margin-left: var(--hint-gap-left);
 }
 .hint.non-standard {
-  --hint-non-standard-gap-right: 0em;
+  --hint-nonStandard-gap-right: 0em;
   color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
-  margin-right: var(--hint-non-standard-gap-right);
+  margin-right: var(--hint-nonStandard-gap-right);
 }
 .letter-group > summary {
   --letter-group-summary-padding-vertical: 0.25em;

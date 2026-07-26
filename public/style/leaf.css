@@ -1,4 +1,4 @@
-/* Leaves list: name, swatch, hex input, hints */
+/** Leaves list: name, swatch, hex input, hints */
 /**
  * Not .entry-name.branch[cursor: inherit] — cursor is an inherited
  * property, and a branch name span's ancestor <summary> already carries
