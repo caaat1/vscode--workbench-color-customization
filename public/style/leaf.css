@@ -25,7 +25,7 @@
  * experiment, rather than editing the render code to compare both looks.
  */
 .hint.hash {
-  --hint-hash-gap-right: 0.3em;
+  --hint-hash-gap-right: 0em;
   color: var(--muted-foreground);
   margin-right: var(--hint-hash-gap-right);
 }

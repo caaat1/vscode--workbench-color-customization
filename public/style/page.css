@@ -240,6 +240,7 @@ ul {
  */
 .hint {
   --hint-gap-left: 0.3em;
+  --hint-gap-right: 0em;
   cursor: help;
   margin-left: var(--hint-gap-left);
 }
@@ -327,11 +328,11 @@ ul {
   display: flex;
 }
 /**
- * Sticky at the top for the same reason .service-area is sticky at the
+ * Sticky at the top for the same reason .services is sticky at the
  * bottom — the heading, the warning banner, and Collapse all all stay
  * reachable regardless of how far down a long, many-unfolded list you've
  * scrolled (see webviewRender/masthead.ts's renderMastheadHtml). Needs its own
- * explicit z-index, unlike .service-area: .service-area is the *last*
+ * explicit z-index, unlike .services: .services is the *last*
  * element in the DOM, so normal paint order already puts it above every
  * earlier sibling with no z-index needed; this is the *first* element,
  * so it still has to paint above the list scrolling underneath it, which
@@ -353,10 +354,10 @@ ul {
  * part of the property tree itself — the root tier's branch/leaf coverage
  * count and the commitMode explainer (any tier with at least one leaf) both
  * use this, so they read as the same "aside" register rather than each
- * inventing their own styling. Both now live inside .service-area (see
- * webviewRender/footer.ts's renderServiceAreaHtml) rather than at the end of
+ * inventing their own styling. Both now live inside .services (see
+ * webviewRender/footer.ts's renderServicesHtml) rather than at the end of
  * the list, so margin is reset to 0 here — spacing between them, and
- * between them and the search/menu row, is .service-area's own row-gap
+ * between them and the search/menu row, is .services' own row-gap
  * instead of each <p>'s default browser margin. .setting below nudges
  * the color for the one that reflects an actual configured value, not
  * just a fact about the tree — same register, subtly different domain.
