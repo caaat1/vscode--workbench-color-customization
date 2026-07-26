@@ -42,12 +42,12 @@
     "notificationCenterHeader.background": "#ff00ffff",
     "notificationCenterHeader.foreground": "#ff00ffff",
     "notificationLink.foreground": "#ff00ffff",
-    "notificationToast.border": "#ff00ffff",
     "notifications.background": "#ff00ffff",
     "notifications.border": "#ff00ffff",
     "notifications.foreground": "#ff00ffff",
     "notificationsErrorIcon.foreground": "#ff00ffff",
     "notificationsInfoIcon.foreground": "#ff00ffff",
-    "notificationsWarningIcon.foreground": "#ff00ffff"
+    "notificationsWarningIcon.foreground": "#ff00ffff",
+    "notificationToast.border": "#ff00ffff"
   }
 }

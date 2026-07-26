@@ -14,7 +14,7 @@
   //
   // Last regenerated: 2026-07-26
   "workbench.colorCustomizations": {
-    "actionBar.toggledBackground": "#ff00ffff",
+    "actionBar.toggledBackground": "#ff00ffff", // OR: "#383a49", OR: "default"
     "activeSessionView.background": "#ff00ffff",
     "activeSessionView.foreground": "#ff00ffff",
     "activityBar.activeBackground": "#ff00ffff",
@@ -40,10 +40,6 @@
     "agentFeedbackEditorWidget.background": "#ff00ffff",
     "agentFeedbackEditorWidget.border": "#ff00ffff",
     "agentFeedbackInputWidget.border": "#ff00ffff",
-    "agentSessionReadIndicator.foreground": "#ff00ffff",
-    "agentSessionSelectedBadge.border": "#ff00ffff",
-    "agentSessionSelectedUnfocusedBadge.border": "#ff00ffff",
-    "agentStatusIndicator.background": "#ff00ffff",
     "agents.background": "#ff00ffff",
     "agentsBadge.background": "#ff00ffff",
     "agentsBadge.foreground": "#ff00ffff",
@@ -52,6 +48,9 @@
     "agentsChatInput.focusBorder": "#ff00ffff",
     "agentsChatInput.foreground": "#ff00ffff",
     "agentsChatInput.placeholderForeground": "#ff00ffff",
+    "agentSessionReadIndicator.foreground": "#ff00ffff",
+    "agentSessionSelectedBadge.border": "#ff00ffff",
+    "agentSessionSelectedUnfocusedBadge.border": "#ff00ffff",
     "agentsGradient.tintColor": "#ff00ffff",
     "agentsNewSessionButton.background": "#ff00ffff",
     "agentsNewSessionButton.border": "#ff00ffff",
@@ -60,6 +59,7 @@
     "agentsPanel.background": "#ff00ffff",
     "agentsPanel.border": "#ff00ffff",
     "agentsPanel.foreground": "#ff00ffff",
+    "agentStatusIndicator.background": "#ff00ffff",
     "agentsUnreadBadge.background": "#ff00ffff",
     "agentsUnreadBadge.foreground": "#ff00ffff",
     "agentsUpdateButton.downloadedBackground": "#ff00ffff",
