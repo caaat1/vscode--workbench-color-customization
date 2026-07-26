@@ -1,6 +1,7 @@
 /** Scroll nav: floating fast-scroll shortcuts for a long expanded tree
    (see public/script/scroll.js) */
 .scroll-nav {
+  align-items: center;
   bottom: 4.5em;
   display: flex;
   flex-direction: column;
@@ -10,6 +11,16 @@
   z-index: calc(var(--z-index--max) - 2);
 }
 .scroll-nav-button {
+  /**
+   * em, deliberately — --scroll-nav-button-size is left unset by
+   * .scroll-edge below on purpose, so its 2em keeps resolving against
+   * whatever font-size is locally active there instead of being pinned to
+   * a fixed rem value. That's what keeps the box-to-glyph ratio constant
+   * (always 2:1) at any scale: bumping font-size alone on .scroll-edge
+   * grows the box and the glyph together, proportionally, from one lever
+   * instead of two independently-tuned values.
+   */
+  --scroll-nav-button-size: 2em;
   background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
   border-color: var(--vscode-button-border, var(--widget-border));
   border-radius: var(--border-radius);
@@ -17,14 +28,23 @@
   border-width: var(--border-width);
   color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
   cursor: pointer;
-  font-size: 1em;
-  height: 2em;
+  height: var(--scroll-nav-button-size);
   line-height: 1;
   opacity: 1;
   transition-duration: 0.2s;
   transition-property: opacity;
   transition-timing-function: ease-out;
-  width: 2em;
+  width: var(--scroll-nav-button-size);
+}
+/**
+ * The jump-to-extreme pair (⤒/⤓) sized up from the page-step pair
+ * (↑/↓) — partly hierarchy (they bookend the more frequently used page
+ * buttons), partly legibility: ⤒/⤓'s extra bar-beneath-the-arrowhead
+ * stroke reads as a muddy blob at the base size, where a plain arrow
+ * stays crisp.
+ */
+.scroll-nav-button.scroll-edge {
+  font-size: 1.5em;
 }
 /**
  * Each button hides independently (see scroll.js's

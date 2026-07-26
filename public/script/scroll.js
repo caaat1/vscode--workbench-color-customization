@@ -49,26 +49,59 @@ if (scrollBottomButton) {
   })
 }
 
+// A "page" is deliberately less than a full viewport height, not exactly
+// one — a little overlap with what was already visible keeps the reader's
+// place recognizable across the jump, the same reason native PageUp/
+// PageDown don't scroll a full viewport either. Computed fresh on each
+// click (window.innerHeight can change between clicks, e.g. a resize),
+// but frozen for the duration of any one animation — unlike scroll-to-
+// bottom's target, a page step doesn't depend on content that can grow or
+// shrink mid-flight, so there's no equivalent staleness risk to guard
+// against here.
+const PAGE_SCROLL_FRACTION = 0.85
+
+const scrollPageUpButton = document.getElementById('scroll-page-up')
+if (scrollPageUpButton) {
+  scrollPageUpButton.addEventListener('click', () => {
+    const target = window.scrollY - window.innerHeight * PAGE_SCROLL_FRACTION
+    smoothScrollTo(() => target)
+  })
+}
+
+const scrollPageDownButton = document.getElementById('scroll-page-down')
+if (scrollPageDownButton) {
+  scrollPageDownButton.addEventListener('click', () => {
+    const target = window.scrollY + window.innerHeight * PAGE_SCROLL_FRACTION
+    smoothScrollTo(() => target)
+  })
+}
+
 // A few px of slack rather than an exact 0 — avoids both buttons visibly
 // flickering in and out right at the boundary from sub-pixel scroll
 // rounding.
 const SCROLL_EDGE_SLACK_PX = 4
 
 // Each button only shows when there's actually somewhere left for it to
-// take you — up stays hidden already at the top, down stays hidden
-// already at the bottom, and with nothing to scroll at all (a short,
-// mostly-collapsed tree) both stay hidden together.
+// take you — the top-bound pair (scroll-top, scroll-page-up) stay hidden
+// already at the top, the bottom-bound pair (scroll-bottom, scroll-page-
+// down) stay hidden already at the bottom, and with nothing to scroll at
+// all (a short, mostly-collapsed tree) all four stay hidden together.
 function updateScrollNavVisibility() {
   const scrollY = window.scrollY
   const maxScrollY = document.documentElement.scrollHeight - window.innerHeight
+  const atTop = scrollY <= SCROLL_EDGE_SLACK_PX
+  const atBottom = maxScrollY - scrollY <= SCROLL_EDGE_SLACK_PX
   if (scrollTopButton) {
-    scrollTopButton.classList.toggle('hidden', scrollY <= SCROLL_EDGE_SLACK_PX)
+    scrollTopButton.classList.toggle('hidden', atTop)
+  }
+  if (scrollPageUpButton) {
+    scrollPageUpButton.classList.toggle('hidden', atTop)
   }
   if (scrollBottomButton) {
-    scrollBottomButton.classList.toggle(
-      'hidden',
-      maxScrollY - scrollY <= SCROLL_EDGE_SLACK_PX
-    )
+    scrollBottomButton.classList.toggle('hidden', atBottom)
+  }
+  if (scrollPageDownButton) {
+    scrollPageDownButton.classList.toggle('hidden', atBottom)
   }
 }
 
@@ -196,7 +229,7 @@ function updateFooterLetterJumpButtons() {
 // update. This debounce is what keeps each rebuild to a single pass,
 // once scrolling has actually stopped, rather than trying to make one
 // running the whole time look smooth. updateScrollNavVisibility doesn't
-// need the same treatment: it only toggles a class on two already-
+// need the same treatment: it only toggles a class on four already-
 // existing elements, nothing is ever created or destroyed, so there's no
 // flicker to debounce.
 const LETTER_JUMP_UPDATE_DEBOUNCE_MS = 50
@@ -220,6 +253,8 @@ function handleScrollOrResize() {
 
 if (
   scrollTopButton ||
+  scrollPageUpButton ||
+  scrollPageDownButton ||
   scrollBottomButton ||
   letterJumpContainer ||
   footerLetterJumpContainer

@@ -1,3 +1,4 @@
+---
 dictionaries: []
 dictionaryDefinitions: []
 ignorePaths: []
@@ -9,10 +10,10 @@ words:
   - ehthumbs
   - esbuild
   - eslintcache
-  - haspopup
   - laggy
   - letterform
   - nodenext
+  - Srcs
   - stylesheet
   - undim
   - unwired
