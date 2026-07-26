@@ -1,0 +1,72 @@
+{
+  // Registry-completeness probe shard for keys starting with "m" — one
+  // slice of the split color/registry/probe workspace (see registry-probe.code-workspace
+  // to open every letter together with schema completion). Not real
+  // configuration — do not hand-edit the known block; this file is
+  // regenerated automatically by tool/sync-registry-probe.js (wired into
+  // pre-commit via lint-staged, see package.json) whenever
+  // color/registry.json changes. Real completion suggestions you
+  // hand-add here survive the next sync as a "Pending" section — wherever
+  // you add them, they're re-filed under their correct letter's shard next
+  // sync — until they're folded into the registry for real. Prefer
+  // `npm run registry:verify` for a systematic completeness check instead
+  // of manual browsing.
+  //
+  // Last regenerated: 2026-07-26
+  "workbench.colorCustomizations": {
+    "markdownAlert.caution.foreground": "#ff00ffff",
+    "markdownAlert.important.foreground": "#ff00ffff",
+    "markdownAlert.note.foreground": "#ff00ffff",
+    "markdownAlert.tip.foreground": "#ff00ffff",
+    "markdownAlert.warning.foreground": "#ff00ffff",
+    "mcpIcon.starForeground": "#ff00ffff",
+    "menu.background": "#ff00ffff",
+    "menu.border": "#ff00ffff",
+    "menu.foreground": "#ff00ffff",
+    "menu.selectionBackground": "#ff00ffff",
+    "menu.selectionBorder": "#ff00ffff",
+    "menu.selectionForeground": "#ff00ffff",
+    "menu.separatorBackground": "#ff00ffff",
+    "menubar.selectionBackground": "#ff00ffff",
+    "menubar.selectionBorder": "#ff00ffff",
+    "menubar.selectionForeground": "#ff00ffff",
+    "merge.border": "#ff00ffff",
+    "merge.commonContentBackground": "#ff00ffff",
+    "merge.commonHeaderBackground": "#ff00ffff",
+    "merge.currentContentBackground": "#ff00ffff",
+    "merge.currentHeaderBackground": "#ff00ffff",
+    "merge.incomingContentBackground": "#ff00ffff",
+    "merge.incomingHeaderBackground": "#ff00ffff",
+    "mergeEditor.change.background": "#ff00ffff",
+    "mergeEditor.change.word.background": "#ff00ffff",
+    "mergeEditor.changeBase.background": "#ff00ffff",
+    "mergeEditor.changeBase.word.background": "#ff00ffff",
+    "mergeEditor.conflict.handled.minimapOverViewRuler": "#ff00ffff",
+    "mergeEditor.conflict.handledFocused.border": "#ff00ffff",
+    "mergeEditor.conflict.handledUnfocused.border": "#ff00ffff",
+    "mergeEditor.conflict.input1.background": "#ff00ffff",
+    "mergeEditor.conflict.input2.background": "#ff00ffff",
+    "mergeEditor.conflict.unhandled.minimapOverViewRuler": "#ff00ffff",
+    "mergeEditor.conflict.unhandledFocused.border": "#ff00ffff",
+    "mergeEditor.conflict.unhandledUnfocused.border": "#ff00ffff",
+    "mergeEditor.conflictingLines.background": "#ff00ffff",
+    "minimap.background": "#ff00ffff",
+    "minimap.chatEditHighlight": "#ff00ffff",
+    "minimap.errorHighlight": "#ff00ffff",
+    "minimap.findMatchHighlight": "#ff00ffff",
+    "minimap.foregroundOpacity": "#ff00ffff",
+    "minimap.infoHighlight": "#ff00ffff",
+    "minimap.selectionHighlight": "#ff00ffff",
+    "minimap.selectionOccurrenceHighlight": "#ff00ffff",
+    "minimap.warningHighlight": "#ff00ffff",
+    "minimapGutter.addedBackground": "#ff00ffff",
+    "minimapGutter.deletedBackground": "#ff00ffff",
+    "minimapGutter.modifiedBackground": "#ff00ffff",
+    "minimapSlider.activeBackground": "#ff00ffff",
+    "minimapSlider.background": "#ff00ffff",
+    "minimapSlider.hoverBackground": "#ff00ffff",
+    "multiDiffEditor.background": "#ff00ffff",
+    "multiDiffEditor.border": "#ff00ffff",
+    "multiDiffEditor.headerBackground": "#ff00ffff"
+  }
+}

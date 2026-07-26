@@ -1,0 +1,62 @@
+{
+  // Registry-completeness probe shard for keys starting with "p" — one
+  // slice of the split color/registry/probe workspace (see registry-probe.code-workspace
+  // to open every letter together with schema completion). Not real
+  // configuration — do not hand-edit the known block; this file is
+  // regenerated automatically by tool/sync-registry-probe.js (wired into
+  // pre-commit via lint-staged, see package.json) whenever
+  // color/registry.json changes. Real completion suggestions you
+  // hand-add here survive the next sync as a "Pending" section — wherever
+  // you add them, they're re-filed under their correct letter's shard next
+  // sync — until they're folded into the registry for real. Prefer
+  // `npm run registry:verify` for a systematic completeness check instead
+  // of manual browsing.
+  //
+  // Last regenerated: 2026-07-26
+  "workbench.colorCustomizations": {
+    "panel.background": "#ff00ffff",
+    "panel.border": "#ff00ffff",
+    "panel.dropBorder": "#ff00ffff",
+    "panelInput.border": "#ff00ffff",
+    "panelSection.border": "#ff00ffff",
+    "panelSection.dropBackground": "#ff00ffff",
+    "panelSectionHeader.background": "#ff00ffff",
+    "panelSectionHeader.border": "#ff00ffff",
+    "panelSectionHeader.foreground": "#ff00ffff",
+    "panelStickyScroll.background": "#ff00ffff",
+    "panelStickyScroll.border": "#ff00ffff",
+    "panelStickyScroll.shadow": "#ff00ffff",
+    "panelTitle.activeBorder": "#ff00ffff",
+    "panelTitle.activeForeground": "#ff00ffff",
+    "panelTitle.border": "#ff00ffff",
+    "panelTitle.inactiveForeground": "#ff00ffff",
+    "panelTitleBadge.background": "#ff00ffff",
+    "panelTitleBadge.foreground": "#ff00ffff",
+    "peekView.border": "#ff00ffff",
+    "peekViewEditor.background": "#ff00ffff",
+    "peekViewEditor.matchHighlightBackground": "#ff00ffff",
+    "peekViewEditor.matchHighlightBorder": "#ff00ffff",
+    "peekViewEditorGutter.background": "#ff00ffff",
+    "peekViewEditorStickyScroll.background": "#ff00ffff",
+    "peekViewEditorStickyScrollGutter.background": "#ff00ffff",
+    "peekViewResult.background": "#ff00ffff",
+    "peekViewResult.fileForeground": "#ff00ffff",
+    "peekViewResult.lineForeground": "#ff00ffff",
+    "peekViewResult.matchHighlightBackground": "#ff00ffff",
+    "peekViewResult.selectionBackground": "#ff00ffff",
+    "peekViewResult.selectionForeground": "#ff00ffff",
+    "peekViewTitle.background": "#ff00ffff",
+    "peekViewTitleDescription.foreground": "#ff00ffff",
+    "peekViewTitleLabel.foreground": "#ff00ffff",
+    "pickerGroup.border": "#ff00ffff",
+    "pickerGroup.foreground": "#ff00ffff",
+    "ports.iconRunningProcessForeground": "#ff00ffff",
+    "problemsErrorIcon.foreground": "#ff00ffff",
+    "problemsInfoIcon.foreground": "#ff00ffff",
+    "problemsWarningIcon.foreground": "#ff00ffff",
+    "profileBadge.background": "#ff00ffff",
+    "profileBadge.foreground": "#ff00ffff",
+    "profiles.sashBorder": "#ff00ffff",
+    "progressBar.background": "#ff00ffff"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": {
+    "items": {
+      "additionalProperties": false,
+      "properties": {
+        "defaultAlpha": {
+          "description": "VS Code's own shipped alpha byte (2 hex digits) for a needsTransparency leaf, mined where the registerColor() default was a literal hex.",
+          "pattern": "^[0-9a-fA-F]{2}$",
+          "type": "string"
+        },
+        "deprecationMessage": {
+          "description": "VS Code's own deprecation notice for this color id, verbatim.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "description": {
+          "description": "VS Code's own registerColor() description, verbatim. Omitted entirely (not stored as \"\") for the handful of ids with a genuinely empty description upstream.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "description": "The leaf's own name — the full settings key is this branch's key + '.' + name, except under (base) where name IS the full key.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "needsTransparency": {
+          "const": true,
+          "description": "True means this color's value is expected to carry real alpha. Only ever stored as true — false is represented by omitting the field."
+        }
+      },
+      "required": ["name"],
+      "type": "object"
+    },
+    "type": "array"
+  },
+  "description": "color/registry.json: a hand-maintained snapshot of VS Code's real ColorRegistry, keyed by branch name (or the reserved \"(base)\" key for ids with no branch at all) to an array of leaf metadata objects. See CLAUDE.md and the registry-mining skill for how this file is populated and kept in sync.",
+  "title": "workbench-color-customization color registry",
+  "type": "object"
+}

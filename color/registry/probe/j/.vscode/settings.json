@@ -1,0 +1,23 @@
+{
+  // Registry-completeness probe shard for keys starting with "j" — one
+  // slice of the split color/registry/probe workspace (see registry-probe.code-workspace
+  // to open every letter together with schema completion). Not real
+  // configuration — do not hand-edit the known block; this file is
+  // regenerated automatically by tool/sync-registry-probe.js (wired into
+  // pre-commit via lint-staged, see package.json) whenever
+  // color/registry.json changes. Real completion suggestions you
+  // hand-add here survive the next sync as a "Pending" section — wherever
+  // you add them, they're re-filed under their correct letter's shard next
+  // sync — until they're folded into the registry for real. Prefer
+  // `npm run registry:verify` for a systematic completeness check instead
+  // of manual browsing.
+  //
+  // Currently empty — no VS Code color id starting with "j" exists
+  // yet. Left in place (not pruned) specifically so this letter already has
+  // a real workspace root the moment one is introduced: open this file and
+  // start typing inside the object below to get real IntelliSense
+  // completion immediately, no script run needed first.
+  //
+  // Last regenerated: 2026-07-26
+  "workbench.colorCustomizations": {}
+}
