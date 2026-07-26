@@ -1,7 +1,7 @@
 /**
  * Service-footer triggers: the standalone Settings cog plus the
  * Help/Import/Export/About dropdown menu next to it (see
- * public/script/menu.js)
+ * public/script/services/menu.js)
  */
 .menu-wrapper {
   position: relative;

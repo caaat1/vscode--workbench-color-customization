@@ -30,10 +30,10 @@ const STYLE_FILE_NAMES = [
   'style/branch.css',
   'style/cover.css',
   'style/leaf.css',
-  'style/menu.css',
   'style/page.css',
-  'style/scrollNav.css',
-  'style/serviceArea.css',
+  'style/scroll.css',
+  'style/services.css',
+  'style/services/menu.css',
   'style/veil.css',
 ]
 
@@ -134,12 +134,16 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     webview,
     'script/cover.js'
   )
-  const scrollNavScriptSrc = getPublicResourceUri(
+  const scrollScriptSrc = getPublicResourceUri(
     context,
     webview,
-    'script/scrollNav.js'
+    'script/scroll.js'
   )
-  const menuScriptSrc = getPublicResourceUri(context, webview, 'script/menu.js')
+  const menuScriptSrc = getPublicResourceUri(
+    context,
+    webview,
+    'script/services/menu.js'
+  )
   const styleSrcs = STYLE_FILE_NAMES.map((name): string =>
     getPublicResourceUri(context, webview, name)
   )
@@ -160,7 +164,7 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
       leafScriptSrc,
       veilScriptSrc,
       coverScriptSrc,
-      scrollNavScriptSrc,
+      scrollScriptSrc,
       menuScriptSrc,
     ],
     styleSrcs,

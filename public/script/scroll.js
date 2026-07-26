@@ -73,7 +73,7 @@ const footerLetterJumpContainer = document.getElementById(
   'footer-letter-jump-buttons'
 )
 const masthead = document.querySelector('.masthead')
-const footer = document.querySelector('.service-area')
+const footer = document.querySelector('.services')
 const letterGroups = []
 for (const details of document.querySelectorAll('.letter-group')) {
   const summary = details.querySelector(':scope > summary')

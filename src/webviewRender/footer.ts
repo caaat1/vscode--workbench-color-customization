@@ -11,7 +11,7 @@ import { escapeHtml } from './page.js'
  * control row of its own, on the assumption it keeps growing (real
  * search, real settings, import/export) rather than staying put.
  */
-export function renderServiceAreaHtml(
+export function renderServicesHtml(
   branches: TierBranch[],
   leaves: LeafColor[],
   leafCount: number,
@@ -68,7 +68,7 @@ export function renderServiceAreaHtml(
   // The search icon's width/height="16" attributes duplicate what
   // .search-icon's CSS already sets via --size — deliberately: an <svg>
   // with only a viewBox has no intrinsic size of its own, so if it ever
-  // paints even one frame before serviceArea.css has applied (webview
+  // paints even one frame before services.css has applied (webview
   // resource loading occasionally races this), the browser falls back to
   // its own oversized replaced-element default instead. The attributes
   // give it a real intrinsic size from the moment it's parsed, closing
@@ -77,12 +77,12 @@ export function renderServiceAreaHtml(
   // #footer-letter-jump-buttons mirrors #letter-jump-buttons in
   // masthead.ts — starts empty for the same reason: which letter-groups
   // have scrolled down behind this sticky footer is a runtime-only fact
-  // (scrollNav.js populates both). A dedicated element, not
+  // (scroll.js populates both). A dedicated element, not
   // .field-auxiliary above — independent of whatever that div's own
   // still-undecided purpose turns out to be.
-  return `<footer class="service-area"><div class="field-auxiliary"></div>
+  return `<footer class="services"><div class="field-auxiliary"></div>
 <span id="footer-letter-jump-buttons"></span>
-${coverageCaptionHtml}${commitModeHtml}<div class="service-area-controls">
+${coverageCaptionHtml}${commitModeHtml}<div class="services-controls">
 <span class="search-wrapper">
 <svg class="search-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
 <input type="search" class="search-input" placeholder="Search colors… (coming soon)" disabled />

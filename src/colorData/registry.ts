@@ -33,6 +33,27 @@ export type ColorRegistry = Record<string, LeafMeta[]>
 const REGISTRY_FILE_SEGMENTS = ['media', 'colorRegistry.json']
 const REGISTRY_META_FILE_SEGMENTS = ['media', 'colorRegistry.meta.json']
 
+// Lazily created, disposed via context.subscriptions on first use — a
+// console.warn would land here too (VS Code routes extension console
+// output into its own "Extension Host" channel), but this project's own
+// lint rule (no-console: error in src/) rules that out, and a dedicated
+// channel is the more discoverable, idiomatic place for it anyway: it
+// shows up by name in the Output panel's channel picker rather than
+// buried in the generic Extension Host log.
+let diagnosticsChannel: vscode.OutputChannel | undefined
+
+function getDiagnosticsChannel(
+  context: vscode.ExtensionContext
+): vscode.OutputChannel {
+  if (diagnosticsChannel === undefined) {
+    diagnosticsChannel = vscode.window.createOutputChannel(
+      'workbench-color-customization'
+    )
+    context.subscriptions.push(diagnosticsChannel)
+  }
+  return diagnosticsChannel
+}
+
 /**
  * Ships alongside colorRegistry.json — `lastVerified` is stamped by
  * `npm run registry:verify` (tool/verify-registry.mjs) only on a fully
@@ -69,11 +90,27 @@ export async function loadColorRegistry(
   if (typeof parsed !== 'object' || parsed === null) {
     return {}
   }
-  return Object.fromEntries(
-    Object.entries(parsed).filter((pair): pair is [string, LeafMeta[]] =>
-      isLeafMetaArray(pair[1])
-    )
+  const droppedBranches: string[] = []
+  const validEntries = Object.entries(parsed).filter(
+    (pair): pair is [string, LeafMeta[]] => {
+      const isValid = isLeafMetaArray(pair[1])
+      if (!isValid) {
+        droppedBranches.push(pair[0])
+      }
+      return isValid
+    }
   )
+  // A malformed branch here means colorRegistry.json's shape broke (a hand
+  // edit, most likely) — surfacing it rather than silently dropping the
+  // branch is the only signal anyone gets that something's missing, since
+  // this file ships with the extension itself and its shape is otherwise
+  // unchecked once packaged.
+  if (droppedBranches.length > 0) {
+    getDiagnosticsChannel(context).appendLine(
+      `colorRegistry.json: dropped ${droppedBranches.length} malformed branch(es) — not an array of valid leaf objects: ${droppedBranches.join(', ')}`
+    )
+  }
+  return Object.fromEntries(validEntries)
 }
 
 function isColorRegistryMeta(value: unknown): value is ColorRegistryMeta {

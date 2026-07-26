@@ -1,6 +1,6 @@
-/* Service area: coverage/commitMode captions, then search + settings +
+/* Services: coverage/commitMode captions, then search + settings +
    menu, pinned under the letter list */
-.service-area {
+.services {
   --padding--vertical: 0.75em;
   background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
   border-top-color: var(--widget-border);
@@ -14,7 +14,7 @@
   position: sticky;
   row-gap: 0.4em;
 }
-.service-area-controls {
+.services-controls {
   align-items: center;
   column-gap: 0.75em;
   display: flex;

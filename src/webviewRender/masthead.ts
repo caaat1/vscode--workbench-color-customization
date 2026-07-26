@@ -4,10 +4,10 @@ import { escapeHtml } from './page.js'
  * Sticky top strip — heading, the live/User-only warning when present, and
  * Collapse all/Expand all — stays reachable no matter how far down a
  * long, many-unfolded list you've scrolled, the same reason the
- * scroll-nav buttons and the sticky .service-area footer exist. The
+ * scroll-nav buttons and the sticky .services footer exist. The
  * coverage/commitMode captions deliberately aren't here: they're an
  * aside about the data, not a control you need pinned, so they live in
- * the footer instead (see footer.ts's renderServiceAreaHtml) — two
+ * the footer instead (see footer.ts's renderServicesHtml) — two
  * informational asides together (what's covered, how edits behave)
  * rather than split across the top and bottom of the page.
  */
@@ -33,7 +33,7 @@ export function renderMastheadHtml(
   //
   // #letter-jump-buttons starts empty on purpose — which letter-groups
   // have scrolled up behind this sticky masthead is a runtime-only fact
-  // (scrollNav.js populates it with one button per hidden letter,
+  // (scroll.js populates it with one button per hidden letter,
   // rebuilt on every scroll/resize), never known at render time.
   const toggleAllHtml = hasEntries
     ? `<button type="button" id="toggle-button-1" class="toggle-all-button hidden">Expand partially</button>

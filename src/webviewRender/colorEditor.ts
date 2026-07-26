@@ -2,10 +2,10 @@ import type { ColorRegistry, CommitMode } from '../colorData.js'
 import { getTierContents } from '../colorData.js'
 
 import { renderPropertyListHtml } from './branch.js'
-import { renderServiceAreaHtml } from './footer.js'
+import { renderServicesHtml } from './footer.js'
 import { renderMastheadHtml } from './masthead.js'
 import { escapeHtml, renderPage } from './page.js'
-import { renderScrollNavHtml } from './scrollNav.js'
+import { renderScrollHtml } from './scroll.js'
 
 /**
  * The single render entry point for the whole page. There's only one page
@@ -36,19 +36,19 @@ export function renderColorEditorHtml(
   const listHtml = renderPropertyListHtml(source, registry, branches, leaves)
   const content = `${mastheadHtml}
 ${listHtml}`
-  const serviceAreaHtml = renderServiceAreaHtml(
+  const servicesHtml = renderServicesHtml(
     branches,
     leaves,
     leafCount,
     commitMode,
     immediateDebounceMs
   )
-  const scrollNavHtml = renderScrollNavHtml()
+  const scrollHtml = renderScrollHtml()
   const body = `<div id="color-editor" data-commit-mode="${escapeHtml(commitMode)}" data-immediate-debounce-ms="${immediateDebounceMs}">
 ${content}
 </div>
-${scrollNavHtml}
-${serviceAreaHtml}`
+${scrollHtml}
+${servicesHtml}`
   return renderPage(
     heading,
     logoSrc,
