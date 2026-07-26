@@ -1,6 +1,7 @@
 /** @type {import('stylelint').Config} */
 export default {
   extends: ['stylelint-config-standard'],
+  plugins: ['stylelint-order'],
   overrides: [
     {
       files: ['public/style/services/settings.css'],
@@ -11,6 +12,11 @@ export default {
     },
   ],
   rules: {
+    // Alphabetical property order within each selector (CLAUDE.md CSS
+    // Conventions). @keyframes percentage-step order is a separate axis
+    // (selector order, not property order) that this rule doesn't touch.
+    'order/properties-alphabetical-order': true,
+
     // Bans hex colors in favor of oklch() (CLAUDE.md CSS Conventions).
     'color-no-hex': true,
     // Zero-unit values drop the unit, angles excepted (CLAUDE.md CSS Conventions).
