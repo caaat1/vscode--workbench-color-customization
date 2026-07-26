@@ -1,0 +1,66 @@
+{
+  // Registry-completeness probe shard for keys starting with "c" — one
+  // slice of the split registry-probe workspace (see registry-probe.code-workspace
+  // to open every letter together with schema completion). Not real
+  // configuration — do not hand-edit the known block; this file is
+  // regenerated automatically by tool/sync-registry-probe.js (wired into
+  // pre-commit via lint-staged, see package.json) whenever
+  // media/colorRegistry.json changes. Real completion suggestions you
+  // hand-add here survive the next sync as a "Pending" section — wherever
+  // you add them, they're re-filed under their correct letter's shard next
+  // sync — until they're folded into the registry for real. Prefer
+  // `npm run registry:verify` for a systematic completeness check instead
+  // of manual browsing.
+  //
+  // Last regenerated: 2026-07-26
+  "workbench.colorCustomizations": {
+    "chart.axis": "#ff00ffff",
+    "chart.guide": "#ff00ffff",
+    "chart.line": "#ff00ffff",
+    "charts.blue": "#ff00ffff",
+    "charts.foreground": "#ff00ffff",
+    "charts.green": "#ff00ffff",
+    "charts.lines": "#ff00ffff",
+    "charts.orange": "#ff00ffff",
+    "charts.purple": "#ff00ffff",
+    "charts.red": "#ff00ffff",
+    "charts.yellow": "#ff00ffff",
+    "chat.avatarBackground": "#ff00ffff",
+    "chat.avatarForeground": "#ff00ffff",
+    "chat.checkpointSeparator": "#ff00ffff",
+    "chat.editedFileForeground": "#ff00ffff",
+    "chat.inputWorkingBorderColor1": "#ff00ffff",
+    "chat.inputWorkingBorderColor2": "#ff00ffff",
+    "chat.inputWorkingBorderColor3": "#ff00ffff",
+    "chat.linesAddedForeground": "#ff00ffff",
+    "chat.linesRemovedForeground": "#ff00ffff",
+    "chat.requestBackground": "#ff00ffff",
+    "chat.requestBorder": "#ff00ffff",
+    "chat.requestBubbleBackground": "#ff00ffff",
+    "chat.requestBubbleHoverBackground": "#ff00ffff",
+    "chat.requestCodeBorder": "#ff00ffff",
+    "chat.slashCommandBackground": "#ff00ffff",
+    "chat.slashCommandForeground": "#ff00ffff",
+    "chat.thinkingShimmer": "#ff00ffff",
+    "checkbox.background": "#ff00ffff",
+    "checkbox.border": "#ff00ffff",
+    "checkbox.disabled.background": "#ff00ffff",
+    "checkbox.disabled.foreground": "#ff00ffff",
+    "checkbox.foreground": "#ff00ffff",
+    "checkbox.selectBackground": "#ff00ffff",
+    "checkbox.selectBorder": "#ff00ffff",
+    "commandCenter.activeBackground": "#ff00ffff",
+    "commandCenter.activeBorder": "#ff00ffff",
+    "commandCenter.activeForeground": "#ff00ffff",
+    "commandCenter.background": "#ff00ffff",
+    "commandCenter.border": "#ff00ffff",
+    "commandCenter.debuggingBackground": "#ff00ffff",
+    "commandCenter.foreground": "#ff00ffff",
+    "commandCenter.inactiveBorder": "#ff00ffff",
+    "commandCenter.inactiveForeground": "#ff00ffff",
+    "commentsView.resolvedIcon": "#ff00ffff",
+    "commentsView.unresolvedIcon": "#ff00ffff",
+    "contrastActiveBorder": "#ff00ffff",
+    "contrastBorder": "#ff00ffff"
+  }
+}

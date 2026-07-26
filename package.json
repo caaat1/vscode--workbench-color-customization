@@ -92,7 +92,7 @@
       "prettier --write"
     ],
     "media/colorRegistry.json": [
-      "node script/sync-registry-probe.js"
+      "node tool/sync-registry-probe.js"
     ]
   },
   "main": "./out/extension.cjs",
@@ -118,11 +118,12 @@
     "lint:src:fix:no-cache": "npm run lint:src:fix -- --no-cache",
     "lint:src:no-cache": "npm run lint:src -- --no-cache",
     "out:clean": "rimraf out",
-    "package": "npm run dist:clean && node script/prepare-dist.mjs && vsce package --out dist/vsix/",
+    "package": "npm run dist:clean && node tool/prepare-dist.mjs && vsce package --out dist/vsix/",
     "package:bump": "npm version patch --no-git-tag-version && npm run package",
     "prepare": "husky",
-    "probe:sync": "node script/sync-registry-probe.js",
-    "registry:verify": "node script/verify-registry.mjs",
+    "probe:merge": "node tool/merge-registry-probe.mjs",
+    "probe:sync": "node tool/sync-registry-probe.js",
+    "registry:verify": "node tool/verify-registry.mjs",
     "type-check": "tsc --noEmit",
     "validate": "npm run type-check && npm run lint:src && npm run lint:public && npm run format:check",
     "validate:fix": "npm run type-check && npm run lint:src:fix && npm run lint:public:fix && npm run format:write",
@@ -130,5 +131,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.42"
+  "version": "0.1.43"
 }

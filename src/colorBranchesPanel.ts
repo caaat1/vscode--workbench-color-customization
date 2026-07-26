@@ -8,6 +8,7 @@ import {
   getImmediateDebounceMs,
   loadColorData,
   loadColorRegistry,
+  loadColorRegistryMeta,
   saveColorData,
   withRemovedLeaf,
   withUpdatedLeafColor,
@@ -61,7 +62,9 @@ function countLeaves(registry: ColorRegistry): number {
 // package.json happens to contain) — read each field defensively rather
 // than trusting it, and fall back to the one value guaranteed correct
 // regardless (this extension's own hardcoded name).
-function getAboutMessage(context: vscode.ExtensionContext): string {
+async function getAboutMessage(
+  context: vscode.ExtensionContext
+): Promise<string> {
   const packageJSON: unknown = context.extension.packageJSON
   const record =
     typeof packageJSON === 'object' && packageJSON !== null
@@ -75,7 +78,12 @@ function getAboutMessage(context: vscode.ExtensionContext): string {
     typeof record['version'] === 'string' ? record['version'] : '?'
   const description =
     typeof record['description'] === 'string' ? record['description'] : ''
-  return `${name} v${version}${description === '' ? '' : ` — ${description}`}`
+  const { lastVerified } = await loadColorRegistryMeta(context)
+  const verifiedLine =
+    lastVerified === undefined
+      ? ''
+      : `\nColor registry last verified: ${lastVerified}`
+  return `${name} v${version}${description === '' ? '' : ` — ${description}`}${verifiedLine}`
 }
 
 // Every service-footer trigger besides About posts one of these — a real
@@ -193,7 +201,7 @@ async function handleWebviewMessage(
       return
     }
     case 'aboutRequested': {
-      await vscode.window.showInformationMessage(getAboutMessage(context))
+      await vscode.window.showInformationMessage(await getAboutMessage(context))
       return
     }
     case 'settingsRequested':

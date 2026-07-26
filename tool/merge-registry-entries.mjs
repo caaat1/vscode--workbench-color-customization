@@ -6,7 +6,7 @@
 // deliberately sit out of strict ASCII order (see CLAUDE.md) and this must
 // not disturb them.
 //
-// Usage: node script/merge-registry-entries.mjs <mined-results.json>
+// Usage: node tool/merge-registry-entries.mjs <mined-results.json>
 //   <mined-results.json>: { "full.dotted.key": { description, needsTransparency?, deprecationMessage?, defaultAlpha? }, ... }
 //   — the output shape mine-registry-keys.mjs, mine-default-alpha.mjs, and
 //   mine-git-extension-colors.mjs all share. Merge their outputs for the
@@ -29,7 +29,7 @@ const REGISTRY_PATH = new URL('../media/colorRegistry.json', import.meta.url)
 const minedPath = process.argv[2]
 if (!minedPath) {
   console.error(
-    'Usage: node script/merge-registry-entries.mjs <mined-results.json>'
+    'Usage: node tool/merge-registry-entries.mjs <mined-results.json>'
   )
   process.exit(1)
 }

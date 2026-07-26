@@ -6,7 +6,7 @@
 // defaultAlpha unset for those is correct, not a gap. See
 // media/colorRegistry.json's LeafMeta.defaultAlpha doc comment.
 //
-// Usage: node script/mine-default-alpha.mjs <keys-file>
+// Usage: node tool/mine-default-alpha.mjs <keys-file>
 //   <keys-file>: one full dotted key per line. Reads from stdin if omitted.
 
 import { readFileSync } from 'node:fs'

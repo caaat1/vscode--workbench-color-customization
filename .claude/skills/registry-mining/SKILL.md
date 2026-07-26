@@ -8,7 +8,7 @@ description: Mine new workbench.colorCustomizations keys from an installed VS Co
 `media/colorRegistry.json` is a hand-maintained snapshot of VS Code's real
 `ColorRegistry` — there's no public extension API that exposes it, so every
 entry has to be mined from an actually-installed VS Code's own bundled JS.
-The toolchain for this lives in `script/` and is fully generic (no
+The toolchain for this lives in `tool/` and is fully generic (no
 per-letter or per-branch hardcoding), reused across every batch this
 registry has ever grown by.
 
@@ -22,13 +22,13 @@ wrong; it may just need a different miner.
 1. **Core `registerColor()` calls** — the vast majority: `oe("id",
 defaultsArg, descArg, transparencyArg?, deprecationArg?)`, where `oe` is
    the workbench bundle's own minified alias for `registerColor()`. Mined
-   by `script/mine-registry-keys.mjs`.
+   by `tool/mine-registry-keys.mjs`.
 2. **The bundled git extension's own `package.json`** — 11 colors
    (`git.blame.*`, `gitDecoration.*`) contributed declaratively via
    `contributes.colors`, with descriptions as `%nlsKey%` placeholders
    resolved through that extension's own `package.nls.json`, not the core
    `nls.messages.json`. No `needsTransparency`/`deprecationMessage` support
-   in this schema at all. Mined by `script/mine-git-extension-colors.mjs`.
+   in this schema at all. Mined by `tool/mine-git-extension-colors.mjs`.
 3. **`terminal.ansi*`** — the 16 ANSI terminal colors, registered through a
    data-table loop (`for (let s in eHt) oe(s, o.defaults, d(18211,null,e))`)
    rather than individual literal-string `oe("terminal.ansi...",` calls, so
@@ -38,7 +38,7 @@ defaultsArg, descArg, transparencyArg?, deprecationArg?)`, where `oe` is
    `terminal.ansiBlack`) — build these 16 entries by hand rather than
    trying to mine them.
 
-`script/verify-registry.mjs` already knows all three and hardcodes the 16
+`tool/verify-registry.mjs` already knows all three and hardcodes the 16
 ANSI ids directly, so it needs no per-run input. Beyond key existence, it
 also re-mines `needsTransparency` and `deprecationMessage` for every key
 found through the core mechanism and diffs each against what's stored —
@@ -50,32 +50,35 @@ different wording).
 ## Workflow: folding in new keys
 
 1. **Get the definitive new-key list.** Don't trust reported line numbers
-   in `-registry-probe/.vscode/settings.json` — hand edits there are
-   error-prone (a stray trailing comma breaks the JSON parse; fix that
-   first if `npm run probe:sync` throws). Instead run `npm run probe:sync`
-   and read its "Pending" warning output, or compute it directly:
+   in the `registry-probe/<letter>/.vscode/settings.json` shards — hand
+   edits there are error-prone (a stray trailing comma breaks the JSON
+   parse; fix that first if `npm run probe:sync` throws). Instead run
+   `npm run probe:sync` and read its "Pending" warning output, or compute
+   it directly against the merged view (`npm run probe:merge` recombines
+   every shard back into one object):
 
    ```
    node -e "
+   const { execSync } = require('child_process');
    const fs = require('fs');
    const registry = JSON.parse(fs.readFileSync('media/colorRegistry.json', 'utf8'));
    const known = new Set();
    for (const [b, leaves] of Object.entries(registry))
      for (const l of leaves) known.add(b === '(base)' ? l.name : b + '.' + l.name);
-   const probe = JSON.parse(fs.readFileSync('-registry-probe/.vscode/settings.json', 'utf8').replace(/\/\/.*$/gm, ''));
-   const pending = Object.keys(probe['workbench.colorCustomizations']).filter((k) => !known.has(k));
+   const merged = JSON.parse(execSync('node tool/merge-registry-probe.mjs', { encoding: 'utf8' }));
+   const pending = Object.keys(merged['workbench.colorCustomizations']).filter((k) => !known.has(k));
    console.log(pending.sort().join('\n'));
    "
    ```
 
-   This is the actual diff regardless of how the probe file's hand-added
-   entries are laid out.
+   This is the actual diff regardless of how the probe shards' hand-added
+   entries are laid out, or which shard they were (mis)added to.
 
 2. **Mine.** Write the key list to a scratch file (one full dotted key per
    line — outside the repo, e.g. the session scratchpad), then:
 
    ```
-   node script/mine-registry-keys.mjs keys.txt > mined.json
+   node tool/mine-registry-keys.mjs keys.txt > mined.json
    ```
 
    Check for `"error": "NOT FOUND"` entries — for each, work out which of
@@ -88,7 +91,7 @@ different wording).
    flagged `needsTransparency: true`:
 
    ```
-   node script/mine-default-alpha.mjs transparency-keys.txt > alpha.json
+   node tool/mine-default-alpha.mjs transparency-keys.txt > alpha.json
    ```
 
    Most will resolve to `{}` (no `defaultAlpha`) — the default is a runtime
@@ -117,7 +120,7 @@ different wording).
 5. **Merge**:
 
    ```
-   node script/merge-registry-entries.mjs mined.json
+   node tool/merge-registry-entries.mjs mined.json
    ```
 
    Purely mechanical — preserves existing branch order (including the

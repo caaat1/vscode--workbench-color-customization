@@ -4,7 +4,7 @@
   "endOfLine": "lf",
   "overrides": [
     {
-      "files": ["*.json", "*.jsonc"],
+      "files": ["*.code-workspace", "*.json", "*.jsonc"],
       "options": {
         "trailingComma": "none"
       }

@@ -21,12 +21,12 @@
 //      literal-string oe("terminal.ansi...", calls, so they never match
 //      pattern 1 and are hardcoded here instead.
 //
-// Usage: node script/verify-registry.mjs
+// Usage: node tool/verify-registry.mjs
 // Exit code 1 if any drift is found (missing/stale ids, or a
 // needsTransparency/deprecationMessage mismatch), 0 if the registry is
 // exactly complete and exactly correct.
 
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 import { findVscodeInstallFiles } from './vscodeInstall.mjs'
 
@@ -107,6 +107,7 @@ function minedDeprecationMessage(bundle, nls, key) {
 }
 
 const REGISTRY_PATH = new URL('../media/colorRegistry.json', import.meta.url)
+const META_PATH = new URL('../media/colorRegistry.meta.json', import.meta.url)
 const BASE_BRANCH = '(base)'
 
 const ANSI_NAMES = [
@@ -230,6 +231,15 @@ if (
   deprecationMismatches.length === 0
 ) {
   console.log('\nRegistry is exactly complete and exactly correct.')
+  // media/colorRegistry.meta.json ships with the extension so the About
+  // message can tell the end-user how fresh the bundled color-id list is.
+  // Only stamped on a fully clean pass — leaving it untouched otherwise
+  // means it always reflects the last *confirmed* date, never a run known
+  // to have drift.
+  writeFileSync(
+    META_PATH,
+    `${JSON.stringify({ lastVerified: new Date().toISOString().slice(0, 10) }, null, 2)}\n`
+  )
   process.exit(0)
 }
 process.exit(1)

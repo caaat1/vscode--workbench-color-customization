@@ -7,7 +7,7 @@
 // at all. Output shape matches mine-registry-keys.mjs's, so both feed the
 // same merge-registry-entries.mjs.
 //
-// Usage: node script/mine-git-extension-colors.mjs
+// Usage: node tool/mine-git-extension-colors.mjs
 
 import { readFileSync } from 'node:fs'
 import path from 'node:path'

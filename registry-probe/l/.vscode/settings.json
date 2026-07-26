@@ -1,0 +1,46 @@
+{
+  // Registry-completeness probe shard for keys starting with "l" — one
+  // slice of the split registry-probe workspace (see registry-probe.code-workspace
+  // to open every letter together with schema completion). Not real
+  // configuration — do not hand-edit the known block; this file is
+  // regenerated automatically by tool/sync-registry-probe.js (wired into
+  // pre-commit via lint-staged, see package.json) whenever
+  // media/colorRegistry.json changes. Real completion suggestions you
+  // hand-add here survive the next sync as a "Pending" section — wherever
+  // you add them, they're re-filed under their correct letter's shard next
+  // sync — until they're folded into the registry for real. Prefer
+  // `npm run registry:verify` for a systematic completeness check instead
+  // of manual browsing.
+  //
+  // Last regenerated: 2026-07-26
+  "workbench.colorCustomizations": {
+    "list.activeSelectionBackground": "#ff00ffff",
+    "list.activeSelectionForeground": "#ff00ffff",
+    "list.activeSelectionIconForeground": "#ff00ffff",
+    "list.deemphasizedForeground": "#ff00ffff",
+    "list.dropBackground": "#ff00ffff",
+    "list.dropBetweenBackground": "#ff00ffff",
+    "list.errorForeground": "#ff00ffff",
+    "list.filterMatchBackground": "#ff00ffff",
+    "list.filterMatchBorder": "#ff00ffff",
+    "list.focusAndSelectionOutline": "#ff00ffff",
+    "list.focusBackground": "#ff00ffff",
+    "list.focusForeground": "#ff00ffff",
+    "list.focusHighlightForeground": "#ff00ffff",
+    "list.focusOutline": "#ff00ffff",
+    "list.highlightForeground": "#ff00ffff",
+    "list.hoverBackground": "#ff00ffff",
+    "list.hoverForeground": "#ff00ffff",
+    "list.inactiveFocusBackground": "#ff00ffff",
+    "list.inactiveFocusOutline": "#ff00ffff",
+    "list.inactiveSelectionBackground": "#ff00ffff",
+    "list.inactiveSelectionForeground": "#ff00ffff",
+    "list.inactiveSelectionIconForeground": "#ff00ffff",
+    "list.invalidItemForeground": "#ff00ffff",
+    "list.warningForeground": "#ff00ffff",
+    "listFilterWidget.background": "#ff00ffff",
+    "listFilterWidget.noMatchesOutline": "#ff00ffff",
+    "listFilterWidget.outline": "#ff00ffff",
+    "listFilterWidget.shadow": "#ff00ffff"
+  }
+}

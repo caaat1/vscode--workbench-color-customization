@@ -12,21 +12,6 @@ scratch/
 temp/
 tmp/
 
-# ===== SCRATCH EXCEPTIONS =====
-# -registry-probe/ is otherwise scratch (see above), but its settings.json
-# isn't purely a build artifact reproducible from other tracked sources: it
-# accumulates hand-added "Pending" keys (see script/sync-registry-probe.js
-# and the comment inside the file itself) that live nowhere else. Losing it
-# to a clean/re-clone would silently lose real, uncommitted work — worth
-# tracking despite the leading-dash convention. Every ancestor directory
-# needs its own negation too (git won't look inside an already-excluded
-# directory for deeper un-ignores) — this only re-includes this one file,
-# not the rest of -registry-probe/ (e.g. its sibling -settings.json.copy,
-# a disposable backup, stays ignored).
-!-registry-probe/
-!-registry-probe/.vscode/
-!-registry-probe/.vscode/settings.json
-
 # ===== DEPENDENCIES & LOCKFILE =====
 node_modules/
 # House convention: lockfile not committed (OneDrive-synced solo repos;
