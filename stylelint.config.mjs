@@ -15,6 +15,12 @@ export default {
     'color-no-hex': true,
     // Zero-unit values drop the unit, angles excepted (CLAUDE.md CSS Conventions).
     'length-zero-no-unit': true,
+    // No arbitrary literal z-index integers — go through the
+    // --z-index--max/--z-index--min pair instead, via var()/calc()
+    // (CLAUDE.md CSS Conventions).
+    'declaration-property-value-disallowed-list': {
+      'z-index': [/^-?\d+$/],
+    },
 
     // Opposite of the project's no-shorthand convention (CLAUDE.md CSS
     // Conventions) — this rule wants shorthands collapsed, we want them
