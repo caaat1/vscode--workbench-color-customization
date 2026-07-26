@@ -21,6 +21,29 @@ export default {
     'declaration-property-value-disallowed-list': {
       'z-index': [/^-?\d+$/],
     },
+    // No shorthand properties — fully unfold into constituent longhands
+    // (CLAUDE.md CSS Conventions). border-radius is deliberately excluded:
+    // all 4 corners here are always conceptually identical, never
+    // independently varied, so collapsing to one value loses no real
+    // information — closer to a coupled-value custom property than a real
+    // shorthand violation. border-color/border-style/border-width are also
+    // excluded — each addresses one single concern across sides, not a
+    // bundle of independent properties, so unlike `border` itself there's
+    // nothing further to unfold them into.
+    'property-disallowed-list': [
+      'animation',
+      'background',
+      'border',
+      'flex',
+      'font',
+      'gap',
+      'grid',
+      'list-style',
+      'margin',
+      'outline',
+      'padding',
+      'transition',
+    ],
 
     // Opposite of the project's no-shorthand convention (CLAUDE.md CSS
     // Conventions) — this rule wants shorthands collapsed, we want them
