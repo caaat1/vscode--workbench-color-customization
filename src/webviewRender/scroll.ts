@@ -14,10 +14,10 @@
  * a plain arrow doesn't need.
  */
 export function renderScrollHtml(): string {
-  return `<nav class="scroll-nav" aria-label="Quick scroll">
-<button type="button" id="scroll-top" class="scroll-nav-button scroll-edge" title="Scroll to top" aria-label="Scroll to top">⤒</button>
-<button type="button" id="scroll-page-up" class="scroll-nav-button" title="Scroll up a page" aria-label="Scroll up a page">↑</button>
-<button type="button" id="scroll-page-down" class="scroll-nav-button" title="Scroll down a page" aria-label="Scroll down a page">↓</button>
-<button type="button" id="scroll-bottom" class="scroll-nav-button scroll-edge" title="Scroll to bottom" aria-label="Scroll to bottom">⤓</button>
+  return `<nav class="scroll" aria-label="Quick scroll">
+<button type="button" id="scroll-top" class="scroll-button scroll-edge" title="Scroll to top" aria-label="Scroll to top">⤒</button>
+<button type="button" id="scroll-page-up" class="scroll-button" title="Scroll up a page" aria-label="Scroll up a page">↑</button>
+<button type="button" id="scroll-page-down" class="scroll-button" title="Scroll down a page" aria-label="Scroll down a page">↓</button>
+<button type="button" id="scroll-bottom" class="scroll-button scroll-edge" title="Scroll to bottom" aria-label="Scroll to bottom">⤓</button>
 </nav>`
 }

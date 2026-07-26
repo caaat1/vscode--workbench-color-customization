@@ -41,7 +41,7 @@ export function renderMastheadHtml(
 <span id="letter-jump-buttons"></span>
 `
     : ''
-  return `<header class="masthead">
+  return `<header class="page">
 ${warningHtml}<h2>${escapeHtml(heading)}</h2>
 ${toggleAllHtml}<div class="field-auxiliary"></div></header>`
 }

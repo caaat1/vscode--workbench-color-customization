@@ -1,6 +1,6 @@
 /** Scroll nav: floating fast-scroll shortcuts for a long expanded tree
    (see public/script/scroll.js) */
-.scroll-nav {
+.scroll {
   align-items: center;
   bottom: 4.5em;
   display: flex;
@@ -10,9 +10,9 @@
   row-gap: 0.4em;
   z-index: calc(var(--z-index--max) - 2);
 }
-.scroll-nav-button {
+.scroll-button {
   /**
-   * em, deliberately — --scroll-nav-button-size is left unset by
+   * em, deliberately — --scroll-button-size is left unset by
    * .scroll-edge below on purpose, so its 2em keeps resolving against
    * whatever font-size is locally active there instead of being pinned to
    * a fixed rem value. That's what keeps the box-to-glyph ratio constant
@@ -20,7 +20,7 @@
    * grows the box and the glyph together, proportionally, from one lever
    * instead of two independently-tuned values.
    */
-  --scroll-nav-button-size: 2em;
+  --scroll-button-size: 2em;
   background-color: var(
     --vscode-button-secondaryBackground,
     oklch(0% 0 0deg / 0)
@@ -31,13 +31,13 @@
   border-width: var(--border-width);
   color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
   cursor: pointer;
-  height: var(--scroll-nav-button-size);
+  height: var(--scroll-button-size);
   line-height: 1;
   opacity: 1;
   transition-duration: 0.2s;
   transition-property: opacity;
   transition-timing-function: ease-out;
-  width: var(--scroll-nav-button-size);
+  width: var(--scroll-button-size);
 }
 /**
  * The jump-to-extreme pair (⤒/⤓) sized up from the page-step pair
@@ -46,7 +46,7 @@
  * stroke reads as a muddy blob at the base size, where a plain arrow
  * stays crisp.
  */
-.scroll-nav-button.scroll-edge {
+.scroll-button.scroll-edge {
   font-size: 1.5em;
 }
 /**
@@ -54,12 +54,12 @@
  * updateScrollNavVisibility) — not display: none, so the fade stays
  * smooth instead of an abrupt pop.
  */
-.scroll-nav-button.hidden {
+.scroll-button.hidden {
   opacity: 0;
   pointer-events: none;
 }
-.scroll-nav-button:focus,
-.scroll-nav-button:hover {
+.scroll-button:focus,
+.scroll-button:hover {
   background-color: var(
     --vscode-button-secondaryHoverBackground,
     var(--vscode-button-secondaryBackground, oklch(0% 0 0deg / 0))

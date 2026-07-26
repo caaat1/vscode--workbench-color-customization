@@ -116,7 +116,7 @@ const letterJumpContainer = document.getElementById('letter-jump-buttons')
 const footerLetterJumpContainer = document.getElementById(
   'footer-letter-jump-buttons'
 )
-const masthead = document.querySelector('.masthead')
+const masthead = document.querySelector('.page')
 const footer = document.querySelector('.services')
 const letterGroups = []
 for (const details of document.querySelectorAll('.letter-group')) {

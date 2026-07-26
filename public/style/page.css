@@ -180,9 +180,9 @@ ul {
  * would be a no-op — fully collapsed with no remembered mixed
  * configuration to restore (toggle-button-1), or the expanded mirror
  * (toggle-button-2) — the same "don't show a control with nothing to do"
- * treatment .scroll-nav-button.hidden already uses. display: none rather
+ * treatment .scroll-button.hidden already uses. display: none rather
  * than that rule's opacity/pointer-events pair: these buttons sit in
- * normal inline flow (not position: fixed like the scroll-nav ones), so
+ * normal inline flow (not position: fixed like the scroll ones), so
  * actually removing a hidden one from layout is what avoids a dead gap
  * next to whichever button is still showing, not just avoiding a visual
  * flash — no shared selector between the two .hidden rules, so this
@@ -344,7 +344,7 @@ ul {
  * so it still has to paint above the list scrolling underneath it, which
  * default stacking order alone won't give it.
  */
-.masthead {
+.page {
   background-color: var(--vscode-editor-background, oklch(20% 0 0deg / 1));
   border-bottom-color: var(--widget-border);
   border-bottom-style: solid;
