@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.join(dirname, '..')
-const registryPath = path.join(rootDir, 'media', 'colorRegistry.json')
-const probeRootDir = path.join(rootDir, 'registry-probe')
+const registryPath = path.join(rootDir, 'color', 'registry.json')
+const probeRootDir = path.join(rootDir, 'color', 'registry', 'probe')
 const workspacePath = path.join(probeRootDir, 'registry-probe.code-workspace')
 
 const PLACEHOLDER = '#ff00ffff'
@@ -21,7 +21,7 @@ const PLACEHOLDER = '#ff00ffff'
 // one-leaf top-level branch — so its "leaves" ARE the full settings keys,
 // with no "(base)." prefix.
 const BASE_BRANCH = '(base)'
-// Guards every registry-probe/ directory scan below, so anything living
+// Guards every color/registry/probe/ directory scan below, so anything living
 // alongside the letter shards (e.g. a hand-kept backup copy) is never
 // mistaken for one and touched.
 const SINGLE_LETTER = /^[a-z]$/
@@ -109,12 +109,12 @@ function shardHeader(letter, isEmpty) {
     : ''
   return `{
   // Registry-completeness probe shard for keys starting with "${letter}" — one
-  // slice of the split registry-probe workspace (see registry-probe.code-workspace
+  // slice of the split color/registry/probe workspace (see registry-probe.code-workspace
   // to open every letter together with schema completion). Not real
   // configuration — do not hand-edit the known block; this file is
   // regenerated automatically by tool/sync-registry-probe.js (wired into
   // pre-commit via lint-staged, see package.json) whenever
-  // media/colorRegistry.json changes. Real completion suggestions you
+  // color/registry.json changes. Real completion suggestions you
   // hand-add here survive the next sync as a "Pending" section — wherever
   // you add them, they're re-filed under their correct letter's shard next
   // sync — until they're folded into the registry for real. Prefer
@@ -135,7 +135,7 @@ function shardContent(letter, { known, pending }) {
   const pendingSection =
     pending.length === 0
       ? ''
-      : `    // Pending — hand-completed but not yet folded into colorRegistry.json:\n${pending
+      : `    // Pending — hand-completed but not yet folded into registry.json:\n${pending
           .sort()
           .map((key) => `    "${key}": "${PLACEHOLDER}",`)
           .join('\n')}\n\n`
@@ -163,7 +163,7 @@ for (const letter of neededLetters) {
 }
 
 const workspaceContent = `{
-  // Multi-root workspace so every letter shard under registry-probe/ opens
+  // Multi-root workspace so every letter shard under color/registry/probe/ opens
   // as its own workspace root — that's what gets each shard's settings.json
   // real schema completion/hover (VS Code only recognizes .vscode/settings.json
   // for a workspace *root*, not one nested deeper). Regenerated automatically
@@ -177,7 +177,7 @@ writeFileSync(workspacePath, workspaceContent)
 
 if (pendingKeys.length > 0) {
   console.warn(
-    `sync-registry-probe: ${pendingKeys.length} key(s) across registry-probe/ shards aren't in colorRegistry.json yet — review and fold them in:\n${pendingKeys
+    `sync-registry-probe: ${pendingKeys.length} key(s) across color/registry/probe/ shards aren't in registry.json yet — review and fold them in:\n${pendingKeys
       .map((key) => `  - ${key}`)
       .join('\n')}`
   )

@@ -1,5 +1,5 @@
 // Hand-curated notes for branch names likely to confuse on their own —
-// deliberately not part of media/colorRegistry.json: that file is
+// deliberately not part of color/registry.json: that file is
 // periodically regenerated wholesale from a fresh VS Code install scan
 // (see the registry-mining skill), and anything living inside it would be
 // silently lost the next time that happens. Keyed by a branch's full

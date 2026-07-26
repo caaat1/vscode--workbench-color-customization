@@ -147,10 +147,14 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
   const styleSrcs = STYLE_FILE_NAMES.map((name): string =>
     getPublicResourceUri(context, webview, name)
   )
-  // Reuses the same public/image/hueRing.svg the panel's own tab iconPath
-  // points at (see editWorkbenchColorCustomizations below) — one source
-  // image for both, no second copy needed.
-  const logoSrc = getPublicResourceUri(context, webview, 'image/hueRing.svg')
+  // Reuses the same public/image/logo/hueRing.svg the panel's own tab
+  // iconPath points at (see editWorkbenchColorCustomizations below) — one
+  // source image for both, no second copy needed.
+  const logoSrc = getPublicResourceUri(
+    context,
+    webview,
+    'image/logo/hueRing.svg'
+  )
   webview.html = renderColorEditorHtml(
     currentColorSource,
     currentColorRegistry,
@@ -262,10 +266,11 @@ export async function editWorkbenchColorCustomizations(
       // foreground/accent color — it reads the same regardless of color
       // theme, so one icon covers both the light and dark tab-icon slots
       // rather than needing a { light, dark } pair. Lives under public/
-      // image/, not media/ (media/ is extension-host-only data read via
-      // fs — colorRegistry.json, the sample JSON — never served to the
-      // webview), because this same file also has to be webview-loadable
-      // for the cover page's logo (see renderColorEditor's logoSrc).
+      // image/, not color/ (extension-host-only data read via fs —
+      // color/registry.json, color/customizations/mock.json — never
+      // served to the webview), because this same file also has to be
+      // webview-loadable for the cover page's logo (see
+      // renderColorEditor's logoSrc).
       // iconPath itself doesn't care which folder — it's a raw Uri read
       // outside the webview sandbox — but keeping one file in one place
       // beats a second copy or a localResourceRoots entry that only one
@@ -274,6 +279,7 @@ export async function editWorkbenchColorCustomizations(
         context.extensionUri,
         'public',
         'image',
+        'logo',
         'hueRing.svg'
       )
       colorBranchesPanel.onDidDispose((): void => {

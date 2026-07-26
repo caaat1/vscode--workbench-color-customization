@@ -1,6 +1,6 @@
 import * as vscode from 'vscode'
 
-const MOCK_FILE_SEGMENTS = ['media', 'colorCustomizations.mock.json']
+const MOCK_FILE_SEGMENTS = ['color', 'customizations', 'mock.json']
 const JSON_INDENT = 2
 
 export async function loadMockColorData(

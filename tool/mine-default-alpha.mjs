@@ -4,7 +4,7 @@
 // than a runtime color-transform call (li(...), Imi(...), etc.) — those
 // aren't statically resolvable, and are the majority case; leaving
 // defaultAlpha unset for those is correct, not a gap. See
-// media/colorRegistry.json's LeafMeta.defaultAlpha doc comment.
+// color/registry.json's LeafMeta.defaultAlpha doc comment.
 //
 // Usage: node tool/mine-default-alpha.mjs <keys-file>
 //   <keys-file>: one full dotted key per line. Reads from stdin if omitted.

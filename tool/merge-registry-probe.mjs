@@ -1,5 +1,5 @@
 // Usage: node tool/merge-registry-probe.mjs
-// Recombines every registry-probe/<letter>/.vscode/settings.json shard back
+// Recombines every color/registry/probe/<letter>/.vscode/settings.json shard back
 // into the single-object view the probe used to be, and prints it to
 // stdout — handy for eyeballing the whole thing at once, or piping into
 // another tool that still expects one combined document. Purely a read-side
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.join(dirname, '..')
-const probeRootDir = path.join(rootDir, 'registry-probe')
+const probeRootDir = path.join(rootDir, 'color', 'registry', 'probe')
 const SINGLE_LETTER = /^[a-z]$/
 
 const REGENERATED_DATE = /Last regenerated: (\d{4}-\d{2}-\d{2})/

@@ -1,5 +1,5 @@
-// Validates media/colorRegistry.json's *shape* against
-// media/colorRegistry.schema.json — catches a broken hand-edit (wrong
+// Validates color/registry.json's *shape* against
+// color/registry/schema.json — catches a broken hand-edit (wrong
 // type, missing `name`, an unknown field) before it ships, independent of
 // tool/verify-registry.mjs's job of checking the *content* is still
 // accurate against a real, installed VS Code.
@@ -15,11 +15,8 @@ import { readFileSync } from 'node:fs'
 
 import Ajv from 'ajv'
 
-const REGISTRY_PATH = new URL('../media/colorRegistry.json', import.meta.url)
-const SCHEMA_PATH = new URL(
-  '../media/colorRegistry.schema.json',
-  import.meta.url
-)
+const REGISTRY_PATH = new URL('../color/registry.json', import.meta.url)
+const SCHEMA_PATH = new URL('../color/registry/schema.json', import.meta.url)
 
 const schema = JSON.parse(readFileSync(SCHEMA_PATH, 'utf8'))
 const registry = JSON.parse(readFileSync(REGISTRY_PATH, 'utf8'))
@@ -53,11 +50,11 @@ for (const [branch, leaves] of Object.entries(registry)) {
 }
 
 if (errors.length > 0) {
-  console.log(`colorRegistry.json schema violations (${errors.length}):`)
+  console.log(`registry.json schema violations (${errors.length}):`)
   for (const error of errors) {
     console.log(`  - ${error}`)
   }
   process.exit(1)
 }
 
-console.log('colorRegistry.json matches its schema.')
+console.log('registry.json matches its schema.')

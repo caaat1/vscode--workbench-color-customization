@@ -4,7 +4,7 @@ import * as vscode from 'vscode'
  * One leaf's known metadata, mined from VS Code's own registerColor() calls
  * (id, description, needsTransparency, deprecationMessage) — see
  * tool/sync-registry-probe.js's sibling mining script (not part of the
- * bundle) for how media/colorRegistry.json itself gets populated.
+ * bundle) for how color/registry.json itself gets populated.
  * `needsTransparency` mirrors VS Code's own flag: true means this color's
  * value is *expected* to carry real alpha (e.g. an overview-ruler marker
  * that would obscure content if fully opaque) — not "alpha unsupported".
@@ -30,8 +30,8 @@ export interface LeafMeta {
  */
 export type ColorRegistry = Record<string, LeafMeta[]>
 
-const REGISTRY_FILE_SEGMENTS = ['media', 'colorRegistry.json']
-const REGISTRY_META_FILE_SEGMENTS = ['media', 'colorRegistry.meta.json']
+const REGISTRY_FILE_SEGMENTS = ['color', 'registry.json']
+const REGISTRY_META_FILE_SEGMENTS = ['color', 'registry', 'meta.json']
 
 // Lazily created, disposed via context.subscriptions on first use — a
 // console.warn would land here too (VS Code routes extension console
@@ -55,7 +55,7 @@ function getDiagnosticsChannel(
 }
 
 /**
- * Ships alongside colorRegistry.json — `lastVerified` is stamped by
+ * Ships alongside color/registry.json — `lastVerified` is stamped by
  * `npm run registry:verify` (tool/verify-registry.mjs) only on a fully
  * clean pass (0 stale, 0 missing, 0 metadata mismatches), so it always
  * reflects the last *confirmed* date rather than a run known to have
@@ -100,14 +100,14 @@ export async function loadColorRegistry(
       return isValid
     }
   )
-  // A malformed branch here means colorRegistry.json's shape broke (a hand
+  // A malformed branch here means registry.json's shape broke (a hand
   // edit, most likely) — surfacing it rather than silently dropping the
   // branch is the only signal anyone gets that something's missing, since
   // this file ships with the extension itself and its shape is otherwise
   // unchecked once packaged.
   if (droppedBranches.length > 0) {
     getDiagnosticsChannel(context).appendLine(
-      `colorRegistry.json: dropped ${droppedBranches.length} malformed branch(es) — not an array of valid leaf objects: ${droppedBranches.join(', ')}`
+      `color/registry.json: dropped ${droppedBranches.length} malformed branch(es) — not an array of valid leaf objects: ${droppedBranches.join(', ')}`
     )
   }
   return Object.fromEntries(validEntries)

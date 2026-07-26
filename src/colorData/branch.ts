@@ -30,7 +30,7 @@ export interface TierContents {
 // A handful of VS Code's own color IDs have no branch at all (contrastBorder,
 // focusBorder, foreground, ...) — the registry file groups these under this
 // reserved key rather than each getting its own one-leaf top-level branch.
-// It's purely a detail of how media/colorRegistry.json is laid out on disk:
+// It's purely a detail of how color/registry.json is laid out on disk:
 // at runtime it's just the special case of the general rule below (a key
 // with zero dots terminates immediately, so it's a leaf right at path []),
 // so nothing outside this file needs to know the sentinel exists.

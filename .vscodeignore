@@ -12,15 +12,15 @@
 .vscode-test/**
 .vscode/**
 CLAUDE.md
+color/.cspell.config.yml
+color/registry/probe/**
 dist/**
 esbuild.js
 eslint.config.mjs
 eslint.config/**
-media/.cspell.config.yml
 node_modules/**
 out/**/*.map
 out/**/*.tsbuildinfo
-registry-probe/**
 src/**
 test/**
 tool/**

@@ -1,4 +1,4 @@
-// Checks media/colorRegistry.json against an installed VS Code's real,
+// Checks color/registry.json against an installed VS Code's real,
 // canonical list of color ids in BOTH directions: any registry entry that
 // isn't a real VS Code color anymore (drift/typo/stale), and any real VS
 // Code color the registry doesn't know about yet (a gap the probe file's
@@ -108,8 +108,8 @@ function minedDeprecationMessage(bundle, nls, key) {
   return args === undefined ? undefined : resolveStringArg(nls, args[4]?.trim())
 }
 
-const REGISTRY_PATH = new URL('../media/colorRegistry.json', import.meta.url)
-const META_PATH = new URL('../media/colorRegistry.meta.json', import.meta.url)
+const REGISTRY_PATH = new URL('../color/registry.json', import.meta.url)
+const META_PATH = new URL('../color/registry/meta.json', import.meta.url)
 const BASE_BRANCH = '(base)'
 
 const ANSI_NAMES = [
@@ -233,7 +233,7 @@ if (
   deprecationMismatches.length === 0
 ) {
   console.log('\nRegistry is exactly complete and exactly correct.')
-  // media/colorRegistry.meta.json ships with the extension so the About
+  // color/registry/meta.json ships with the extension so the About
   // message can tell the end-user how fresh the bundled color-id list is.
   // Only stamped on a fully clean pass — leaving it untouched otherwise
   // means it always reflects the last *confirmed* date, never a run known

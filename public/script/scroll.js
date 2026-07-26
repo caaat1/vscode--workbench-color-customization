@@ -4,9 +4,19 @@
 // the same regardless of how far there is to travel.
 const SCROLL_DURATION_MS = 300
 
-function smoothScrollTo(targetY) {
+// Takes a function, not a plain number — re-reading the target on every
+// frame rather than freezing it at the start matters specifically for
+// scroll-to-bottom: the footer's letter-jump buttons rebuild on every
+// 'scroll' event (debounced 50ms, well inside this animation's own
+// window), and a rebuild that changes how many wrap onto the footer
+// changes the page's real scrollHeight mid-flight. A frozen target left
+// the eased curve heading for a stale destination, so the final frame(s)
+// visibly corrected to wherever scrollTo's own clamping actually landed
+// instead of where the curve predicted — reading as an abrupt stop.
+// scroll-to-top has no equivalent problem (0 never moves), but takes the
+// same function shape for one consistent call site below.
+function smoothScrollTo(getTargetY) {
   const startY = window.scrollY
-  const distance = targetY - startY
   const startTime = performance.now()
 
   function step(now) {
@@ -14,6 +24,7 @@ function smoothScrollTo(targetY) {
     // Ease-out cubic: fast start, gentle settle, rather than the
     // mechanical feel of a linear scroll over a fixed duration.
     const eased = 1 - (1 - progress) ** 3
+    const distance = getTargetY() - startY
     window.scrollTo(0, startY + distance * eased)
     if (progress < 1) {
       requestAnimationFrame(step)
@@ -25,7 +36,7 @@ function smoothScrollTo(targetY) {
 const scrollTopButton = document.getElementById('scroll-top')
 if (scrollTopButton) {
   scrollTopButton.addEventListener('click', () => {
-    smoothScrollTo(0)
+    smoothScrollTo(() => 0)
   })
 }
 
@@ -34,7 +45,7 @@ if (scrollBottomButton) {
   scrollBottomButton.addEventListener('click', () => {
     // scrollTo always clamps to the real max, so overshooting the target
     // on purpose is safe — no need to subtract the viewport height.
-    smoothScrollTo(document.documentElement.scrollHeight)
+    smoothScrollTo(() => document.documentElement.scrollHeight)
   })
 }
 

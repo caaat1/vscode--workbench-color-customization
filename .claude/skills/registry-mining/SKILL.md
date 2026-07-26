@@ -1,11 +1,11 @@
 ---
 name: registry-mining
-description: Mine new workbench.colorCustomizations keys from an installed VS Code's bundle and merge them into media/colorRegistry.json, or verify the registry has no stale/missing entries or mislabeled needsTransparency/deprecationMessage fields. Use whenever the user reports new probe-file entries to fold in, asks to check the registry for drift/irrelevant entries or whether transparency/deprecation metadata is still correct, or a new VS Code version might have added/renamed/removed/deprecated colors.
+description: Mine new workbench.colorCustomizations keys from an installed VS Code's bundle and merge them into color/registry.json, or verify the registry has no stale/missing entries or mislabeled needsTransparency/deprecationMessage fields. Use whenever the user reports new probe-file entries to fold in, asks to check the registry for drift/irrelevant entries or whether transparency/deprecation metadata is still correct, or a new VS Code version might have added/renamed/removed/deprecated colors.
 ---
 
 # Registry mining and verification
 
-`media/colorRegistry.json` is a hand-maintained snapshot of VS Code's real
+`color/registry.json` is a hand-maintained snapshot of VS Code's real
 `ColorRegistry` — there's no public extension API that exposes it, so every
 entry has to be mined from an actually-installed VS Code's own bundled JS.
 The toolchain for this lives in `tool/` and is fully generic (no
@@ -50,7 +50,7 @@ different wording).
 ## Workflow: folding in new keys
 
 1. **Get the definitive new-key list.** Don't trust reported line numbers
-   in the `registry-probe/<letter>/.vscode/settings.json` shards — hand
+   in the `color/registry/probe/<letter>/.vscode/settings.json` shards — hand
    edits there are error-prone (a stray trailing comma breaks the JSON
    parse; fix that first if `npm run probe:sync` throws). Instead run
    `npm run probe:sync` and read its "Pending" warning output, or compute
@@ -61,7 +61,7 @@ different wording).
    node -e "
    const { execSync } = require('child_process');
    const fs = require('fs');
-   const registry = JSON.parse(fs.readFileSync('media/colorRegistry.json', 'utf8'));
+   const registry = JSON.parse(fs.readFileSync('color/registry.json', 'utf8'));
    const known = new Set();
    for (const [b, leaves] of Object.entries(registry))
      for (const l of leaves) known.add(b === '(base)' ? l.name : b + '.' + l.name);

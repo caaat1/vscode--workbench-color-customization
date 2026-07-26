@@ -30,7 +30,7 @@ const TRANSPARENCY_HINT =
 // stripHash), so it's accepted either way, not just tolerated.
 const HASH_OPTIONAL_HINT = 'A leading # is optional here'
 
-// Shown on any leaf/branch not in media/colorRegistry.json — real values
+// Shown on any leaf/branch not in color/registry.json — real values
 // this tool still picks up and lets you edit rather than hiding, since a
 // key genuinely being set (the only way one gets here at all, see
 // getTierContents) could be a color contributed by some other installed

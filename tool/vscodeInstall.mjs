@@ -42,7 +42,7 @@ function findFileEndingWith(root, suffix) {
  * registerColor() call), its NLS message table (localized description
  * strings), and the bundled git extension's own package.json (its 11
  * declaratively-contributed colors use a separate mechanism entirely — see
- * media/colorRegistry.json's git/gitDecoration branches). Throws with a
+ * color/registry.json's git/gitDecoration branches). Throws with a
  * message pointing at VSCODE_INSTALL_DIR if nothing is found, rather than a
  * confusing downstream "file not found."
  */

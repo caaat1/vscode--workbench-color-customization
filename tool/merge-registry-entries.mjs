@@ -1,4 +1,4 @@
-// Merges mined key metadata into media/colorRegistry.json: preserves every
+// Merges mined key metadata into color/registry.json: preserves every
 // pre-existing branch's position untouched, merges new leaves into
 // existing branches in place (re-sorted), and splices brand-new branches
 // into their correct ASCII position among their immediate neighbors. Never
@@ -25,7 +25,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const REGISTRY_PATH = new URL('../media/colorRegistry.json', import.meta.url)
+const REGISTRY_PATH = new URL('../color/registry.json', import.meta.url)
 const minedPath = process.argv[2]
 if (!minedPath) {
   console.error(

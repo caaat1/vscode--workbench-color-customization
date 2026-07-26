@@ -38,7 +38,7 @@
             "live"
           ],
           "enumDescriptions": [
-            "Read/write the bundled media/colorCustomizations.mock.json — safe, fast, F5-testable, no effect on real settings.",
+            "Read/write the bundled color/customizations/mock.json — safe, fast, F5-testable, no effect on real settings.",
             "Read/write this workspace's actual workbench.colorCustomizations. Only verified via a packaged/installed extension, not the Extension Development Host."
           ],
           "type": "string"
@@ -92,7 +92,7 @@
     "*.{json,md,yml,yaml}": [
       "prettier --write"
     ],
-    "media/colorRegistry.json": [
+    "color/registry.json": [
       "node tool/sync-registry-probe.js"
     ]
   },
