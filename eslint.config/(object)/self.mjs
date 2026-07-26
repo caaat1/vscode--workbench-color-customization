@@ -7,10 +7,10 @@ import tsParser from '@typescript-eslint/parser'
 import importPlugin from 'eslint-plugin-import-x'
 import globals from 'globals'
 
-import { deriveForImportPlugin } from './forImportPlugin/derive.mjs'
+import { deriveForPluginImportX } from './forPluginImportX/derive.mjs'
 
 const jsconfigPath = resolve(import.meta.dirname, '../jsconfig.json')
-const forImportPlugin = deriveForImportPlugin(jsconfigPath)
+const forPluginImportX = deriveForPluginImportX(jsconfigPath)
 
 /** @type {import('eslint').Linter.Config} */
 export const eslintConfigSelf = {
@@ -44,13 +44,13 @@ export const eslintConfigSelf = {
       },
     ],
 
-    // Import rules — shared with base.mjs, see forImportPlugin/derive.mjs.
+    // Import rules — shared with base.mjs, see forPluginImportX/derive.mjs.
     // jsconfig.json has no path aliases yet, so pathGroups is currently []
     // and the resolver settings below are unexercised — ready for whenever
     // it gains any.
-    ...forImportPlugin.rules,
+    ...forPluginImportX.rules,
   },
-  settings: forImportPlugin.settings,
+  settings: forPluginImportX.settings,
 }
 
 // Type-aware layer, scoped to eslint.config/ only (not the root eslint.config.mjs

@@ -14,11 +14,11 @@ import { pluginNoVisibilityWidening } from '../(plugin)/noVisibilityWidening.mjs
 import { pluginRequireOverrideForAbstract } from '../(plugin)/requireOverrideForAbstract.mjs'
 
 import { findProjectRootDir } from './base/findProjectRootDir.mjs'
-import { deriveForImportPlugin } from './forImportPlugin/derive.mjs'
+import { deriveForPluginImportX } from './forPluginImportX/derive.mjs'
 
 const rootDir = findProjectRootDir(import.meta.dirname)
 const tsconfigPath = resolve(rootDir, 'tsconfig.json')
-const forImportPlugin = deriveForImportPlugin(tsconfigPath)
+const forPluginImportX = deriveForPluginImportX(tsconfigPath)
 
 /** @type {import('eslint').Linter.Config} */
 export const eslintConfigBase = {
@@ -92,8 +92,8 @@ export const eslintConfigBase = {
       },
     ],
 
-    // Import rules — shared with self.mjs, see forImportPlugin/derive.mjs
-    ...forImportPlugin.rules,
+    // Import rules — shared with self.mjs, see forPluginImportX/derive.mjs
+    ...forPluginImportX.rules,
 
     // Promise rules
     'promise/always-return': 'error',
@@ -226,7 +226,7 @@ export const eslintConfigBase = {
   // vsc-extension-profile-specific addition on top of the shared derive.
   // (Settings key is 'import-x/*', not 'import/*' — see derive.mjs's note.)
   settings: {
-    ...forImportPlugin.settings,
+    ...forPluginImportX.settings,
     'import-x/core-modules': ['vscode'],
   },
 }

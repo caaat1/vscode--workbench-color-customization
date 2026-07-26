@@ -13,7 +13,7 @@ import { getAliasPathGroups } from './getAliasPathGroups.mjs'
  * @param {string} configFilePath Absolute path to the tsconfig.json/jsconfig.json governing the linted files.
  * @returns {{ rules: import('eslint').Linter.RulesRecord, settings: NonNullable<import('eslint').Linter.Config['settings']> }}
  */
-export function deriveForImportPlugin(configFilePath) {
+export function deriveForPluginImportX(configFilePath) {
   return {
     rules: {
       'import/extensions': [
