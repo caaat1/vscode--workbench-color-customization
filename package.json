@@ -96,6 +96,9 @@
     ],
     "color/registry.json": [
       "node tool/sync-registry-probe.js"
+    ],
+    "public/style/**/*.css": [
+      "stylelint --cache --cache-location .stylelintcache --fix"
     ]
   },
   "main": "./out/extension.cjs",
@@ -131,8 +134,8 @@
     "registry:schema": "node tool/validate-registry-schema.mjs",
     "registry:verify": "node tool/verify-registry.mjs",
     "type-check": "tsc --noEmit",
-    "validate": "npm run type-check && npm run lint:src && npm run lint:public && npm run format:check && npm run registry:schema",
-    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run lint:public:fix && npm run format:write && npm run registry:schema",
+    "validate": "npm run type-check && npm run lint:src && npm run lint:public && npm run lint:css && npm run format:check && npm run registry:schema",
+    "validate:fix": "npm run type-check && npm run lint:src:fix && npm run lint:public:fix && npm run lint:css:fix && npm run format:write && npm run registry:schema",
     "vscode:prepublish": "npm run compile:production",
     "watch": "node esbuild.js --watch"
   },

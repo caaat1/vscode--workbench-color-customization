@@ -25,12 +25,12 @@
  * experiment, rather than editing the render code to compare both looks.
  */
 .hint.hash {
-  --hint-hash-gap-right: 0em;
+  --hint-hash-gap-right: 0;
   color: var(--muted-foreground);
   margin-right: var(--hint-hash-gap-right);
 }
 .hint.transparent {
-  --hint-transparent-gap-right: 0em;
+  --hint-transparent-gap-right: 0;
   color: var(--muted-foreground);
   margin-right: var(--hint-transparent-gap-right);
 }

@@ -249,12 +249,12 @@ ul {
  */
 .hint {
   --hint-gap-left: 0.3em;
-  --hint-gap-right: 0em;
+  --hint-gap-right: 0;
   cursor: help;
   margin-left: var(--hint-gap-left);
 }
 .hint.non-standard {
-  --hint-nonStandard-gap-right: 0em;
+  --hint-nonStandard-gap-right: 0;
   color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240deg / 1));
   margin-right: var(--hint-nonStandard-gap-right);
 }

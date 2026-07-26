@@ -11,6 +11,11 @@ export default {
     },
   ],
   rules: {
+    // Bans hex colors in favor of oklch() (CLAUDE.md CSS Conventions).
+    'color-no-hex': true,
+    // Zero-unit values drop the unit, angles excepted (CLAUDE.md CSS Conventions).
+    'length-zero-no-unit': true,
+
     // Opposite of the project's no-shorthand convention (CLAUDE.md CSS
     // Conventions) — this rule wants shorthands collapsed, we want them
     // unfolded into longhands.

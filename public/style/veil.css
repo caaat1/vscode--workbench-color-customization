@@ -1,7 +1,7 @@
 /**
  * Loading veil: blocks interaction until scripts finish wiring listeners.
  * background-color/bottom/left/position/right/top/z-index are duplicated
- * as an inline <style> in page.ts's renderPage (z-index as the literal
+ * as an inline style element in page.ts's renderPage (z-index as the literal
  * 2147483647, not var(--z-index--max) — that variable is defined here,
  * the very stylesheet the duplicate exists to not depend on) — this file
  * loading as a separate webview resource has occasionally still been in
