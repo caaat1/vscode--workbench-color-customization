@@ -10,15 +10,17 @@
 //
 // Every VS Code color is registered through one of exactly three known
 // mechanisms:
-//   1. Core registerColor() calls: oe("id", defaults, description,
-//      transparencyArg?, deprecationArg?) (oe is this bundle's minified
-//      alias for registerColor()).
+//   1. Core registerColor() calls: ie("id", defaults, description,
+//      transparencyArg?, deprecationArg?) (ie is this bundle's minified
+//      alias for registerColor(), current as of the VS Code build last
+//      checked against — re-derive it, don't assume it's stable across
+//      versions, if canonicalIds.size comes back suspiciously low).
 //   2. The bundled git extension's own package.json contributes.colors —
 //      a separate, declarative mechanism with no needsTransparency or
 //      deprecationMessage support at all.
 //   3. The 16 terminal.ansi* colors, registered through a data-table loop
-//      (`for (let s in eHt) oe(s, ...)`) rather than individual
-//      literal-string oe("terminal.ansi...", calls, so they never match
+//      (`for (let s in wUt) ie(s, ...)`) rather than individual
+//      literal-string ie("terminal.ansi...", calls, so they never match
 //      pattern 1 and are hardcoded here instead.
 //
 // Usage: node tool/verify-registry.mjs
@@ -30,7 +32,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 import { findVscodeInstallFiles } from './vscodeInstall.mjs'
 
-// Walks forward from the opening '(' of oe(...) and returns the raw
+// Walks forward from the opening '(' of ie(...) and returns the raw
 // top-level comma-separated argument strings, respecting nested (), {}, []
 // and string literals so commas inside e.g. an object-literal default
 // don't get mistaken for argument separators. Same logic as
@@ -74,12 +76,12 @@ function splitCallArgs(text, openParenIndex) {
 }
 
 function argsForKey(bundle, key) {
-  const marker = `oe("${key}",`
+  const marker = `ie("${key}",`
   const idx = bundle.indexOf(marker)
   if (idx === -1) {
     return undefined
   }
-  const openParen = idx + 'oe'.length
+  const openParen = idx + 'ie'.length
   return splitCallArgs(bundle, openParen)
 }
 
@@ -135,7 +137,7 @@ const nls = JSON.parse(readFileSync(nlsPath, 'utf8'))
 const gitPkg = JSON.parse(readFileSync(gitPackagePath, 'utf8'))
 
 const coreIds = new Set()
-const coreIdPattern = /oe\("([a-zA-Z][a-zA-Z0-9.]*)"/g
+const coreIdPattern = /ie\("([a-zA-Z][a-zA-Z0-9.]*)"/g
 let match = coreIdPattern.exec(bundle)
 while (match !== null) {
   coreIds.add(match[1])

@@ -16,8 +16,11 @@
 //   <keys-file>: one full dotted key per line. Reads from stdin if omitted.
 //
 // Most colors are registered via a direct
-// oe("id", defaultsArg, descArg, transparencyArg?, deprecationArg?) call
-// (oe is this bundle's minified alias for registerColor()) — but not all:
+// ie("id", defaultsArg, descArg, transparencyArg?, deprecationArg?) call
+// (ie is this bundle's minified alias for registerColor(), current as of
+// the VS Code build last checked against — re-derive it, don't assume it's
+// stable across versions, if this script starts reporting NOT FOUND en
+// masse) — but not all:
 // the git extension contributes 11 colors through its own package.json
 // instead (see mine-git-extension-colors.mjs), and terminal.ansi* are
 // registered through a data-table loop rather than individual
@@ -42,7 +45,7 @@ const keys = keysText
   .map((line) => line.trim())
   .filter(Boolean)
 
-// Walks forward from the opening '(' of oe(...) and returns the raw
+// Walks forward from the opening '(' of ie(...) and returns the raw
 // top-level comma-separated argument strings, respecting nested (), {}, []
 // and string literals so commas inside e.g. an object-literal default
 // don't get mistaken for argument separators.
@@ -93,13 +96,13 @@ function resolveStringArg(arg) {
 
 const results = {}
 for (const key of keys) {
-  const marker = `oe("${key}",`
+  const marker = `ie("${key}",`
   const idx = bundle.indexOf(marker)
   if (idx === -1) {
     results[key] = { error: 'NOT FOUND' }
     continue
   }
-  const openParen = idx + 'oe'.length
+  const openParen = idx + 'ie'.length
   const args = splitCallArgs(bundle, openParen)
   const description = resolveStringArg(args[2]?.trim())
   const transparencyArg = args[3]?.trim()

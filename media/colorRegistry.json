@@ -1714,6 +1714,10 @@
       "name": "focusHighlightForeground"
     },
     {
+      "description": "Outline color of the focused (keyboard-navigated) entry in the suggest widget.",
+      "name": "focusOutline"
+    },
+    {
       "description": "Foreground color of the suggest widget.",
       "name": "foreground"
     },

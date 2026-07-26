@@ -204,6 +204,7 @@
     "editorSuggestWidget.background": "#ff00ffff",
     "editorSuggestWidget.border": "#ff00ffff",
     "editorSuggestWidget.focusHighlightForeground": "#ff00ffff",
+    "editorSuggestWidget.focusOutline": "#ff00ffff",
     "editorSuggestWidget.foreground": "#ff00ffff",
     "editorSuggestWidget.highlightForeground": "#ff00ffff",
     "editorSuggestWidget.selectedBackground": "#ff00ffff",

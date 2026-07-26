@@ -61,14 +61,14 @@ function splitCallArgs(text, openParenIndex) {
   throw new Error(`Unbalanced call at index ${openParenIndex}`)
 }
 
-// Finds identifier=oe(...) and returns its defaults arg (arg[1]), for
+// Finds identifier=ie(...) and returns its defaults arg (arg[1]), for
 // following one hop of alias reference (a color registered as "same
 // default as color X"). openParen must land on marker's own trailing '(',
 // i.e. marker.length - 1 past idx — not marker.length itself, which lands
-// one character short of the paren (on the 'o' of "oe") and silently
+// one character short of the paren (on the 'i' of "ie") and silently
 // breaks every lookup through this path without erroring.
 function findDefaultsArgForIdentifier(identifier) {
-  const marker = `${identifier}=oe(`
+  const marker = `${identifier}=ie(`
   const idx = bundle.indexOf(marker)
   if (idx === -1) {
     return undefined
@@ -113,13 +113,13 @@ function extractAlphaFromDefaultsArg(defaultsArg, depth = 0) {
 
 const results = {}
 for (const key of keys) {
-  const marker = `oe("${key}",`
+  const marker = `ie("${key}",`
   const idx = bundle.indexOf(marker)
   if (idx === -1) {
     results[key] = { error: 'NOT FOUND' }
     continue
   }
-  const openParen = idx + 'oe'.length
+  const openParen = idx + 'ie'.length
   const args = splitCallArgs(bundle, openParen)
   const defaultsArg = args[1]?.trim()
   const defaultAlpha = extractAlphaFromDefaultsArg(defaultsArg)
