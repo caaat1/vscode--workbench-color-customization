@@ -2,7 +2,7 @@
    menu, pinned under the letter list */
 .services {
   --padding--vertical: 0.75em;
-  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  background-color: var(--vscode-editor-background, oklch(20% 0 0deg / 1));
   border-top-color: var(--widget-border);
   border-top-style: solid;
   border-top-width: var(--border-width);
@@ -34,7 +34,7 @@
 .search-input {
   --padding--vertical: 0.3em;
   background-color: var(--vscode-input-background);
-  border-color: var(--vscode-input-border, oklch(0% 0 0 / 0));
+  border-color: var(--vscode-input-border, oklch(0% 0 0deg / 0));
   border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);

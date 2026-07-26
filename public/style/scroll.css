@@ -21,7 +21,10 @@
    * instead of two independently-tuned values.
    */
   --scroll-nav-button-size: 2em;
-  background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
+  background-color: var(
+    --vscode-button-secondaryBackground,
+    oklch(0% 0 0deg / 0)
+  );
   border-color: var(--vscode-button-border, var(--widget-border));
   border-radius: var(--border-radius);
   border-style: solid;
@@ -59,7 +62,7 @@
 .scroll-nav-button:hover {
   background-color: var(
     --vscode-button-secondaryHoverBackground,
-    var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
+    var(--vscode-button-secondaryBackground, oklch(0% 0 0deg / 0))
   );
   outline-style: none;
 }

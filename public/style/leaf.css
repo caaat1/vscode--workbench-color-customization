@@ -54,12 +54,12 @@
 .rgb-input.invalid {
   border-color: var(
     --vscode-inputValidation-errorBorder,
-    oklch(64.9% 0.202 24.7 / 1)
+    oklch(64.9% 0.202 24.7deg / 1)
   );
 }
 .rgb-input.shake {
   animation-duration: 0.3s;
-  animation-name: rgbInputShake;
+  animation-name: rgb-input-shake;
 }
 .rgb-input::placeholder {
   color: var(--vscode-input-placeholderForeground, var(--muted-foreground));
@@ -77,8 +77,8 @@
   border-style: solid;
   border-width: var(--border-width);
   box-shadow:
-    0 0 0 var(--base-unit) oklch(100% 0 0 / 0.5),
-    0 0 0 calc(var(--base-unit) * 2) oklch(0% 0 0 / 0.6);
+    0 0 0 var(--base-unit) oklch(100% 0 0deg / 0.5),
+    0 0 0 calc(var(--base-unit) * 2) oklch(0% 0 0deg / 0.6);
   display: inline-block;
   height: var(--swatch-size);
   margin-right: var(--swatch-gap);
@@ -90,13 +90,22 @@
   width: 4em;
 }
 .slider.r {
-  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+  accent-color: var(
+    --vscode-button-background,
+    oklch(48.3% 0.117 245.5deg / 1)
+  );
 }
 .slider.g {
-  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+  accent-color: var(
+    --vscode-button-background,
+    oklch(48.3% 0.117 245.5deg / 1)
+  );
 }
 .slider.b {
-  accent-color: var(--vscode-button-background, oklch(48.3% 0.117 245.5 / 1));
+  accent-color: var(
+    --vscode-button-background,
+    oklch(48.3% 0.117 245.5deg / 1)
+  );
 }
 .slider.a {
   accent-color: var(--muted-foreground);
@@ -121,7 +130,7 @@ li:focus-within > .sliders {
   display: inline-flex;
 }
 /* Animations */
-@keyframes rgbInputShake {
+@keyframes rgb-input-shake {
   10%,
   90% {
     transform: translateX(-1px);

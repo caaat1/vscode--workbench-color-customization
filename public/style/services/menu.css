@@ -20,7 +20,7 @@
   padding-top: var(--padding);
 }
 .menu-dropdown {
-  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  background-color: var(--vscode-editor-background, oklch(20% 0 0deg / 1));
   border-color: var(--widget-border);
   border-radius: var(--border-radius);
   border-style: solid;
@@ -57,6 +57,6 @@
 }
 .menu-item:focus,
 .menu-item:hover {
-  background-color: var(--vscode-list-hoverBackground, oklch(0% 0 0 / 0.1));
+  background-color: var(--vscode-list-hoverBackground, oklch(0% 0 0deg / 0.1));
   outline-style: none;
 }

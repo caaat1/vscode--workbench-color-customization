@@ -12,14 +12,17 @@
    * value.
    */
   --disclosure-transition-duration: 0.1s;
-  --muted-foreground: var(--vscode-descriptionForeground, oklch(68.3% 0 0 / 1));
+  --muted-foreground: var(
+    --vscode-descriptionForeground,
+    oklch(68.3% 0 0deg / 1)
+  );
   --swatch-gap: 0.5em;
   --swatch-size: calc(var(--base-unit) * 14);
   --warning-color: var(
     --vscode-inputValidation-warningBorder,
-    oklch(74% 0.152 92.8 / 1)
+    oklch(74% 0.152 92.8deg / 1)
   );
-  --widget-border: var(--vscode-widget-border, oklch(35.6% 0 0 / 1));
+  --widget-border: var(--vscode-widget-border, oklch(35.6% 0 0deg / 1));
   /**
    * z-index is an <integer>, and browsers store it as a 32-bit signed one —
    * 2147483647 (2^31 − 1) is the actual ceiling, not a "large enough"
@@ -117,6 +120,9 @@ details > summary::before {
 details > summary::-webkit-details-marker {
   display: none;
 }
+.letter-group > summary::before {
+  left: 0.5em;
+}
 details[open] > summary::before {
   transform: var(--transform) rotate(90deg);
 }
@@ -143,7 +149,10 @@ ul {
 .toggle-all-button {
   --toggle-all-padding-horizontal: 0.6em;
   --toggle-all-padding-vertical: 0.2em;
-  background-color: var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0));
+  background-color: var(
+    --vscode-button-secondaryBackground,
+    oklch(0% 0 0deg / 0)
+  );
   border-color: var(--vscode-button-border, var(--widget-border));
   border-radius: var(--border-radius);
   border-style: solid;
@@ -162,7 +171,7 @@ ul {
 .toggle-all-button:hover {
   background-color: var(
     --vscode-button-secondaryHoverBackground,
-    var(--vscode-button-secondaryBackground, oklch(0% 0 0 / 0))
+    var(--vscode-button-secondaryBackground, oklch(0% 0 0deg / 0))
   );
   outline-style: none;
 }
@@ -246,7 +255,7 @@ ul {
 }
 .hint.non-standard {
   --hint-nonStandard-gap-right: 0em;
-  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240 / 1));
+  color: var(--vscode-editorInfo-foreground, oklch(65% 0.15 240deg / 1));
   margin-right: var(--hint-nonStandard-gap-right);
 }
 .letter-group > summary {
@@ -263,9 +272,6 @@ ul {
   padding-left: 1em;
   padding-right: var(--padding--horizontal);
   padding-top: var(--letter-group-summary-padding-vertical);
-}
-.letter-group > summary::before {
-  left: 0.5em;
 }
 .letter-group > summary:focus,
 .letter-group > summary:hover {
@@ -339,7 +345,7 @@ ul {
  * default stacking order alone won't give it.
  */
 .masthead {
-  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  background-color: var(--vscode-editor-background, oklch(20% 0 0deg / 1));
   border-bottom-color: var(--widget-border);
   border-bottom-style: solid;
   border-bottom-width: var(--border-width);
@@ -390,7 +396,7 @@ ul {
   --warning-padding-vertical: 0.5em;
   background-color: var(
     --vscode-inputValidation-warningBackground,
-    oklch(0% 0 0 / 0)
+    oklch(0% 0 0deg / 0)
   );
   border-color: var(--warning-color);
   border-radius: var(--border-radius);

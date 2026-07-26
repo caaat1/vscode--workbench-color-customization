@@ -10,7 +10,7 @@
  * one of those seven properties, change the other copy too.
  */
 .loading-veil {
-  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  background-color: var(--vscode-editor-background, oklch(20% 0 0deg / 1));
   bottom: 0;
   left: 0;
   opacity: 1;

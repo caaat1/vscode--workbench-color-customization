@@ -9,6 +9,7 @@
 .husky/**
 .prettierignore
 .prettierrc
+.stylelintcache
 .vscode-test/**
 .vscode/**
 CLAUDE.md
@@ -22,6 +23,7 @@ node_modules/**
 out/**/*.map
 out/**/*.tsbuildinfo
 src/**
+stylelint.config.mjs
 test/**
 tool/**
 tsconfig.json

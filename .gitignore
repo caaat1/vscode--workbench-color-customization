@@ -29,6 +29,7 @@ package-lock.json
 *.vsix
 .cache/
 .eslintcache
+.stylelintcache
 .workbench-color-customization-backup/
 /build/
 /coverage/

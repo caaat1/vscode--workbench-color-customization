@@ -1,0 +1,34 @@
+/** @type {import('stylelint').Config} */
+export default {
+  extends: ['stylelint-config-standard'],
+  overrides: [
+    {
+      files: ['public/style/services/settings.css'],
+      // Deliberately empty stub (see CLAUDE.md), not an accidental blank file.
+      rules: {
+        'no-empty-source': null,
+      },
+    },
+  ],
+  rules: {
+    // Opposite of the project's no-shorthand convention (CLAUDE.md CSS
+    // Conventions) — this rule wants shorthands collapsed, we want them
+    // unfolded into longhands.
+    'declaration-block-no-redundant-longhand-properties': null,
+    // Blank-line-before-rule/comment/declaration: every stylesheet here is
+    // written compact with zero blank lines between adjacent rules —
+    // a deliberate existing style, not an oversight.
+    'comment-empty-line-before': null,
+    'declaration-empty-line-before': null,
+    'rule-empty-line-before': null,
+    // Flags our own deliberate double-hyphen custom-property convention
+    // (--z-index--max, --padding-left--base) and VS Code's own injected
+    // variable names (--vscode-textLink-activeForeground), neither of
+    // which are ours to rename to strict kebab-case.
+    'custom-property-pattern': null,
+    // The project writes alpha fractionally (/ 1, / 0.5, / 0), matching
+    // the plain `opacity` property's convention elsewhere in these same
+    // files — not the percentage notation this rule wants.
+    'alpha-value-notation': null,
+  },
+}

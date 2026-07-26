@@ -5,7 +5,7 @@
 .cover-page {
   --gap: 1em;
   align-items: center;
-  background-color: var(--vscode-editor-background, oklch(20% 0 0 / 1));
+  background-color: var(--vscode-editor-background, oklch(20% 0 0deg / 1));
   bottom: 0;
   color: var(--vscode-foreground);
   cursor: pointer;

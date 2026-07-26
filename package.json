@@ -77,6 +77,8 @@
     "lint-staged": "^17.0.8",
     "prettier": "^3.9.5",
     "rimraf": "^6.1.3",
+    "stylelint": "^17.14.1",
+    "stylelint-config-standard": "^40.0.0",
     "typescript": "^5.9.3"
   },
   "engines": {
@@ -110,6 +112,8 @@
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
     "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
+    "lint:css": "stylelint \"public/style/**/*.css\" --cache --cache-location .stylelintcache",
+    "lint:css:fix": "npm run lint:css -- --fix",
     "lint:public": "npm run lint -- ./public",
     "lint:public:fix": "npm run lint:public -- --fix",
     "lint:self": "npm run lint -- ./eslint.config.mjs \"./eslint.config/**/*.mjs\"",
@@ -133,5 +137,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.43"
+  "version": "0.1.44"
 }
