@@ -82,55 +82,106 @@ function updateToggleButtons(state) {
   }
 }
 
-// Bulk toggling (both the two buttons below and restoring a snapshot) is
-// always instant, never animated through animateDisclosure — every row
+// Bulk toggling (both the two buttons below and restoring a snapshot)
+// never animates individual rows through animateDisclosure — every row
 // easing open/closed at once reads as chaos, not polish — but still has
 // to clear animatingDetails for anything it interrupts mid-animation,
 // otherwise that entry's own pending setTimeout is the only thing left
 // to eventually clear it, and a click on that same row in the meantime
 // silently does nothing until it does.
+//
+// What DOES animate is the whole #property-list fading out, the actual
+// open/closed flip happening in a single instant while fully invisible,
+// then fading back in — one coordinated motion regardless of how many
+// rows change, rather than dozens of independently-timed per-row height
+// animations racing at once. Flipping while opacity is already 0 sidesteps
+// animateDisclosure's own "clamp height before flipping open" concern
+// entirely: there's nothing visible to flash, so no frame-ordering care
+// is needed here the way there is there.
+const BULK_TOGGLE_FADE_MS = 120
+const propertyList = document.getElementById('property-list')
+let bulkAnimating = false
+
+function animateBulkToggle(applyStateChange) {
+  if (!(propertyList instanceof HTMLElement)) {
+    applyStateChange()
+    onDisclosureSettled()
+    return
+  }
+  // A second click mid-fade is simply ignored rather than queued or
+  // interrupted — the whole transition is well under a third of a second,
+  // and there's no partial state to reconcile the way animateDisclosure's
+  // per-row animatingDetails guard has to.
+  if (bulkAnimating) {
+    return
+  }
+  bulkAnimating = true
+  const fadeOut = propertyList.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: BULK_TOGGLE_FADE_MS,
+    easing: 'ease-out',
+    fill: 'forwards',
+  })
+  setTimeout(() => {
+    fadeOut.cancel()
+    applyStateChange()
+    onDisclosureSettled()
+    const fadeIn = propertyList.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: BULK_TOGGLE_FADE_MS,
+      easing: 'ease-out',
+      fill: 'forwards',
+    })
+    setTimeout(() => {
+      fadeIn.cancel()
+      propertyList.style.opacity = ''
+      bulkAnimating = false
+    }, BULK_TOGGLE_FADE_MS)
+  }, BULK_TOGGLE_FADE_MS)
+}
+
 if (toggleButton1) {
   toggleButton1.addEventListener('click', () => {
-    if (classifyTreeState() === 'collapsed') {
-      // Expand partially: only reachable while visible, i.e. only once a
-      // snapshot exists — open exactly what it remembers. Everything
-      // else is already closed, so nothing else needs touching.
-      if (partialSnapshot) {
-        for (const details of partialSnapshot) {
-          details.setAttribute('open', '')
+    animateBulkToggle(() => {
+      if (classifyTreeState() === 'collapsed') {
+        // Expand partially: only reachable while visible, i.e. only once
+        // a snapshot exists — open exactly what it remembers. Everything
+        // else is already closed, so nothing else needs touching.
+        if (partialSnapshot) {
+          for (const details of partialSnapshot) {
+            details.setAttribute('open', '')
+            animatingDetails.delete(details)
+          }
+        }
+      } else {
+        for (const details of getAllDetails()) {
+          details.removeAttribute('open')
           animatingDetails.delete(details)
         }
       }
-    } else {
-      for (const details of getAllDetails()) {
-        details.removeAttribute('open')
-        animatingDetails.delete(details)
-      }
-    }
-    onDisclosureSettled()
+    })
   })
 }
 if (toggleButton2) {
   toggleButton2.addEventListener('click', () => {
-    if (classifyTreeState() === 'expanded') {
-      // Collapse partially: only reachable while visible, i.e. only once
-      // a snapshot exists — everything is currently open, so only close
-      // whatever the snapshot says wasn't part of it.
-      if (partialSnapshot) {
-        for (const details of getAllDetails()) {
-          if (!partialSnapshot.has(details)) {
-            details.removeAttribute('open')
-            animatingDetails.delete(details)
+    animateBulkToggle(() => {
+      if (classifyTreeState() === 'expanded') {
+        // Collapse partially: only reachable while visible, i.e. only once
+        // a snapshot exists — everything is currently open, so only close
+        // whatever the snapshot says wasn't part of it.
+        if (partialSnapshot) {
+          for (const details of getAllDetails()) {
+            if (!partialSnapshot.has(details)) {
+              details.removeAttribute('open')
+              animatingDetails.delete(details)
+            }
           }
         }
+      } else {
+        for (const details of getAllDetails()) {
+          details.setAttribute('open', '')
+          animatingDetails.delete(details)
+        }
       }
-    } else {
-      for (const details of getAllDetails()) {
-        details.setAttribute('open', '')
-        animatingDetails.delete(details)
-      }
-    }
-    onDisclosureSettled()
+    })
   })
 }
 

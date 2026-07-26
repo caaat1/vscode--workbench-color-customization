@@ -34,8 +34,14 @@ export function renderColorEditorHtml(
   const hasEntries = branches.length + leaves.length > 0
   const mastheadHtml = renderMastheadHtml(heading, warningMessage, hasEntries)
   const listHtml = renderPropertyListHtml(source, registry, branches, leaves)
+  // Its own wrapper (not just #color-editor, which also contains the
+  // masthead) so branch.js's bulk collapse/expand-all fade has a target
+  // covering exactly the tree — not the heading, toggle buttons, or
+  // warning banner sitting alongside it.
   const content = `${mastheadHtml}
-${listHtml}`
+<div id="property-list">
+${listHtml}
+</div>`
   const servicesHtml = renderServicesHtml(
     branches,
     leaves,
