@@ -38,6 +38,16 @@
    * pair can only ever drift together.
    */
   --z-index--min: calc(1 - var(--z-index--max));
+  /**
+   * Without this, any native form-control chrome this project hasn't
+   * explicitly styled itself renders using the browser's own default
+   * assumption, regardless of which VS Code theme is actually active.
+   * "light dark", not a single hardcoded "dark" — VS Code's webview
+   * correctly reflects whichever kind (light/dark/high-contrast) is
+   * genuinely active, so this just lets the browser follow that instead of
+   * assuming one.
+   */
+  color-scheme: light dark;
 }
 /* Base */
 body {

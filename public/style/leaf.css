@@ -249,6 +249,42 @@
 .slider.a {
   accent-color: var(--muted-foreground);
 }
+/**
+ * Overrides all four channels' own accent-color uniformly (higher
+ * specificity than .slider.r/g/b/a — three classes vs. two — so this wins
+ * regardless of source order) — a shared, distinct hue rather than each
+ * channel's usual color, so a default-value leaf's sliders read as
+ * noticeably different while scanning the list, not just individually
+ * muted. Any drag away from "default" re-renders through the real-color
+ * branch instead, reverting to the normal per-channel colors.
+ *
+ * Violet (300deg), not green (tried first at ~145deg, same L/C) — violet is
+ * the "this value is a reference/alias, not a literal" convention some
+ * design-tooling ecosystems use (Figma variables, Style Dictionary-derived
+ * systems), which fits "default" conceptually (it defers to whatever the
+ * active theme resolves, rather than storing a literal color) — precise if
+ * the viewer already knows that specific convention, arbitrary-looking
+ * otherwise. Green read clearly too and doesn't assume that knowledge, but
+ * once both were compared side by side violet was preferred outright —
+ * chosen on that basis, not because green had a problem. Revisit if this
+ * ever becomes a real user-facing choice (matching the settings.ts pattern
+ * commitMode/dataSource already use) rather than a fixed style call.
+ */
+.entry.default .slider {
+  accent-color: oklch(48.3% 0.117 300deg / 1);
+}
+/**
+ * accent-color above themes the thumb and the track together as one native
+ * unit — dimming just the track (the passive groove, not the thing you'd
+ * actually grab) needs its own pseudo-element instead. Chromium-only
+ * naming (::-webkit-slider-runnable-track) is fine here — VS Code's webview
+ * is always Chromium/Electron, never Firefox, so there's no ::-moz-range-
+ * track case to also cover. Same 0.5 opacity .entry.unset already uses for
+ * "de-emphasized," reused rather than picking a new number.
+ */
+.entry.default .slider::-webkit-slider-runnable-track {
+  opacity: 0.5;
+}
 .sliders {
   --gap: 0.5em;
   column-gap: var(--gap);

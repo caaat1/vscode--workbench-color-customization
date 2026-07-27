@@ -24,5 +24,7 @@
   "titleBar.border": "#3c3c3cff",
   "titleBar.inactiveBackground": "#3d3344ff",
   "titleBar.inactiveForeground": "#ccccccff",
-  "activeSessionView.foreground": "default"
+  "activeSessionView.foreground": "default",
+  "activityBar.activeBackground": "default",
+  "actionBar.toggledBackground": "#96ff0000"
 }
