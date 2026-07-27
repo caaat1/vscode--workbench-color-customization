@@ -7,15 +7,29 @@ const SCROLL_DURATION_MS = 300
 // Takes a function, not a plain number — re-reading the target on every
 // frame rather than freezing it at the start matters specifically for
 // scroll-to-bottom: the footer's letter-jump buttons rebuild on every
-// 'scroll' event (debounced 50ms, well inside this animation's own
-// window), and a rebuild that changes how many wrap onto the footer
-// changes the page's real scrollHeight mid-flight. A frozen target left
-// the eased curve heading for a stale destination, so the final frame(s)
-// visibly corrected to wherever scrollTo's own clamping actually landed
-// instead of where the curve predicted — reading as an abrupt stop.
-// scroll-to-top has no equivalent problem (0 never moves), but takes the
-// same function shape for one consistent call site below.
+// 'scroll' event, and a rebuild that changes how many wrap onto the
+// footer changes the page's real scrollHeight mid-flight. A frozen target
+// left the eased curve heading for a stale destination, so the final
+// frame(s) visibly corrected to wherever scrollTo's own clamping actually
+// landed instead of where the curve predicted — reading as an abrupt
+// stop. scroll-to-top has no equivalent problem (0 never moves), but
+// takes the same function shape for one consistent call site below.
+//
+// Re-reading the target alone isn't enough on its own, though — it stops
+// the animation from landing short, but a target that jumps *mid-flight*
+// (the instant the debounced letter-jump rebuild fires) still makes the
+// eased position jump with it, which reads as a bounce rather than a
+// stop. activeScrollAnimations is what actually prevents that: while an
+// animation is in flight, handleScrollOrResize below skips scheduling
+// that rebuild entirely, so the target genuinely cannot move mid-flight
+// (only some other, much rarer cause — a real window resize — still
+// could, which re-reading the target every frame still guards against).
+// One authoritative rebuild runs once the count returns to 0, covering
+// whatever got skipped while animating.
+let activeScrollAnimations = 0
+
 function smoothScrollTo(getTargetY) {
+  activeScrollAnimations++
   const startY = window.scrollY
   const startTime = performance.now()
 
@@ -28,6 +42,25 @@ function smoothScrollTo(getTargetY) {
     window.scrollTo(0, startY + distance * eased)
     if (progress < 1) {
       requestAnimationFrame(step)
+      return
+    }
+    activeScrollAnimations--
+    if (activeScrollAnimations === 0) {
+      updateMastheadLetterJumpButtons()
+      updateFooterLetterJumpButtons()
+      // The rebuild just above can itself shrink the page — arriving at
+      // the true bottom typically means the footer's own letter-jump row
+      // has nothing left below it to point at anymore, so it shrinks back
+      // down right as the animation ends. That shrink lands *after* the
+      // final scrollTo above already set the resting position against the
+      // taller, pre-shrink page, and the browser then auto-clamps the now-
+      // too-large scrollY to whatever the new, shorter scrollHeight allows
+      // — visible as a bounce, and one that can leave the real bottom
+      // (the last letter group) short of fully in view. One more, plain
+      // (not eased — there's nothing left to animate toward, just a
+      // resting position to correct) scrollTo against the now-current
+      // target closes that gap.
+      window.scrollTo(0, getTargetY())
     }
   }
   requestAnimationFrame(step)
@@ -118,6 +151,51 @@ const footerLetterJumpContainer = document.getElementById(
 )
 const masthead = document.querySelector('.page')
 const footer = document.querySelector('.services')
+
+// .scroll's own `bottom` (scroll.css) starts as a static fallback, but
+// needs to actually clear the sticky footer's real height, not guess it —
+// that height varies (whether the commitMode/coverage captions render,
+// whether the footer's own letter-jump row has wrapped to more than one
+// line) and .scroll carries an explicit z-index that always paints above
+// .services regardless of DOM order (.services relies on merely being
+// last in the DOM for its own stacking — see its own comment in
+// page.css — which only wins against other z-index:auto siblings, not
+// one like .scroll with an explicit value). Undershoot this and the
+// scroll buttons — real and clickable even while "hidden" only means
+// opacity/pointer-events off, see .scroll-button.hidden — sit on top of
+// the footer's own settings/menu buttons, silently swallowing their
+// clicks for as long as the page stays tall enough to be scrollable.
+const SCROLL_NAV_FOOTER_GAP_PX = 8
+const scrollNav = document.querySelector('.scroll')
+
+function updateScrollNavOffset() {
+  if (!(scrollNav instanceof HTMLElement) || !footer) {
+    return
+  }
+  // The footer's real top edge relative to the viewport right now, not
+  // its height — height alone only works if the footer is genuinely
+  // flush against the true viewport bottom (sticky fully engaged, no
+  // other offset in play), and assuming that turned out wrong in
+  // practice (confirmed in real testing: a height-derived offset left
+  // .scroll overlapping the footer's entire height, not just falling
+  // short by some margin). Reading the footer's own top position instead
+  // has no such assumption baked in — it's correct regardless of why the
+  // footer ends up where it does.
+  const footerTop = footer.getBoundingClientRect().top
+  scrollNav.style.bottom = `${window.innerHeight - footerTop + SCROLL_NAV_FOOTER_GAP_PX}px`
+}
+
+// Observing footer directly (not just relying on the documentElement
+// ResizeObserver further down, which fires for this too, since the
+// footer's own growth is a real document-height change) — belt and
+// braces, and it means this offset self-corrects the moment the footer's
+// own content changes for any reason, independent of scroll/resize
+// timing. Not called yet here, though — see the comment at its actual
+// first call, near the bottom of this file, on why.
+if (scrollNav && footer) {
+  new ResizeObserver(updateScrollNavOffset).observe(footer)
+}
+
 const letterGroups = []
 for (const details of document.querySelectorAll('.letter-group')) {
   const summary = details.querySelector(':scope > summary')
@@ -248,7 +326,13 @@ function scheduleLetterJumpUpdate() {
 
 function handleScrollOrResize() {
   updateScrollNavVisibility()
-  scheduleLetterJumpUpdate()
+  updateScrollNavOffset()
+  // Skipped while an animated scroll is in flight — see
+  // activeScrollAnimations at smoothScrollTo, which runs one authoritative
+  // rebuild itself once the animation actually settles instead.
+  if (activeScrollAnimations === 0) {
+    scheduleLetterJumpUpdate()
+  }
 }
 
 if (
@@ -279,4 +363,17 @@ if (
   updateScrollNavVisibility()
   updateMastheadLetterJumpButtons()
   updateFooterLetterJumpButtons()
+  // Deliberately last, not alongside updateScrollNavVisibility() above —
+  // on a tall enough tree, even at the initial scroll position, most of
+  // the alphabet already qualifies as "behind the footer" (see
+  // updateFooterLetterJumpButtons' own isHidden test), so that call can
+  // populate #footer-letter-jump-buttons with enough buttons to wrap onto
+  // a second line, growing the footer *after* an earlier measurement
+  // would have already snapshotted its height. Reading the footer's
+  // height only once every contributor to it has already run for this
+  // first paint is what makes this correct from frame one, rather than
+  // depending on the footer ResizeObserver's own (correct, but
+  // asynchronous) catch-up firing before anyone tries to click through
+  // the gap it would otherwise leave open.
+  updateScrollNavOffset()
 }
