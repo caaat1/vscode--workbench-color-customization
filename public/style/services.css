@@ -2,7 +2,7 @@
    menu, pinned under the letter list */
 .services {
   --padding--horizontal: 0.75em;
-  --padding--vertical: 0.75em;
+  --padding--vertical: 0.25em;
   background-color: var(--vscode-editor-background, oklch(20% 0 0deg / 1));
   border-top-color: var(--widget-border);
   border-top-style: solid;
@@ -34,6 +34,16 @@
   transform: translateY(-50%);
   width: var(--size);
 }
+/**
+ * The positioning context for .search-icon/.search-clear below — not
+ * .search-wrapper itself (which now also contains .search-result-count),
+ * specifically so those two only ever center themselves against the
+ * input's own row height, never against the taller box .search-wrapper
+ * becomes once the result count is showing beneath it.
+ */
+.search-input-row {
+  position: relative;
+}
 .search-input {
   --padding--vertical: 0.3em;
   background-color: var(--vscode-input-background);
@@ -45,11 +55,69 @@
   color: var(--vscode-input-foreground);
   padding-bottom: var(--padding--vertical);
   padding-left: 2em;
-  padding-right: 0.5em;
+  padding-right: 2em;
   padding-top: var(--padding--vertical);
   width: 100%;
 }
+/**
+ * Chromium's own native <input type="search"> cancel button is exactly
+ * what .search-clear below replaces — that native one only ever shows
+ * while the field has focus (or focus-or-hover, depending on engine/
+ * theme), not whenever there's text in it regardless of focus, which is
+ * the actual requirement here. appearance: none removes it outright
+ * rather than fighting its own default visibility rules with opacity/
+ * display overrides.
+ */
+.search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+/**
+ * Positioned at the field's right edge, mirroring .search-icon's own
+ * left-edge placement — unlike that icon, though, this is a real,
+ * clickable control (search.js), so pointer-events stays at its default
+ * rather than being turned off.
+ */
+.search-clear {
+  background-color: oklch(0% 0 0deg / 0);
+  border-style: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 0.9em;
+  line-height: 1;
+  padding-bottom: 0;
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0;
+  position: absolute;
+  right: 0.6em;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.search-clear.hidden {
+  display: none;
+}
+.search-clear:focus,
+.search-clear:hover {
+  color: var(--vscode-foreground);
+  outline-style: none;
+}
+/**
+ * Deliberately not .tier-caption (page.css) — that class is the shared
+ * "aside about the tree" register the coverage/commitMode captions use;
+ * this is a result of what's currently typed, one flight up in
+ * .search-wrapper (below the input, via search-input-row above), and
+ * italic here is what keeps the two visually distinct even though both
+ * end up a similar muted, small size.
+ */
+.search-result-count {
+  color: var(--muted-foreground);
+  font-size: smaller;
+  font-style: italic;
+  margin-top: 0.3em;
+}
+.search-result-count.hidden {
+  display: none;
+}
 .search-wrapper {
   flex-grow: 1;
-  position: relative;
 }

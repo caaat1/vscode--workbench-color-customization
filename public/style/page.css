@@ -202,6 +202,33 @@ ul {
   display: none;
 }
 /**
+ * Shared by #letter-jump-buttons (masthead) and #footer-letter-jump-
+ * buttons (services.css's own footer) — a bare <span> with no rule at all
+ * is display: inline by default, and min-height (scroll.js's own
+ * measureLetterJumpButtonRowHeight) has no effect at all on an inline,
+ * non-replaced element per the CSS spec — confirmed as the real cause of
+ * a residual jerk that reservation was supposed to have already fixed.
+ * inline-block is what makes min-height actually apply.
+ *
+ * vertical-align: middle fixes a second, subtler jerk this only surfaces
+ * in the masthead, where this row shares a line with the Collapse/Expand-
+ * all toggle buttons (the footer's own row sits alone on its own line,
+ * bounded by block-level siblings, so this never mattered there). An
+ * inline-block's default vertical-align is baseline, and per spec its
+ * baseline is defined differently depending on whether it's empty (the
+ * bottom margin edge) or has content (its last line box's own text
+ * baseline) — so even at the exact same reserved height, the same box
+ * still shifts where it aligns onto the line the moment a real button
+ * appears inside it, confirmed in real testing as the masthead visibly
+ * contracting (108px to 97px) right as that happened. An explicit
+ * vertical-align removes it from baseline alignment entirely, so its
+ * contribution to the line depends only on its own (now-stable) height.
+ */
+.letter-jump-buttons {
+  display: inline-block;
+  vertical-align: middle;
+}
+/**
  * .branch and .leaf share this same base look — a single ".entry" rule
  * plus a ".entry.branch" / ".entry.leaf" modifier for the one property that
  * actually differs between them (padding-left), rather than two fully
@@ -258,6 +285,44 @@ ul {
 .search-hidden {
   display: none;
 }
+/**
+ * Wraps the matched substring within a visible name span (search.js's own
+ * highlightText) — list.filterMatchBackground/-Border specifically,
+ * not a generic find/highlight token: this is VS Code's own real theme
+ * pair for exactly this case (a filtered list/tree highlighting why a row
+ * survived), so it already looks native and reads correctly across light,
+ * dark, and high-contrast themes without picking a color by hand. color:
+ * inherit overrides <mark>'s own UA-default black — that default assumes
+ * a light page, and would go unreadable against a dark theme's own
+ * (already correctly inherited) light foreground text.
+ *
+ * background-image repeats the exact same background-color value as a
+ * solid-to-solid gradient layered on top of it — not a second, different
+ * color, the same one twice. VS Code always registers a real default for
+ * list.filterMatchBackground itself (it's a core color, not
+ * theme-optional), so the oklch() fallback here essentially never actually
+ * applies in a real VS Code webview — tuning it wouldn't have changed
+ * anything you'd actually see. Stacking the same translucent color over
+ * itself compounds its own alpha instead (same technique leaf.css's own
+ * checkerboard already uses for --swatch-color), which is what actually
+ * brightens the result regardless of the real token's own value, without
+ * hand-picking a color that fights the active theme.
+ */
+.search-match {
+  background-color: var(
+    --vscode-list-filterMatchBackground,
+    oklch(85% 0.15 90deg / 0.4)
+  );
+  background-image: linear-gradient(
+    var(--vscode-list-filterMatchBackground, oklch(85% 0.15 90deg / 0.4)),
+    var(--vscode-list-filterMatchBackground, oklch(85% 0.15 90deg / 0.4))
+  );
+  border-color: var(--vscode-list-filterMatchBorder, oklch(0% 0 0deg / 0));
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  color: inherit;
+}
 .field-auxiliary {
   height: fit-content;
 }
@@ -271,7 +336,7 @@ ul {
  * text content.
  */
 .hint {
-  --hint-gap-left: 0.3em;
+  --hint-gap-left: 0.5em;
   --hint-gap-right: 0;
   cursor: help;
   margin-left: var(--hint-gap-left);
@@ -401,9 +466,6 @@ ul {
 }
 .tier-caption.setting {
   color: var(--vscode-textPreformat-foreground, var(--muted-foreground));
-}
-.tier-caption.search-no-matches.hidden {
-  display: none;
 }
 /**
  * The one warning banner this tool shows, rendered as a <p> inside the

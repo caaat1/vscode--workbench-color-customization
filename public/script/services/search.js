@@ -13,7 +13,8 @@ const searchInput = document.getElementById('search-input')
 // re: vscodeApi), so reusing it here would throw a SyntaxError and this
 // entire script would fail to run a single statement.
 const searchPropertyList = document.getElementById('property-list')
-const noMatchesMessage = document.getElementById('search-no-matches')
+const searchResultCount = document.getElementById('search-result-count')
+const searchClearButton = document.getElementById('search-clear')
 
 // Cheap enough to run on every keystroke unfiltered, but a short debounce
 // avoids doing a full tree pass on every single one during a fast paste
@@ -45,6 +46,36 @@ function beginSearch() {
   }
 }
 
+// Wraps the literal, case-insensitive occurrence of `query` inside
+// `element`'s own text in a <mark> — resets back to plain text whenever
+// the query no longer matches there (including an empty query), so this
+// is safe to call unconditionally on every name span on every filter
+// pass rather than needing to track "was this previously highlighted"
+// separately. element.textContent already flattens any previous <mark>
+// wrapping back into one plain string, which is what makes this
+// idempotent regardless of prior state. Returns whether it actually found
+// (and highlighted) an occurrence — filterEntry below uses that to tell a
+// "by name" match (something in the visible path is actually highlighted)
+// from a "by description" one (nothing on the row explains why it's
+// there, since a description is never rendered as visible text at all).
+function highlightText(element, query) {
+  const text = element.textContent ?? ''
+  const index = query === '' ? -1 : text.toLowerCase().indexOf(query)
+  if (index === -1) {
+    element.textContent = text
+    return false
+  }
+  const mark = document.createElement('mark')
+  mark.className = 'search-match'
+  mark.textContent = text.slice(index, index + query.length)
+  element.replaceChildren(
+    document.createTextNode(text.slice(0, index)),
+    mark,
+    document.createTextNode(text.slice(index + query.length))
+  )
+  return true
+}
+
 function endSearch() {
   searchActive = false
   if (searchPropertyList) {
@@ -53,6 +84,9 @@ function endSearch() {
     )) {
       hidden.classList.remove('search-hidden')
     }
+    for (const nameSpan of searchPropertyList.querySelectorAll('.entry-name')) {
+      highlightText(nameSpan, '')
+    }
   }
   if (preSearchSnapshot) {
     for (const details of collectAllDetails()) {
@@ -60,41 +94,65 @@ function endSearch() {
     }
   }
   preSearchSnapshot = null
-  if (noMatchesMessage) {
-    noMatchesMessage.classList.add('hidden')
+  if (searchResultCount) {
+    searchResultCount.classList.add('hidden')
   }
 }
 
 // One leaf or branch <li> (see branch.ts's toEntries, which interleaves
-// the two under one shared parent <ul>) — returns whether it, or anything
-// beneath it, still matches. A branch never carries its own
-// data-search-text (nothing in it would be more specific than the union
-// of its own children's), so its visibility is purely a function of
-// whether any child survived.
-function filterEntry(li, query) {
+// the two under one shared parent <ul>) — returns { total, byName }: how
+// many *leaves* it contains that still match, and how many of those are
+// explained by something actually highlighted somewhere in their own
+// visible path (as opposed to a match that only exists in a leaf's
+// description, never rendered as visible text at all — see highlightText).
+// A leaf itself contributes { total: 1, byName: 0 or 1 }; a branch's own
+// counts are purely the sum of its children's, since it never carries its
+// own data-search-text (nothing in it would be more specific than the
+// union of its own children's).
+//
+// ancestorNameMatched carries down whether some ancestor branch's own
+// name span already got highlighted for this query — a leaf's visible
+// name is only its own last segment (e.g. "foreground"), never the full
+// dotted key data-search-text matched against below, so a query like
+// "editor.foreground" only highlights the leaf's own span for its own
+// half; "editor." only ever highlights an ancestor branch's span instead.
+// Either one, anywhere in the path down to a given leaf, is what makes
+// that leaf's own match a "by name" one rather than a silent
+// "by description" one.
+function filterEntry(li, query, ancestorNameMatched) {
+  const nameSpan = li.querySelector('.entry-name')
+  const ownNameMatched = nameSpan ? highlightText(nameSpan, query) : false
+  const pathNameMatched = ancestorNameMatched || ownNameMatched
   if (li.classList.contains('leaf')) {
     const matches = (li.dataset.searchText ?? '').includes(query)
     li.classList.toggle('search-hidden', !matches)
-    return matches
+    if (!matches) {
+      return { byName: 0, total: 0 }
+    }
+    return { byName: pathNameMatched ? 1 : 0, total: 1 }
   }
   const details = li.querySelector(':scope > details.branch-details')
   const ul = details?.querySelector(':scope > ul')
-  const anyVisible = ul ? filterList(ul, query) : false
+  const counts = ul
+    ? filterList(ul, query, pathNameMatched)
+    : { byName: 0, total: 0 }
+  const anyVisible = counts.total > 0
   li.classList.toggle('search-hidden', !anyVisible)
   if (anyVisible) {
     details.open = true
   }
-  return anyVisible
+  return counts
 }
 
-function filterList(ul, query) {
-  let anyVisible = false
+function filterList(ul, query, ancestorNameMatched) {
+  let total = 0
+  let byName = 0
   for (const li of ul.children) {
-    if (filterEntry(li, query)) {
-      anyVisible = true
-    }
+    const counts = filterEntry(li, query, ancestorNameMatched)
+    total += counts.total
+    byName += counts.byName
   }
-  return anyVisible
+  return { byName, total }
 }
 
 // Same fade-instead-of-jump technique branch.js's own bulk toggle-all
@@ -167,27 +225,56 @@ function applySearch(rawQuery) {
     if (!searchActive) {
       beginSearch()
     }
-    let anyMatch = false
+    let totalMatches = 0
+    let totalByName = 0
     for (const letterGroup of searchPropertyList.querySelectorAll(
       ':scope > details.letter-group'
     )) {
       const ul = letterGroup.querySelector(':scope > ul')
-      const visible = ul ? filterList(ul, query) : false
+      // false — a letter-group heading (just a letter + a count + an
+      // optional preview) is never itself a name span a query could
+      // highlight, so there's no ancestor match to seed this with.
+      const counts = ul ? filterList(ul, query, false) : { byName: 0, total: 0 }
+      const visible = counts.total > 0
       letterGroup.classList.toggle('search-hidden', !visible)
       if (visible) {
         letterGroup.open = true
-        anyMatch = true
       }
+      totalMatches += counts.total
+      totalByName += counts.byName
     }
-    if (noMatchesMessage) {
-      noMatchesMessage.classList.toggle('hidden', anyMatch)
+    if (searchResultCount) {
+      const matchWord = totalMatches === 1 ? 'match' : 'matches'
+      const byDescriptionOnly = totalMatches - totalByName
+      // The breakdown only earns its keep when there's actually something
+      // to explain — a plain count already says everything when every
+      // match is visibly highlighted somewhere in its own path.
+      searchResultCount.textContent =
+        byDescriptionOnly > 0 && totalMatches > 0
+          ? `${totalMatches} ${matchWord} (${totalByName} by name, ${byDescriptionOnly} by description)`
+          : `${totalMatches} ${matchWord}`
+      searchResultCount.classList.remove('hidden')
     }
   })
 }
 
 if (searchInput && searchPropertyList) {
   let debounceTimer = null
+
+  // Tracks the field's own value, not the debounced filtering — showing
+  // whenever there's text at all, regardless of focus, is the whole
+  // reason this replaces the native cancel button (see services.css) in
+  // the first place, so it can't be tied to that same debounce without
+  // reintroducing a lag the native button never had either.
+  function updateSearchClearVisibility() {
+    if (searchClearButton) {
+      searchClearButton.classList.toggle('hidden', searchInput.value === '')
+    }
+  }
+
+  updateSearchClearVisibility()
   searchInput.addEventListener('input', () => {
+    updateSearchClearVisibility()
     if (debounceTimer !== null) {
       clearTimeout(debounceTimer)
     }
@@ -197,4 +284,17 @@ if (searchInput && searchPropertyList) {
       applySearch(value)
     }, SEARCH_DEBOUNCE_MS)
   })
+
+  if (searchClearButton) {
+    searchClearButton.addEventListener('click', () => {
+      searchInput.value = ''
+      updateSearchClearVisibility()
+      if (debounceTimer !== null) {
+        clearTimeout(debounceTimer)
+        debounceTimer = null
+      }
+      applySearch('')
+      searchInput.focus()
+    })
+  }
 }

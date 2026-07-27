@@ -38,17 +38,10 @@ export function renderColorEditorHtml(
   // masthead) so branch.js's bulk collapse/expand-all fade has a target
   // covering exactly the tree — not the heading, toggle buttons, or
   // warning banner sitting alongside it.
-  //
-  // search-no-matches lives inside this same wrapper, not the footer where
-  // the search box itself sits — the empty result is about the tree right
-  // above it, so the message appears where the eye already is. Hidden by
-  // default (see search.js); .tier-caption for the same muted "aside about
-  // the tree" register the coverage/commitMode captions use, not a new look.
   const content = `${mastheadHtml}
 <div id="property-list">
 ${listHtml}
-</div>
-<p id="search-no-matches" class="tier-caption search-no-matches hidden">No colors match your search.</p>`
+</div>`
   const servicesHtml = renderServicesHtml(
     branches,
     leaves,

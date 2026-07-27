@@ -52,6 +52,25 @@ export function renderServicesHtml(
   // a shared horizontal row with a growing search box has no good way to
   // accommodate.
   //
+  // search-result-count has moved twice now, each time after real testing
+  // surfaced a real problem with the previous spot: inside #property-list
+  // next to the tree it reports on (first try) required scrolling all the
+  // way through a long result set just to see it; grouped with
+  // coverageCaptionHtml/commitModeHtml above (second try) put it in the
+  // same tier-caption register as unrelated static facts about the tree,
+  // which read as one blended paragraph rather than a result specifically
+  // tied to what's currently typed. It lives inside search-input-row
+  // (below, deliberately its own nested span rather than a plain sibling
+  // of the input) precisely so it can sit directly under the field it's
+  // reporting on without its own height throwing off where .search-icon/
+  // .search-clear center themselves — those still center against
+  // search-input-row's own box (services.css), which is exactly the
+  // input's row height regardless of whether this line is showing.
+  // Always rendered (unlike coverageCaptionHtml/commitModeHtml, which are
+  // conditional on server-side data): its own visibility is entirely
+  // client-side, driven by whether a search is active at all (see
+  // search.js), not by anything known at render time.
+  //
   // search itself is real now (see script/services/search.js) — filters
   // the tree client-side, nothing posted back to the extension host, so
   // it's the one control here with no data-command of its own. Settings,
@@ -75,6 +94,15 @@ export function renderServicesHtml(
   // give it a real intrinsic size from the moment it's parsed, closing
   // that window; real CSS still wins the instant it loads, same as ever.
   //
+  // search-clear is its own button, not a reliance on the native
+  // <input type="search">'s built-in cancel button (suppressed in
+  // services.css) — that native one only shows while the field has focus
+  // (or, depending on engine/theme, focus-or-hover), not whenever there's
+  // text in it regardless of focus, which is what actually makes it
+  // useful here. Starts hidden — search.js shows it the moment the field
+  // has any value and hides it again the moment it's empty, independent
+  // of the debounced filtering itself.
+  //
   // #footer-letter-jump-buttons mirrors #letter-jump-buttons in
   // masthead.ts — starts empty for the same reason: which letter-groups
   // have scrolled down behind this sticky footer is a runtime-only fact
@@ -82,11 +110,15 @@ export function renderServicesHtml(
   // .field-auxiliary above — independent of whatever that div's own
   // still-undecided purpose turns out to be.
   return `<footer class="services"><div class="field-auxiliary"></div>
-<span id="footer-letter-jump-buttons"></span>
+<span id="footer-letter-jump-buttons" class="letter-jump-buttons"></span>
 ${coverageCaptionHtml}${commitModeHtml}<div class="services-controls">
 <span class="search-wrapper">
+<span class="search-input-row">
 <svg class="search-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
 <input type="search" id="search-input" class="search-input" placeholder="Search colors…" />
+<button type="button" id="search-clear" class="search-clear hidden" title="Clear search" aria-label="Clear search">✕</button>
+</span>
+<p id="search-result-count" class="search-result-count hidden"></p>
 </span>
 <button type="button" id="settings-button" class="settings-button" title="Settings" aria-label="Settings" data-command="settingsRequested">&#9881;</button>
 <span class="menu-wrapper">
