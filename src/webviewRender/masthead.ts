@@ -38,7 +38,7 @@ export function renderMastheadHtml(
   const toggleAllHtml = hasEntries
     ? `<button type="button" id="toggle-button-1" class="toggle-all-button hidden">Expand partially</button>
 <button type="button" id="toggle-button-2" class="toggle-all-button">Expand all</button>
-<span id="letter-jump-buttons"></span>
+<span id="letter-jump-buttons" class="letter-jump-buttons"></span>
 `
     : ''
   return `<header class="page">

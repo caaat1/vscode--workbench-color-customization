@@ -6,14 +6,15 @@ const SCROLL_DURATION_MS = 300
 
 // Takes a function, not a plain number — re-reading the target on every
 // frame rather than freezing it at the start matters specifically for
-// scroll-to-bottom: the footer's letter-jump buttons rebuild on every
-// 'scroll' event, and a rebuild that changes how many wrap onto the
-// footer changes the page's real scrollHeight mid-flight. A frozen target
-// left the eased curve heading for a stale destination, so the final
-// frame(s) visibly corrected to wherever scrollTo's own clamping actually
-// landed instead of where the curve predicted — reading as an abrupt
-// stop. scroll-to-top has no equivalent problem (0 never moves), but
-// takes the same function shape for one consistent call site below.
+// scroll-to-bottom: the footer's letter-jump row can change how many
+// buttons it holds (and, if it wraps, how many lines that takes) as you
+// approach the bottom, changing the page's real scrollHeight mid-flight.
+// A frozen target left the eased curve heading for a stale destination,
+// so the final frame(s) visibly corrected to wherever scrollTo's own
+// clamping actually landed instead of where the curve predicted —
+// reading as an abrupt stop. scroll-to-top has no equivalent problem (0
+// never moves), but takes the same function shape for one consistent
+// call site below.
 //
 // Re-reading the target alone isn't enough on its own, though — it stops
 // the animation from landing short, but a target that jumps *mid-flight*
@@ -22,10 +23,19 @@ const SCROLL_DURATION_MS = 300
 // stop. activeScrollAnimations is what actually prevents that: while an
 // animation is in flight, handleScrollOrResize below skips scheduling
 // that rebuild entirely, so the target genuinely cannot move mid-flight
-// (only some other, much rarer cause — a real window resize — still
-// could, which re-reading the target every frame still guards against).
-// One authoritative rebuild runs once the count returns to 0, covering
-// whatever got skipped while animating.
+// from that cause. reserveLetterJumpRowHeight (further down) has since
+// closed the single most common way this used to bite — the row
+// collapsing to zero height the instant its last button disappears,
+// which used to be exactly what "changed the page's real scrollHeight"
+// above — so in the ordinary case the eventual rebuild below no longer
+// changes anything at all. What's left for this suppression to actually
+// guard against is narrower but still real: a row that's wrapped onto a
+// second line shrinking back to one (still a real height change past
+// what's reserved), and anything else entirely unrelated to letter-jump
+// buttons that might resize the page mid-animation — a window resize, a
+// keyboard-driven branch expand/collapse. One authoritative rebuild runs
+// once the count returns to 0, covering whatever got skipped while
+// animating.
 let activeScrollAnimations = 0
 
 function smoothScrollTo(getTargetY) {
@@ -48,18 +58,19 @@ function smoothScrollTo(getTargetY) {
     if (activeScrollAnimations === 0) {
       updateMastheadLetterJumpButtons()
       updateFooterLetterJumpButtons()
-      // The rebuild just above can itself shrink the page — arriving at
-      // the true bottom typically means the footer's own letter-jump row
-      // has nothing left below it to point at anymore, so it shrinks back
-      // down right as the animation ends. That shrink lands *after* the
-      // final scrollTo above already set the resting position against the
-      // taller, pre-shrink page, and the browser then auto-clamps the now-
-      // too-large scrollY to whatever the new, shorter scrollHeight allows
-      // — visible as a bounce, and one that can leave the real bottom
-      // (the last letter group) short of fully in view. One more, plain
-      // (not eased — there's nothing left to animate toward, just a
-      // resting position to correct) scrollTo against the now-current
-      // target closes that gap.
+      // The rebuild just above can still, on occasion, change the page's
+      // height — reserveLetterJumpRowHeight means arriving at the true
+      // bottom (nothing left below the footer to point at) no longer
+      // shrinks the row to nothing, but a row easing back from two lines
+      // to one still can. Were that to land *after* the final scrollTo
+      // above already set the resting position against the taller,
+      // pre-shrink page, the browser would auto-clamp the now-too-large
+      // scrollY to whatever the new, shorter scrollHeight allows — a
+      // bounce that can leave the real bottom short of fully in view. One
+      // more, plain (not eased — there's nothing left to animate toward,
+      // just a resting position to correct) scrollTo against the
+      // now-current target closes that gap on the rare occasion it's
+      // still needed, and is a harmless no-op the rest of the time.
       window.scrollTo(0, getTargetY())
     }
   }
@@ -207,6 +218,53 @@ for (const details of document.querySelectorAll('.letter-group')) {
   }
 }
 
+// Measured once, synchronously, right at this script's own initial
+// setup — not reactively the first time a real button happens to appear
+// (tried first). A reactive measurement left exactly one transition
+// unprotected: page load's still-collapsed tree revealing its very first
+// hidden letter, whether via "Expand all" or a single row's own
+// disclosure, had nothing yet reserved to prevent it, so that first
+// appearance still jerked. A throwaway probe button, briefly appended
+// into whichever container exists then immediately removed — all
+// synchronously, so nothing ever actually paints with it present —
+// gets the real number up front instead. The container's own rect, not
+// the probe's — .toggle-all-button carries a real margin-bottom
+// (page.css), which getBoundingClientRect never includes for the button
+// itself but does contribute to the container's own rendered footprint
+// whenever a button is actually in it; measuring the button alone would
+// undershoot by exactly that margin, leaving a smaller but still real
+// residual jerk. Same "read the actual geometry rather than assume it"
+// approach updateScrollNavOffset already uses elsewhere in this file.
+// Shared across both the masthead's and the footer's own row — same
+// button class, same real height either way, so one measurement covers
+// both; reserving it on the masthead's row too is harmless even though
+// nothing there ever collapses on its own (that row also always holds
+// the Collapse/Expand-all toggle buttons).
+let letterJumpButtonRowHeight = null
+
+function measureLetterJumpButtonRowHeight() {
+  if (letterGroups.length === 0) {
+    return
+  }
+  const container = footerLetterJumpContainer ?? letterJumpContainer
+  if (!container) {
+    return
+  }
+  const probe = document.createElement('button')
+  probe.type = 'button'
+  probe.className = 'toggle-all-button letter-jump-button'
+  probe.textContent = 'A'
+  container.append(probe)
+  letterJumpButtonRowHeight = container.getBoundingClientRect().height
+  probe.remove()
+  if (letterJumpContainer) {
+    letterJumpContainer.style.minHeight = `${letterJumpButtonRowHeight}px`
+  }
+  if (footerLetterJumpContainer) {
+    footerLetterJumpContainer.style.minHeight = `${letterJumpButtonRowHeight}px`
+  }
+}
+
 // Shared by both the masthead and footer rows below — only the "is this
 // one hidden" test and the scroll target differ between the two, so
 // those are the only two things each caller passes in. Rebuilt from
@@ -220,6 +278,21 @@ function buildLetterJumpButtons(container, isHidden, computeScrollTarget) {
   }
   container.replaceChildren()
   for (const { summary, letter } of letterGroups) {
+    // A search-filtered-out letter-group (search.js) is display: none, so
+    // its own rect collapses to all-zero — a zero rect can accidentally
+    // satisfy either isHidden test below even though nothing was ever
+    // actually scrolled, producing a jump button whose computed target
+    // (from that same zero rect) lands back near wherever the page
+    // already is, reading as a no-op. summary.parentElement is the
+    // .letter-group <details> itself (see letterGroups above), the exact
+    // element search.js toggles this class on. Skipping it here treats a
+    // filtered-out group as if it weren't in the tree at all for jump-
+    // button purposes, which is also the behavior that actually makes
+    // sense: jumping to a letter search has already ruled out isn't a
+    // real destination.
+    if (summary.parentElement?.classList.contains('search-hidden')) {
+      continue
+    }
     const summaryRect = summary.getBoundingClientRect()
     if (!isHidden(summaryRect)) {
       continue
@@ -230,7 +303,12 @@ function buildLetterJumpButtons(container, isHidden, computeScrollTarget) {
     button.textContent = letter
     button.title = `Jump to ${letter}`
     button.addEventListener('click', () => {
-      smoothScrollTo(computeScrollTarget(summary.getBoundingClientRect()))
+      // smoothScrollTo expects a function it can call fresh on every
+      // frame (see its own comment), not a pre-computed number — calling
+      // computeScrollTarget eagerly here handed it a number instead,
+      // which threw "getTargetY is not a function" the instant the
+      // animation's first frame tried to call it.
+      smoothScrollTo(() => computeScrollTarget(summary.getBoundingClientRect()))
     })
     container.append(button)
   }
@@ -361,6 +439,10 @@ if (
   // scroll event stream to protect against yet, just a one-time correct
   // starting state to establish immediately.
   updateScrollNavVisibility()
+  // Ahead of the two calls below, deliberately — the whole point is
+  // having the row's height already reserved before either one ever
+  // builds a real button for the first time, not after.
+  measureLetterJumpButtonRowHeight()
   updateMastheadLetterJumpButtons()
   updateFooterLetterJumpButtons()
   // Deliberately last, not alongside updateScrollNavVisibility() above —
