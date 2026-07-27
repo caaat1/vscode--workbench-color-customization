@@ -141,5 +141,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.46"
+  "version": "0.1.47"
 }
