@@ -157,7 +157,15 @@ export function renderLeafRow(leaf: LeafColor): string {
       ? ''
       : ` title="${escapeHtml(leaf.description)}"`
   const leafName = `<span class="entry-name leaf"${descriptionAttr}>${escapedKey}:</span>`
-  return `<li${liClass}>
+  // Baked in once at render time rather than read back off the DOM (title
+  // attribute, data-full-key) on every keystroke — see search.js, which
+  // just substring-matches the query against this. fullKey alone already
+  // covers matching on any ancestor branch segment too, since it's the
+  // complete dotted path, not just this leaf's own last segment.
+  const searchText = escapeHtml(
+    `${leaf.fullKey} ${leaf.description ?? ''}`.toLowerCase()
+  )
+  return `<li${liClass} data-search-text="${searchText}">
   <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}${hashHint}<input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="9" spellcheck="false" placeholder="rrggbbaa" /><button type="button" class="default-button" data-full-key="${escapedFullKey}" title="${SET_TO_DEFAULT_TITLE}">↺</button>
   <span class="sliders">
     ${sliders}

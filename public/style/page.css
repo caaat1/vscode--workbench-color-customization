@@ -245,6 +245,19 @@ ul {
 .entry.unset {
   opacity: 0.5;
 }
+/**
+ * Toggled by search.js on whatever doesn't match the current query — a
+ * leaf's own <li>, a branch's wrapping <li>, or a whole letter-group's
+ * <details>, all three interchangeably, since hiding any of them wants
+ * the exact same behavior (fully removed from layout, no dead gap left
+ * behind — these all sit in normal inline/list flow, never position:
+ * fixed like .scroll-button.hidden, which is why that one dims instead of
+ * removing). One shared rule rather than a per-shape variant, since
+ * nothing about the visual result differs between the three.
+ */
+.search-hidden {
+  display: none;
+}
 .field-auxiliary {
   height: fit-content;
 }
@@ -388,6 +401,9 @@ ul {
 }
 .tier-caption.setting {
   color: var(--vscode-textPreformat-foreground, var(--muted-foreground));
+}
+.tier-caption.search-no-matches.hidden {
+  display: none;
 }
 /**
  * The one warning banner this tool shows, rendered as a <p> inside the

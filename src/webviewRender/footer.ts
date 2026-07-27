@@ -52,8 +52,9 @@ export function renderServicesHtml(
   // a shared horizontal row with a growing search box has no good way to
   // accommodate.
   //
-  // search is a separate end-to-end feature still to come — the input
-  // stays disabled until there's real behavior to wire up. Settings,
+  // search itself is real now (see script/services/search.js) — filters
+  // the tree client-side, nothing posted back to the extension host, so
+  // it's the one control here with no data-command of its own. Settings,
   // Help, Import, and Export all post a stub webview command instead
   // (see colorBranchesPanel.ts's STUB_FEATURE_LABELS) that just tells the
   // user the feature isn't built yet — every trigger here is genuinely
@@ -85,7 +86,7 @@ export function renderServicesHtml(
 ${coverageCaptionHtml}${commitModeHtml}<div class="services-controls">
 <span class="search-wrapper">
 <svg class="search-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
-<input type="search" class="search-input" placeholder="Search colors… (coming soon)" disabled />
+<input type="search" id="search-input" class="search-input" placeholder="Search colors…" />
 </span>
 <button type="button" id="settings-button" class="settings-button" title="Settings" aria-label="Settings" data-command="settingsRequested">&#9881;</button>
 <span class="menu-wrapper">

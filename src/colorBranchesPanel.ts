@@ -149,6 +149,11 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     webview,
     'script/services/menu.js'
   )
+  const searchScriptSrc = getPublicResourceUri(
+    context,
+    webview,
+    'script/services/search.js'
+  )
   const styleSrcs = STYLE_FILE_NAMES.map((name): string =>
     getPublicResourceUri(context, webview, name)
   )
@@ -175,6 +180,7 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
       coverScriptSrc,
       scrollScriptSrc,
       menuScriptSrc,
+      searchScriptSrc,
     ],
     styleSrcs,
     getUserOnlyWarning()
