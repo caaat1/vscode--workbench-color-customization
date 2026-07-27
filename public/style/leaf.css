@@ -15,7 +15,9 @@
   padding-left: var(--padding-left--base);
 }
 .hint.deprecation {
+  --hint-deprecation-gap-right: 0.2em;
   color: var(--warning-color);
+  margin-right: var(--hint-deprecation-gap-right);
 }
 /**
  * The hash hint's own gap to its right, toward the input field — separate
@@ -30,7 +32,7 @@
   margin-right: var(--hint-hash-gap-right);
 }
 .hint.transparent {
-  --hint-transparent-gap-right: 0;
+  --hint-transparent-gap-right: 0.2em;
   color: var(--muted-foreground);
   margin-right: var(--hint-transparent-gap-right);
 }
@@ -42,7 +44,16 @@
   border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);
-  color: var(--vscode-input-foreground);
+  /**
+   * textPreformat-foreground, not input-foreground — the same VS Code
+   * token .tier-caption.setting (page.css) already uses to set a
+   * literal/code value's own text subtly apart from surrounding prose;
+   * a hex value is exactly that same kind of literal, and this field's
+   * own monospace font-family below already treats it as code-like.
+   * input-foreground stays as the fallback for any theme that leaves
+   * textPreformat-foreground undefined.
+   */
+  color: var(--vscode-textPreformat-foreground, var(--vscode-input-foreground));
   font-family: var(--vscode-editor-font-family, monospace);
   padding-bottom: var(--rgb-input-padding-vertical);
   padding-left: var(--rgb-input-padding-horizontal);
@@ -200,12 +211,19 @@
  * thing.
  */
 .entry.unset .swatch {
+  /**
+   * Half the line's own total width — a fractional multiple of
+   * --base-unit rather than a second, unrelated px value, same "one base
+   * unit, everything else an explicit multiple of it" convention the
+   * swatch/border/border-radius constants already follow.
+   */
+  --unset-line-half-width: calc(var(--base-unit) * 0.5);
   background-image: linear-gradient(
     to bottom right,
-    transparent calc(50% - var(--base-unit)),
-    var(--muted-foreground) calc(50% - var(--base-unit)),
-    var(--muted-foreground) calc(50% + var(--base-unit)),
-    transparent calc(50% + var(--base-unit))
+    transparent calc(50% - var(--unset-line-half-width)),
+    var(--muted-foreground) calc(50% - var(--unset-line-half-width)),
+    var(--muted-foreground) calc(50% + var(--unset-line-half-width)),
+    transparent calc(50% + var(--unset-line-half-width))
   );
 }
 /**
