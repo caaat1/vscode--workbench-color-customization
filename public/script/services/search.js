@@ -97,35 +97,92 @@ function filterList(ul, query) {
   return anyVisible
 }
 
+// Same fade-instead-of-jump technique branch.js's own bulk toggle-all
+// uses, and for the same reason: a query can change how much of the tree
+// is visible all at once (many rows appearing/disappearing together),
+// and animating that height directly the way a single row's own
+// disclosure does would mean tracking a height transition across however
+// many rows changed at once — reads as chaos, not polish. Fading
+// #property-list out, flipping every visibility class while invisible,
+// then fading back in sidesteps that entirely, exactly like
+// animateBulkToggle does — not reused directly, though: that function
+// carries its own click-specific concerns (the toggle buttons' own
+// label refresh, a bulkAnimating flag that just ignores a second call
+// outright), neither of which fits search firing repeatedly while
+// typing. A later call arriving mid-fade here cancels whatever's in
+// flight and restarts cleanly instead — search's debounce (below) can
+// still let two calls land close enough to overlap on a natural typing
+// pause, and unlike a discrete click, silently ignoring the newer one
+// would mean the box no longer matches what's actually shown.
+const SEARCH_FADE_MS = 120
+let searchFadeAnimation = null
+let searchFadeGeneration = 0
+
+function animateSearchApply(applyFilter) {
+  if (!(searchPropertyList instanceof HTMLElement)) {
+    applyFilter()
+    return
+  }
+  searchFadeAnimation?.cancel()
+  const generation = ++searchFadeGeneration
+  searchFadeAnimation = searchPropertyList.animate(
+    [{ opacity: 1 }, { opacity: 0 }],
+    { duration: SEARCH_FADE_MS, easing: 'ease-out', fill: 'forwards' }
+  )
+  setTimeout(() => {
+    // A newer call already took over — its own timeout owns finishing
+    // this from here, so stop rather than double-apply or race it.
+    if (generation !== searchFadeGeneration) {
+      return
+    }
+    searchFadeAnimation?.cancel()
+    applyFilter()
+    searchFadeAnimation = searchPropertyList.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: SEARCH_FADE_MS, easing: 'ease-out', fill: 'forwards' }
+    )
+    setTimeout(() => {
+      if (generation !== searchFadeGeneration) {
+        return
+      }
+      searchFadeAnimation?.cancel()
+      searchPropertyList.style.opacity = ''
+      searchFadeAnimation = null
+    }, SEARCH_FADE_MS)
+  }, SEARCH_FADE_MS)
+}
+
 function applySearch(rawQuery) {
   if (!searchPropertyList) {
     return
   }
-  const query = rawQuery.trim().toLowerCase()
-  if (query === '') {
-    if (searchActive) {
-      endSearch()
+  animateSearchApply(() => {
+    const query = rawQuery.trim().toLowerCase()
+    if (query === '') {
+      if (searchActive) {
+        endSearch()
+      }
+      return
     }
-    return
-  }
-  if (!searchActive) {
-    beginSearch()
-  }
-  let anyMatch = false
-  for (const letterGroup of searchPropertyList.querySelectorAll(
-    ':scope > details.letter-group'
-  )) {
-    const ul = letterGroup.querySelector(':scope > ul')
-    const visible = ul ? filterList(ul, query) : false
-    letterGroup.classList.toggle('search-hidden', !visible)
-    if (visible) {
-      letterGroup.open = true
-      anyMatch = true
+    if (!searchActive) {
+      beginSearch()
     }
-  }
-  if (noMatchesMessage) {
-    noMatchesMessage.classList.toggle('hidden', anyMatch)
-  }
+    let anyMatch = false
+    for (const letterGroup of searchPropertyList.querySelectorAll(
+      ':scope > details.letter-group'
+    )) {
+      const ul = letterGroup.querySelector(':scope > ul')
+      const visible = ul ? filterList(ul, query) : false
+      letterGroup.classList.toggle('search-hidden', !visible)
+      if (visible) {
+        letterGroup.open = true
+        anyMatch = true
+      }
+    }
+    if (noMatchesMessage) {
+      noMatchesMessage.classList.toggle('hidden', anyMatch)
+    }
+  })
 }
 
 if (searchInput && searchPropertyList) {
