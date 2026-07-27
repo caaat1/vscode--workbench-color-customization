@@ -1,5 +1,9 @@
 const menuButton = document.getElementById('menu-button')
 const menuDropdown = document.getElementById('menu-dropdown')
+// Not `masthead` — scroll.js already declares a top-level const by that
+// exact name, and every classic <script> tag on this page shares one
+// global lexical scope (see search.js's own comment on the same gotcha).
+const menuMasthead = document.querySelector('.page')
 
 function closeMenu() {
   if (!menuButton || !menuDropdown) {
@@ -9,10 +13,31 @@ function closeMenu() {
   menuButton.setAttribute('aria-expanded', 'false')
 }
 
+// Opening upward (menu.css's default bottom: 100%) is normally the only
+// direction that makes sense for a trigger sitting in the sticky footer —
+// but with the tree collapsed down to nothing (e.g. a zero-result
+// search), the footer can end up close enough to the sticky masthead that
+// there's no longer room above to open into, and no z-index can rescue an
+// element positioned off the top of the viewport entirely. Measured
+// against menuDropdown's own current (unflipped) rect — safe to read even
+// while still .hidden, since that class only touches opacity/pointer-
+// events, never display, so layout is already real.
+function shouldFlipMenuDown() {
+  if (!menuDropdown) {
+    return false
+  }
+  menuDropdown.classList.remove('flip-down')
+  const mastheadBottom = menuMasthead
+    ? menuMasthead.getBoundingClientRect().bottom
+    : 0
+  return menuDropdown.getBoundingClientRect().top < mastheadBottom
+}
+
 function openMenu() {
   if (!menuButton || !menuDropdown) {
     return
   }
+  menuDropdown.classList.toggle('flip-down', shouldFlipMenuDown())
   menuDropdown.classList.remove('hidden')
   menuButton.setAttribute('aria-expanded', 'true')
 }

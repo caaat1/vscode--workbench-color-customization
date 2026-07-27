@@ -36,11 +36,36 @@
   transition-duration: 0.1s;
   transition-property: opacity;
   transition-timing-function: ease-out;
-  z-index: calc(var(--z-index--max) - 4);
+  /**
+   * Above .page (page.css, max-3) rather than below it — confirmed in
+   * real testing: with the tree collapsed down to nothing (a search with
+   * zero matches), the footer this dropdown pops up from sits close
+   * enough to the sticky masthead that the masthead's higher z-index cut
+   * off the dropdown's own top edge. A transient popup should always
+   * paint above persistent page chrome it happens to overlap, regardless
+   * of how little room is left between them — ties with .cover-page
+   * (cover.css, also max-1) are harmless, since the cover page's own
+   * full-viewport click-to-dismiss gate means it's never still showing by
+   * the time a menu open is even possible.
+   */
+  z-index: calc(var(--z-index--max) - 1);
 }
 .menu-dropdown.hidden {
   opacity: 0;
   pointer-events: none;
+}
+/**
+ * Toggled by menu.js's shouldFlipMenuDown when opening upward (the
+ * default above) wouldn't actually fit above the sticky masthead — swaps
+ * which edge the dropdown hangs from and which side carries the gap to
+ * its trigger, mirroring the unflipped rule's own bottom/margin-bottom
+ * pair rather than just adding top/margin-top alongside them.
+ */
+.menu-dropdown.flip-down {
+  bottom: auto;
+  margin-bottom: 0;
+  margin-top: 0.4em;
+  top: 100%;
 }
 .menu-item {
   background-color: transparent;
