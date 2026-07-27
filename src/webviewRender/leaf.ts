@@ -30,6 +30,12 @@ const TRANSPARENCY_HINT =
 // stripHash), so it's accepted either way, not just tolerated.
 const HASH_OPTIONAL_HINT = 'A leading # is optional here'
 
+// Mirrors VS Code's own settings.json completion wording for this exact
+// value (see DEFAULT_COLOR_VALUE) — one click commits it immediately (see
+// leaf.js), same as dragging a slider, rather than needing a separate
+// blur/Enter to confirm.
+const SET_TO_DEFAULT_TITLE = 'Set to default'
+
 // Shown on any leaf/branch not in color/registry.json — real values
 // this tool still picks up and lets you edit rather than hiding, since a
 // key genuinely being set (the only way one gets here at all, see
@@ -90,13 +96,25 @@ export function describeCommitMode(
 export function renderLeafRow(leaf: LeafColor): string {
   const escapedFullKey = escapeHtml(leaf.fullKey)
   const escapedKey = escapeHtml(leaf.key)
-  const escapedHex = escapeHtml(leaf.rgb + leaf.alpha)
-  const liClass = leaf.isSet
-    ? ' class="entry leaf"'
-    : ' class="entry leaf unset"'
-  const swatchStyle = leaf.isSet
-    ? ` style="background-color: #${escapedHex};"`
-    : ''
+  // The literal sentinel text, not a hex string, for a leaf explicitly set
+  // to DEFAULT_COLOR_VALUE — leaf.rgb/alpha are deliberately empty for one
+  // (see getTierContents), same as a genuinely unset leaf, so this is the
+  // one place the two need to render differently despite that shared shape.
+  const escapedHex = leaf.isDefault
+    ? 'default'
+    : escapeHtml(leaf.rgb + leaf.alpha)
+  const liClass = leaf.isDefault
+    ? ' class="entry leaf default"'
+    : leaf.isSet
+      ? ' class="entry leaf"'
+      : ' class="entry leaf unset"'
+  // isSet alone isn't enough here — a default-value leaf is set, but has no
+  // real color to fill the swatch with (background-color: #default would
+  // just be invalid, silently ignored CSS).
+  const swatchStyle =
+    leaf.isSet && !leaf.isDefault
+      ? ` style="background-color: #${escapedHex};"`
+      : ''
   const unsetAlpha = unsetAlphaFor(leaf)
   const sliders = hexToChannels(escapedHex, `000000${unsetAlpha}`)
     .map((value, index): string => {
@@ -128,7 +146,7 @@ export function renderLeafRow(leaf: LeafColor): string {
       : ` title="${escapeHtml(leaf.description)}"`
   const leafName = `<span class="entry-name leaf"${descriptionAttr}>${escapedKey}:</span>`
   return `<li${liClass}>
-  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}${hashHint}<input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="9" spellcheck="false" placeholder="rrggbbaa" />
+  <span class="swatch"${swatchStyle}></span>${leafName}${transparencyHint}${deprecationHint}${nonStandardHint}${hashHint}<input type="text" class="rgb-input" data-full-key="${escapedFullKey}" data-unset-alpha="${unsetAlpha}" value="${escapedHex}" maxlength="9" spellcheck="false" placeholder="rrggbbaa" /><button type="button" class="default-button" data-full-key="${escapedFullKey}" title="${SET_TO_DEFAULT_TITLE}">↺</button>
   <span class="sliders">
     ${sliders}
   </span>

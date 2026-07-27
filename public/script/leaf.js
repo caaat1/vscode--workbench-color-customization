@@ -16,6 +16,17 @@ const bareRgbPattern = /^[0-9a-fA-F]{6}$/
 const fullPattern = /^[0-9a-fA-F]{8}$/
 const leadingHashPattern = /^#/
 
+// The exact literal colorData/branch.ts's DEFAULT_COLOR_VALUE writes to
+// disk — kept as its own constant here since public/ is never bundled with
+// src/, so this can't just import that one. Case-insensitive on input,
+// same as the server-side re-check in colorBranchesPanel.ts; what actually
+// gets posted is always this exact lowercase form.
+const DEFAULT_VALUE = 'default'
+
+function isDefaultValue(value) {
+  return value.trim().toLowerCase() === DEFAULT_VALUE
+}
+
 // A leading '#' is what every value actually looks like once it's stored
 // in workbench.colorCustomizations (see colorData/branch.ts's
 // withUpdatedLeafColor), and it's what gets pasted in from CSS or a color
@@ -77,6 +88,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       // same as a genuinely-unset leaf so it doesn't look half-finished.
       input.classList.remove('invalid')
       if (li) {
+        li.classList.remove('default')
         li.classList.add('unset')
       }
       if (swatch) {
@@ -87,16 +99,36 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       })
       return false
     }
+    if (isDefaultValue(input.value)) {
+      // Explicitly set, just to no particular color (see
+      // colorData/branch.ts's DEFAULT_COLOR_VALUE) — not dimmed like
+      // .unset (this leaf *has* been decided), but no real hex to show
+      // either, so the swatch/sliders fall back the same way an unset
+      // leaf's do.
+      input.classList.remove('invalid')
+      if (li) {
+        li.classList.remove('unset')
+        li.classList.add('default')
+      }
+      if (swatch) {
+        swatch.style.backgroundColor = ''
+      }
+      sliders.forEach((slider) => {
+        slider.value = '0'
+      })
+      return true
+    }
     const expanded = normalize(input.value)
     const valid = fullPattern.test(expanded)
     input.classList.toggle('invalid', !valid)
     if (!valid) {
       return false
     }
-    // A previously-unset leaf just got a real value — undim the row rather
-    // than waiting for the branch to be reopened to notice.
+    // A previously-unset/default leaf just got a real value — undim the
+    // row rather than waiting for the branch to be reopened to notice.
     if (li) {
       li.classList.remove('unset')
+      li.classList.remove('default')
     }
     if (swatch) {
       swatch.style.backgroundColor = '#' + expanded
@@ -109,6 +141,17 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       vscodeApi.postMessage({
         command: 'leafRemoved',
         fullKey: input.dataset.fullKey,
+      })
+      return
+    }
+    if (isDefaultValue(input.value)) {
+      if (!updatePreview()) {
+        return
+      }
+      vscodeApi.postMessage({
+        command: 'leafEdited',
+        fullKey: input.dataset.fullKey,
+        hex: DEFAULT_VALUE,
       })
       return
     }
@@ -190,6 +233,25 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       }
     })
   })
+
+  // Same commit-timing split as the sliders just above: immediate mode
+  // commits right away (bypassing whatever's left of any pending debounce,
+  // same as a slider release), onBlurOrEnter mode only previews here and
+  // leaves the actual commit to the row-level focusout listener below,
+  // treating this click as part of the same one editing transaction a
+  // slider release would be.
+  const defaultButton = li ? li.querySelector('.default-button') : null
+  if (defaultButton) {
+    defaultButton.addEventListener('click', () => {
+      input.value = DEFAULT_VALUE
+      if (commitMode === 'onBlurOrEnter') {
+        updatePreview()
+        return
+      }
+      clearTimeout(debounceTimer)
+      commit()
+    })
+  }
 
   // onBlurOrEnter mode treats the field and its sliders as one editing
   // transaction: nothing commits from an individual control's own blur or

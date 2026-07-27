@@ -2,6 +2,7 @@ import * as vscode from 'vscode'
 
 import type { ColorRegistry } from './colorData.js'
 import {
+  DEFAULT_COLOR_VALUE,
   getColorCustomizationsScope,
   getCommitMode,
   getDataSourceMode,
@@ -17,6 +18,10 @@ import { isWebviewMessage } from './webviewMessage.js'
 import { renderColorEditorHtml } from './webviewRender.js'
 
 const HEX_PATTERN = /^[0-9a-f]{8}$/i
+// Case-insensitive on input (matches the webview's own leaf.js normalization)
+// — DEFAULT_COLOR_VALUE itself stays exact-lowercase for what's actually
+// written, per VS Code's own strict runtime check.
+const DEFAULT_VALUE_PATTERN = /^default$/i
 
 // One entry per stylesheet file (paths relative to public/) to link into
 // the page — split more of page.css out here later and this is the only
@@ -188,13 +193,14 @@ async function handleWebviewMessage(
       // No re-render: the webview already updated its own swatch/input
       // locally, and regenerating the HTML here would blow away the
       // input's focus/cursor mid-typing. Just persist the edit.
-      if (!HEX_PATTERN.test(message.hex)) {
+      const isDefaultValue = DEFAULT_VALUE_PATTERN.test(message.hex)
+      if (!isDefaultValue && !HEX_PATTERN.test(message.hex)) {
         return
       }
       const updated = withUpdatedLeafColor(
         currentColorSource,
         message.fullKey,
-        message.hex
+        isDefaultValue ? DEFAULT_COLOR_VALUE : message.hex
       )
       try {
         await saveColorData(context, updated)

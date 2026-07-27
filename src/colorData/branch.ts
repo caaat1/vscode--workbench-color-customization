@@ -8,12 +8,28 @@ export interface LeafColor {
   rgb: string
   alpha: string
   isSet: boolean
+  isDefault: boolean
   needsTransparency: boolean
   isNonStandard: boolean
   defaultAlpha?: string
   description?: string
   deprecationMessage?: string
 }
+
+// VS Code's own workbench-colors JSON schema offers this exact literal as a
+// oneOf alternative to a real hex value for every single colorCustomizations
+// property (confirmed directly in the bundled workbench.desktop.main.js —
+// ColorRegistry.registerColor's schema-building code, and the runtime
+// ColorThemeData.overwriteCustomColors/getColor pair both special-case this
+// precise string) — not this project's own invention. Storing it explicitly
+// means "use the theme's own resolution for this token," which is *not*
+// quite the same as the key being absent entirely: an absent key still
+// checks whether the active theme itself defines this color before falling
+// back to the registry's generic per-kind default, whereas this literal
+// skips straight to that generic default regardless of what the active
+// theme says. Case must be exact lowercase — VS Code's runtime check is a
+// strict `===`, not case-insensitive.
+export const DEFAULT_COLOR_VALUE = 'default'
 
 export interface TierBranch {
   segment: string
@@ -149,30 +165,48 @@ export function getTierContents(
       leafMeta?.deprecationMessage === undefined
         ? {}
         : { deprecationMessage: leafMeta.deprecationMessage }
-    return hex === undefined
-      ? {
-          key,
-          fullKey,
-          rgb: '',
-          alpha: '',
-          isSet: false,
-          needsTransparency,
-          isNonStandard,
-          ...defaultAlpha,
-          ...description,
-          ...deprecation,
-        }
-      : {
-          key,
-          fullKey,
-          isSet: true,
-          needsTransparency,
-          isNonStandard,
-          ...defaultAlpha,
-          ...description,
-          ...deprecation,
-          ...splitHex(hex),
-        }
+    if (hex === undefined) {
+      return {
+        key,
+        fullKey,
+        rgb: '',
+        alpha: '',
+        isSet: false,
+        isDefault: false,
+        needsTransparency,
+        isNonStandard,
+        ...defaultAlpha,
+        ...description,
+        ...deprecation,
+      }
+    }
+    if (hex === DEFAULT_COLOR_VALUE) {
+      return {
+        key,
+        fullKey,
+        rgb: '',
+        alpha: '',
+        isSet: true,
+        isDefault: true,
+        needsTransparency,
+        isNonStandard,
+        ...defaultAlpha,
+        ...description,
+        ...deprecation,
+      }
+    }
+    return {
+      key,
+      fullKey,
+      isSet: true,
+      isDefault: false,
+      needsTransparency,
+      isNonStandard,
+      ...defaultAlpha,
+      ...description,
+      ...deprecation,
+      ...splitHex(hex),
+    }
   })
 
   return { branches, leaves }
@@ -185,7 +219,9 @@ export function getTierContents(
  * latter is how editing a leaf the registry knows about but the source
  * never held a value for turns it into a real, persisted customization —
  * `source` itself only ever contains what's actually set, same shape
- * either way.
+ * either way. `hex` may also be the literal `DEFAULT_COLOR_VALUE` sentinel
+ * (already validated by the caller) — that one writes through unprefixed,
+ * exactly as VS Code's own schema expects it, rather than as `#default`.
  */
 export function withUpdatedLeafColor(
   source: unknown,
@@ -196,18 +232,19 @@ export function withUpdatedLeafColor(
     typeof source === 'object' && source !== null
       ? (source as Record<string, unknown>)
       : {}
+  const value = hex === DEFAULT_COLOR_VALUE ? DEFAULT_COLOR_VALUE : `#${hex}`
   let found = false
   const updatedEntries = Object.entries(record).map(
-    ([entryKey, value]): [string, unknown] => {
+    ([entryKey, existing]): [string, unknown] => {
       if (entryKey !== fullKey) {
-        return [entryKey, value]
+        return [entryKey, existing]
       }
       found = true
-      return [entryKey, `#${hex}`]
+      return [entryKey, value]
     }
   )
   if (!found) {
-    updatedEntries.push([fullKey, `#${hex}`])
+    updatedEntries.push([fullKey, value])
   }
   return Object.fromEntries(updatedEntries)
 }

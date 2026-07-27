@@ -64,6 +64,41 @@
 .rgb-input::placeholder {
   color: var(--vscode-input-placeholderForeground, var(--muted-foreground));
 }
+/**
+ * Commits immediately on click (see leaf.js) — same as a slider release,
+ * not the debounced/blur-gated commit typing goes through — so it's styled
+ * like a real action button (secondary-background, hover/focus fill)
+ * rather than blending in with the plain text input beside it.
+ */
+.default-button {
+  --default-button-padding-horizontal: 0.3em;
+  --default-button-padding-vertical: 0.1em;
+  background-color: var(
+    --vscode-button-secondaryBackground,
+    oklch(0% 0 0deg / 0)
+  );
+  border-color: var(--vscode-button-border, var(--widget-border));
+  border-radius: var(--border-radius);
+  border-style: solid;
+  border-width: var(--border-width);
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  cursor: pointer;
+  font-size: smaller;
+  line-height: 1;
+  margin-left: 0.3em;
+  padding-bottom: var(--default-button-padding-vertical);
+  padding-left: var(--default-button-padding-horizontal);
+  padding-right: var(--default-button-padding-horizontal);
+  padding-top: var(--default-button-padding-vertical);
+}
+.default-button:focus,
+.default-button:hover {
+  background-color: var(
+    --vscode-button-secondaryHoverBackground,
+    var(--vscode-button-secondaryBackground, oklch(0% 0 0deg / 0))
+  );
+  outline-style: none;
+}
 .swatch {
   /**
    * A single theme-colored border can vanish against a same-luminance fill
