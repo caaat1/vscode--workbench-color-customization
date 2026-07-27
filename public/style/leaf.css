@@ -99,6 +99,28 @@
   );
   outline-style: none;
 }
+/**
+ * Deliberately quieter than .default-button — no border/background at
+ * rest, just muted text — so a destructive, occasional action doesn't
+ * compete for attention with the controls actually used while typing. It's
+ * still a real <button> with its own hover/focus feedback (a warning tint,
+ * not just the default-button's neutral fill), not a hint pretending to be
+ * inert — see leaf.js's commit for what clicking it actually does.
+ */
+.remove-button {
+  background-color: oklch(0% 0 0deg / 0);
+  border-style: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: smaller;
+  line-height: 1;
+  margin-left: 0.3em;
+}
+.remove-button:focus,
+.remove-button:hover {
+  color: var(--warning-color);
+  outline-style: none;
+}
 .swatch {
   /**
    * A single theme-colored border can vanish against a same-luminance fill

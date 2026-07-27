@@ -1,8 +1,15 @@
 {
+  "agents.background": "default",
+  "agentSessionReadIndicator.foreground": "default",
+  "agentSessionSelectedBadge.border": "default",
+  "agentSessionSelectedUnfocusedBadge.border": "default",
+  "agentStatusIndicator.background": "default",
   "editorGroupHeader.border": "#1a1a1aff",
   "editorGroupHeader.noTabsBackground": "#1a1a1aff",
   "editorGroupHeader.tabsBackground": "#333333ff",
   "editorGroupHeader.tabsBorder": "#007700ff",
+  "merge.commonHeaderBackground": "#0000006f",
+  "nonStandardTest.exampleColor": "#ff8800ff",
   "sideBar.background": "#2a0f3dff",
   "statusBar.background": "#6a2f8aff",
   "statusBar.border": "#3c3c3cff",
@@ -17,14 +24,5 @@
   "titleBar.border": "#3c3c3cff",
   "titleBar.inactiveBackground": "#3d3344ff",
   "titleBar.inactiveForeground": "#ccccccff",
-  "merge.commonHeaderBackground": "#0000006f",
-  "nonStandardTest.exampleColor": "#ff8800ff",
-  "agents.background": "default",
-  "agentStatusIndicator.background": "default",
-  "agentSessionSelectedUnfocusedBadge.border": "default",
-  "agentSessionSelectedBadge.border": "default",
-  "agentSessionReadIndicator.foreground": "default",
-  "actionBar.toggledBackground": "#aaaaaa00",
-  "activeSessionView.background": "#aaaaa000",
-  "activeSessionView.foreground": "#ddeeffff"
+  "activeSessionView.foreground": "default"
 }

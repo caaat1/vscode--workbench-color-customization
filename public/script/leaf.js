@@ -122,6 +122,19 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
     const valid = fullPattern.test(expanded)
     input.classList.toggle('invalid', !valid)
     if (!valid) {
+      // Nothing resolvable right now — same "no value" preview as a
+      // cleared/unset field (the red .invalid border is what distinguishes
+      // "malformed" from "deliberately cleared"). Symmetric with the two
+      // branches above: this row must be able to *return* to dimmed once a
+      // valid or default value has already un-dimmed it, not just leave on
+      // the way there.
+      if (li) {
+        li.classList.remove('default')
+        li.classList.add('unset')
+      }
+      if (swatch) {
+        swatch.style.removeProperty('--swatch-color')
+      }
       return false
     }
     // A previously-unset/default leaf just got a real value — undim the
@@ -244,6 +257,34 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
   if (defaultButton) {
     defaultButton.addEventListener('click', () => {
       input.value = DEFAULT_VALUE
+      if (commitMode === 'onBlurOrEnter') {
+        updatePreview()
+        return
+      }
+      clearTimeout(debounceTimer)
+      commit()
+    })
+  }
+
+  // Same commit-timing split again — clearing the field is already what
+  // typing it down to empty and blurring does (see commit's own leafRemoved
+  // branch); this is just a one-click shortcut for that, not a new action.
+  const removeButton = li ? li.querySelector('.remove-button') : null
+  if (removeButton) {
+    // This button sits after .sliders on purpose (see leaf.ts), which means
+    // focusing it (the default mousedown behavior) toggles li:focus-within
+    // and reveals/hides the sliders right as the click is happening — that
+    // layout shift moves this very button out from under the cursor before
+    // mouseup, so the click is silently lost on a row that isn't already
+    // expanded. Suppressing the default focus-on-mousedown keeps the row's
+    // layout stable through the whole gesture; the actual action still
+    // fires from the 'click' listener below, so keyboard activation
+    // (Tab + Enter/Space, which never fires mousedown at all) is untouched.
+    removeButton.addEventListener('mousedown', (event) => {
+      event.preventDefault()
+    })
+    removeButton.addEventListener('click', () => {
+      input.value = ''
       if (commitMode === 'onBlurOrEnter') {
         updatePreview()
         return

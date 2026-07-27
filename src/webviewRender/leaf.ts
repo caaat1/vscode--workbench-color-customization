@@ -36,6 +36,14 @@ const HASH_OPTIONAL_HINT = 'A leading # is optional here'
 // blur/Enter to confirm.
 const SET_TO_DEFAULT_TITLE = 'Set to default'
 
+// The one other way to remove a leaf's customization entirely (see
+// leaf.js's commit — clearing the hex field to empty already does this;
+// this button just clears it and commits in one click, same reasoning as
+// the default-button above). Placed last in the row, deliberately far from
+// the hex input/default-button cluster — a destructive, occasional action
+// shouldn't compete for attention with the ones actually used while typing.
+const REMOVE_TITLE = 'Remove this customization'
+
 // Shown on any leaf/branch not in color/registry.json — real values
 // this tool still picks up and lets you edit rather than hiding, since a
 // key genuinely being set (the only way one gets here at all, see
@@ -154,5 +162,6 @@ export function renderLeafRow(leaf: LeafColor): string {
   <span class="sliders">
     ${sliders}
   </span>
+  <button type="button" class="remove-button" data-full-key="${escapedFullKey}" title="${REMOVE_TITLE}">✕</button>
 </li>`
 }
