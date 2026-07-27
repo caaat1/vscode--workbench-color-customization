@@ -120,6 +120,88 @@
   vertical-align: middle;
   width: var(--swatch-size);
 }
+/**
+ * The only state with a real, known color (see leaf.ts's swatchStyle) —
+ * layered over a checkerboard so alpha is always told truthfully: opaque
+ * fully covers it (looks identical to a plain fill), fully transparent
+ * shows pure checkerboard (reads as "a real color is set, it's just
+ * see-through" rather than looking blank like .unset/.default below),
+ * partial alpha blends. The checkerboard tones are fixed neutrals, not
+ * theme-derived — same reasoning as most color pickers' own checkerboards:
+ * it's a convention-driven surface, not part of the app's own palette, so
+ * it stays recognizable regardless of theme. --swatch-color is painted via
+ * a solid-to-solid gradient, not background-color directly — the only way
+ * to stack a color *above* the checkerboard image layers, since
+ * background-color is always the bottommost layer no matter where it's
+ * declared.
+ */
+.entry:not(.unset, .default) .swatch {
+  /**
+   * Tied to --swatch-size itself, not a fixed px value — two tiles across
+   * (a plain 2x2 block) reads clearly regardless of swatch size; a small
+   * fixed size here produced enough repetitions to visually blur into a
+   * flat gray instead of reading as a checkerboard at all.
+   */
+  --checkerboard-size: calc(var(--swatch-size) / 2);
+  background-color: oklch(85% 0 0deg / 1);
+  background-image:
+    linear-gradient(var(--swatch-color), var(--swatch-color)),
+    linear-gradient(
+      45deg,
+      oklch(65% 0 0deg / 1) 25%,
+      transparent 25%,
+      transparent 75%,
+      oklch(65% 0 0deg / 1) 75%,
+      oklch(65% 0 0deg / 1)
+    ),
+    linear-gradient(
+      45deg,
+      oklch(65% 0 0deg / 1) 25%,
+      transparent 25%,
+      transparent 75%,
+      oklch(65% 0 0deg / 1) 75%,
+      oklch(65% 0 0deg / 1)
+    );
+  background-position:
+    0 0,
+    0 0,
+    calc(var(--checkerboard-size) / 2) calc(var(--checkerboard-size) / 2);
+  background-size:
+    100% 100%,
+    var(--checkerboard-size) var(--checkerboard-size),
+    var(--checkerboard-size) var(--checkerboard-size);
+}
+/**
+ * A single hard-edged diagonal line (via a gradient hard-stop, not an
+ * image) — the common "nothing here" convention, distinct from .default's
+ * own glyph below so the two empty-of-color states don't read as the same
+ * thing.
+ */
+.entry.unset .swatch {
+  background-image: linear-gradient(
+    to bottom right,
+    transparent calc(50% - var(--base-unit)),
+    var(--muted-foreground) calc(50% - var(--base-unit)),
+    var(--muted-foreground) calc(50% + var(--base-unit)),
+    transparent calc(50% + var(--base-unit))
+  );
+}
+/**
+ * Echoes the default-button's own glyph (see leaf.ts) — same symbol inside
+ * the swatch as on the control that produces this state, rather than
+ * inventing a second, unrelated one.
+ */
+.entry.default .swatch {
+  align-items: center;
+  color: var(--muted-foreground);
+  display: inline-flex;
+  justify-content: center;
+}
+.entry.default .swatch::after {
+  content: '↺';
+  font-size: calc(var(--swatch-size) * 0.7);
+  line-height: 1;
+}
 /* Leaves list: R/G/B/A sliders */
 .slider {
   width: 4em;

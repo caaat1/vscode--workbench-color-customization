@@ -109,11 +109,15 @@ export function renderLeafRow(leaf: LeafColor): string {
       ? ' class="entry leaf"'
       : ' class="entry leaf unset"'
   // isSet alone isn't enough here — a default-value leaf is set, but has no
-  // real color to fill the swatch with (background-color: #default would
-  // just be invalid, silently ignored CSS).
+  // real color to fill the swatch with (--swatch-color: #default would just
+  // be an invalid custom-property value, silently ignored). A custom
+  // property rather than background-color directly — leaf.css layers this
+  // color over a checkerboard (see .entry:not(.unset, .default) .swatch)
+  // so a fully- or partially-transparent leaf reads as "a real color is set,
+  // it's just see-through" instead of looking identical to unset/default.
   const swatchStyle =
     leaf.isSet && !leaf.isDefault
-      ? ` style="background-color: #${escapedHex};"`
+      ? ` style="--swatch-color: #${escapedHex};"`
       : ''
   const unsetAlpha = unsetAlphaFor(leaf)
   const sliders = hexToChannels(escapedHex, `000000${unsetAlpha}`)

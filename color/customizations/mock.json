@@ -19,10 +19,12 @@
   "titleBar.inactiveForeground": "#ccccccff",
   "merge.commonHeaderBackground": "#0000006f",
   "nonStandardTest.exampleColor": "#ff8800ff",
-  "actionBar.toggledBackground": "default",
   "agents.background": "default",
   "agentStatusIndicator.background": "default",
   "agentSessionSelectedUnfocusedBadge.border": "default",
   "agentSessionSelectedBadge.border": "default",
-  "agentSessionReadIndicator.foreground": "default"
+  "agentSessionReadIndicator.foreground": "default",
+  "actionBar.toggledBackground": "#aaaaaa00",
+  "activeSessionView.background": "#aaaaa000",
+  "activeSessionView.foreground": "#ddeeffff"
 }

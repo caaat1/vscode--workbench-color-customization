@@ -92,7 +92,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
         li.classList.add('unset')
       }
       if (swatch) {
-        swatch.style.backgroundColor = ''
+        swatch.style.removeProperty('--swatch-color')
       }
       sliders.forEach((slider) => {
         slider.value = '0'
@@ -111,7 +111,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
         li.classList.add('default')
       }
       if (swatch) {
-        swatch.style.backgroundColor = ''
+        swatch.style.removeProperty('--swatch-color')
       }
       sliders.forEach((slider) => {
         slider.value = '0'
@@ -131,7 +131,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       li.classList.remove('default')
     }
     if (swatch) {
-      swatch.style.backgroundColor = '#' + expanded
+      swatch.style.setProperty('--swatch-color', '#' + expanded)
     }
     return true
   }
