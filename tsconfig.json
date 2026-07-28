@@ -16,6 +16,13 @@
 
     // Modules
 
+    // Only test/ actually uses a literal `.ts` import specifier (needed
+    // for Node's own native TypeScript execution under `node --test` —
+    // see test/setup/resolveHooks.mjs's own header comment) — src/ still
+    // writes every local import as `.js` per NodeNext convention, matching
+    // esbuild.js's real compiled output. Harmless to enable project-wide:
+    // it only *permits* the `.ts` specifier shape, it doesn't require it.
+    "allowImportingTsExtensions": true,
     "module": "NodeNext",
     "moduleResolution": "nodenext",
     "noUncheckedSideEffectImports": true,
@@ -71,7 +78,14 @@
     "**/temp",
     "**/tmp",
     "node_modules",
-    "out"
+    "out",
+    // Checked separately via test/browser/tsconfig.json instead — it
+    // needs the DOM lib (page.evaluate() callbacks run browser-side, not
+    // under Node), which this config deliberately doesn't carry project-
+    // wide (src/ and the rest of test/ are real Node/extension-host code;
+    // leaking DOM globals into their type-checking would hide a real class
+    // of mistake there instead of catching it).
+    "test/browser"
   ],
   "include": ["src", "test", "types"]
 }

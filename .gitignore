@@ -42,6 +42,15 @@ package-lock.json
 *.sqlite3
 /generated/
 
+# ===== TEST OUTPUT =====
+# Playwright's own run artifacts (test-results/) and HTML-reporter output
+# (playwright-report/, unused today — playwright.config.mjs uses the
+# 'list' reporter — but harmless to ignore up front if that ever changes).
+# test/browser/-generated/ (the harness's own rendered fixture HTML) is
+# already covered by the "-*" scratch pattern above.
+/playwright-report/
+/test-results/
+
 # ===== LOGS =====
 *.log
 logs/

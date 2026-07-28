@@ -4,6 +4,11 @@ import {
   eslintConfigSelf,
   eslintConfigSelfTypeAware,
 } from '../(object)/self.mjs'
+import {
+  eslintConfigTest,
+  eslintConfigTestBrowser,
+  eslintConfigTestScripts,
+} from '../(object)/test.mjs'
 import { eslintConfigWebviewScript } from '../(object)/webviewScript.mjs'
 
 export const eslintConfigStrict = [
@@ -17,4 +22,9 @@ export const eslintConfigStrict = [
   // vsc-extension-profile-specific addition — see webviewScript.mjs's own
   // header for why this profile needs its own full ruleset here.
   eslintConfigWebviewScript,
+  // test/ reuses eslintConfigBase's own ruleset almost verbatim — see
+  // test.mjs's own header for the one deliberate override.
+  eslintConfigTest,
+  eslintConfigTestBrowser,
+  eslintConfigTestScripts,
 ]
