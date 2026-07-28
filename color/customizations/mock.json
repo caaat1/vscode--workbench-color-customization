@@ -1,11 +1,11 @@
 {
-  "agents.background": "default",
+  "agents.background": "#d10000ff",
   "agentSessionReadIndicator.foreground": "default",
   "agentSessionSelectedBadge.border": "default",
   "agentSessionSelectedUnfocusedBadge.border": "default",
   "agentStatusIndicator.background": "default",
-  "editorGroupHeader.border": "#1a1a1aff",
-  "editorGroupHeader.noTabsBackground": "#1a1a1aff",
+  "editorGroupHeader.border": "#92331c78",
+  "editorGroupHeader.noTabsBackground": "#931a1ad1",
   "editorGroupHeader.tabsBackground": "#333333ff",
   "editorGroupHeader.tabsBorder": "#007700ff",
   "merge.commonHeaderBackground": "#0000006f",
@@ -26,5 +26,10 @@
   "titleBar.inactiveForeground": "#ccccccff",
   "activeSessionView.foreground": "default",
   "activityBar.activeBackground": "default",
-  "actionBar.toggledBackground": "#96ff0000"
+  "actionBar.toggledBackground": "#d9ff0000",
+  "sideBarSectionHeader.background": "#a577c94f",
+  "sideBarActivityBarTop.border": "#e1d1006f",
+  "searchEditor.textInputBorder": "#ff76009e",
+  "diffEditor.removedLineBackground": "#9d000080",
+  "activityBar.activeBorder": "#00000090"
 }

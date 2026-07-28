@@ -31,6 +31,16 @@
   color: var(--muted-foreground);
   margin-right: var(--hint-hash-gap-right);
 }
+/**
+ * Toggled by representation.js whenever the active representation isn't
+ * hex — "a leading # is optional" (this hint's own wording, leaf.ts) is
+ * specifically about hex syntax and doesn't mean anything for rgb()/
+ * hsl(), which have their own placeholder text doing the explaining
+ * instead (see REPRESENTATION_PLACEHOLDERS) rather than a tooltip.
+ */
+.hint.hash.hidden {
+  display: none;
+}
 .hint.transparent {
   --hint-transparent-gap-right: 0.2em;
   color: var(--muted-foreground);
@@ -60,7 +70,20 @@
   padding-right: var(--rgb-input-padding-horizontal);
   padding-top: var(--rgb-input-padding-vertical);
   text-transform: lowercase;
-  width: 5.5em;
+  /**
+   * ch, not em — this field's own font-family above already leans
+   * monospace, so ch (the width of one "0" character in it) sizes
+   * against the same real unit the content is measured in, rather than
+   * another em-based guess. 30ch comfortably fits the longest string any
+   * representation actually produces: "hsla(360, 100%, 100%, 0.996)" is
+   * 28 characters, the longest of the three (script/services/
+   * representation.js) — hex alone never needed more than 5.5em's worth,
+   * but switching representations (services.css) reuses this one field
+   * for whichever is active, and a width that changes per selection
+   * would just reintroduce the kind of layout jolt this project spent a
+   * long stretch chasing out of the letter-jump buttons.
+   */
+  width: 30ch;
 }
 .rgb-input.invalid {
   border-color: var(

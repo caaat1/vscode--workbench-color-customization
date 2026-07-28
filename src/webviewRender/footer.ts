@@ -26,6 +26,18 @@ export function renderServicesHtml(
     leaves.length === 0
       ? ''
       : `<p class="tier-caption setting"><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
+  // Session-only for now, deliberately — this switches how every leaf's
+  // own text field displays/accepts a color (see
+  // script/services/representation.js), never what's actually stored
+  // (still always plain hex, see colorData/branch.ts), and there's no
+  // real, persisted setting for it yet the way commitMode/dataSource
+  // are. Revisit as a real one if resetting to hex on every panel reopen
+  // turns out to be annoying in practice. Same leaves.length gate as
+  // commitModeHtml — no point offering this with nothing to apply it to.
+  const representationHtml =
+    leaves.length === 0
+      ? ''
+      : `<label class="tier-caption setting representation-picker">Show colors as <select id="representation-select"><option value="hex" selected>Hex</option><option value="rgb">RGB</option><option value="hsl">HSL</option></select></label>\n`
   // branches.length + leaves.length is what the letter groups above actually
   // sum to (leaves render as their own root-level rows right alongside
   // branch entries), but "branches" on its own only ever means real
@@ -111,7 +123,7 @@ export function renderServicesHtml(
   // still-undecided purpose turns out to be.
   return `<footer class="services"><div class="field-auxiliary"></div>
 <span id="footer-letter-jump-buttons" class="letter-jump-buttons"></span>
-${coverageCaptionHtml}${commitModeHtml}<div class="services-controls">
+${coverageCaptionHtml}${commitModeHtml}${representationHtml}<div class="services-controls">
 <span class="search-wrapper">
 <span class="search-input-row">
 <svg class="search-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>

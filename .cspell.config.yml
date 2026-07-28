@@ -1,4 +1,3 @@
----
 dictionaries: []
 dictionaryDefinitions: []
 ignorePaths: []
@@ -14,6 +13,9 @@ words:
   - letterform
   - nodenext
   - Srcs
+  - stylelintcache
   - stylesheet
   - undim
+  - unflipped
+  - unhighlighted
   - unwired

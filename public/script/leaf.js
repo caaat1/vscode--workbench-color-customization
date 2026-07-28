@@ -11,10 +11,6 @@ const vscodeApi = window.vscode ?? (window.vscode = acquireVsCodeApi())
 const colorEditor = document.getElementById('color-editor')
 const commitMode = colorEditor.dataset.commitMode
 const immediateDebounceMs = Number(colorEditor.dataset.immediateDebounceMs) || 0
-const shorthandPattern = /^[0-9a-fA-F]{3,4}$/
-const bareRgbPattern = /^[0-9a-fA-F]{6}$/
-const fullPattern = /^[0-9a-fA-F]{8}$/
-const leadingHashPattern = /^#/
 
 // The exact literal colorData/branch.ts's DEFAULT_COLOR_VALUE writes to
 // disk — kept as its own constant here since public/ is never bundled with
@@ -27,55 +23,35 @@ function isDefaultValue(value) {
   return value.trim().toLowerCase() === DEFAULT_VALUE
 }
 
-// A leading '#' is what every value actually looks like once it's stored
-// in workbench.colorCustomizations (see colorData/branch.ts's
-// withUpdatedLeafColor), and it's what gets pasted in from CSS or a color
-// picker — accepting and discarding it here is strictly more permissive
-// than requiring the bare form the wire format (leafEdited's `hex`) and
-// this field's own placeholder both still use.
-function stripHash(value) {
-  return value.replace(leadingHashPattern, '')
-}
-
-// CSS-style shorthand: 'f0a' means 'ff00aa', 'f0a8' means 'ff00aa88' — each
-// digit stands for itself twice. Only ever applied to the value we
-// validate/preview/send, never written back into the input while the user
-// might still be mid-keystroke toward a full value.
-function expandShorthand(value) {
-  return shorthandPattern.test(value)
-    ? [...value].map((digit) => digit + digit).join('')
-    : value
-}
-
-// A bare 6-digit RGB (typed directly, or a 3-digit shorthand already
-// expanded above) has no alpha of its own yet — fall back to this input's
-// own data-unset-alpha (the server already worked out whether that's the
-// leaf's real shipped default, a generic middle value for a
-// transparency-required leaf with no mineable default, or plain opaque for
-// an ordinary leaf; see leaf.ts's unsetAlphaFor).
-function normalizeAlpha(value, unsetAlpha) {
-  return bareRgbPattern.test(value) ? value + unsetAlpha : value
-}
-
 document.querySelectorAll('.rgb-input').forEach((input) => {
   const li = input.closest('li')
   const sliders = li ? [...li.querySelectorAll('.slider')] : []
   const unsetAlpha = input.dataset.unsetAlpha
 
+  // window.parseColorInput (script/services/representation.js — exposed
+  // via window.*, not a bare identifier, so ESLint's no-undef doesn't
+  // flag it; see that file's own comment) accepts hex, rgb(), or hsl()
+  // interchangeably and resolves to a canonical 8-digit lowercase hex
+  // string, or null if nothing recognized parses. Hex-shorthand
+  // expansion, leading-# stripping, and the no-alpha-yet fallback to
+  // this field's own unsetAlpha all live there now — this used to be its
+  // own hex-only implementation of exactly that before representation
+  // switching needed the identical resolution logic to also accept
+  // rgb()/hsl().
   function normalize(value) {
-    return normalizeAlpha(expandShorthand(stripHash(value)), unsetAlpha)
+    return window.parseColorInput(value, unsetAlpha)
   }
 
   // Sliders are rendered R, G, B, A in that order — reading/writing them by
   // position avoids needing a separate channel-lookup attribute.
   const syncSlidersFromHex = () => {
-    const expanded = normalize(input.value)
-    if (!fullPattern.test(expanded)) {
+    const parsed = normalize(input.value)
+    if (parsed === null) {
       return
     }
     sliders.forEach((slider, index) => {
       const offset = index * 2
-      slider.value = String(parseInt(expanded.slice(offset, offset + 2), 16))
+      slider.value = String(parseInt(parsed.slice(offset, offset + 2), 16))
     })
   }
 
@@ -118,8 +94,8 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       })
       return true
     }
-    const expanded = normalize(input.value)
-    const valid = fullPattern.test(expanded)
+    const parsed = normalize(input.value)
+    const valid = parsed !== null
     input.classList.toggle('invalid', !valid)
     if (!valid) {
       // Nothing resolvable right now — same "no value" preview as a
@@ -144,9 +120,31 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       li.classList.remove('default')
     }
     if (swatch) {
-      swatch.style.setProperty('--swatch-color', '#' + expanded)
+      swatch.style.setProperty('--swatch-color', '#' + parsed)
     }
     return true
+  }
+
+  // Rewrites the field's own displayed text into whichever representation
+  // is currently active (script/services/representation.js) — only ever
+  // called on blur (see the two call sites below), never mid-keystroke,
+  // since replacing what someone's actively typing with a differently-
+  // formatted string out from under them would be exactly the kind of
+  // disruption representation.js's own reformatAllColorInputs already
+  // avoids for an in-progress edit by skipping the focused field
+  // entirely. Left alone for empty and DEFAULT_VALUE fields — neither is
+  // a color there's anything to reformat.
+  const reformatDisplay = () => {
+    if (input.value === '' || isDefaultValue(input.value)) {
+      return
+    }
+    const parsed = normalize(input.value)
+    if (parsed !== null) {
+      input.value = window.formatColorForDisplay(
+        parsed,
+        window.getActiveRepresentation()
+      )
+    }
   }
   const commit = () => {
     if (input.value === '') {
@@ -212,16 +210,30 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
       }
       clearTimeout(debounceTimer)
       commit()
+      reformatDisplay()
     })
   }
   // Keep the sliders following along when the hex field itself is typed
   // into directly, regardless of commit mode.
   input.addEventListener('input', syncSlidersFromHex)
 
+  // Formatted through the active representation, not written as raw hex
+  // — a slider drag never focuses the text field itself (it's a passive
+  // display while dragging, not something being typed into), so there's
+  // no "don't disrupt an in-progress edit" reason to hold off the way
+  // reformatDisplay's own blur-only timing does for typed input. Writing
+  // raw hex here regardless of representation was the actual bug behind
+  // "touch a slider and the field jumps back to hex with no way back
+  // except switching the dropdown again" — dragging never went through
+  // formatColorForDisplay at all before this.
   const applySlidersToHex = () => {
-    input.value = sliders
+    const hex = sliders
       .map((slider) => Number(slider.value).toString(16).padStart(2, '0'))
       .join('')
+    input.value = window.formatColorForDisplay(
+      hex,
+      window.getActiveRepresentation()
+    )
     updatePreview()
   }
   // Sliders always preview live while dragging (the 'input' event). In
@@ -303,6 +315,7 @@ document.querySelectorAll('.rgb-input').forEach((input) => {
     li.addEventListener('focusout', (event) => {
       if (!li.contains(event.relatedTarget)) {
         commit()
+        reformatDisplay()
       }
     })
   }

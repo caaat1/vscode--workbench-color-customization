@@ -132,6 +132,16 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     webview,
     'script/branch.js'
   )
+  // Loaded before leafScriptSrc — not strictly required (leaf.js only
+  // ever reads representation.js's own functions/state from inside event
+  // handlers, which only run after every script has finished its own
+  // initial, synchronous execution), but keeps the dependency direction
+  // obvious rather than relying on that being true.
+  const representationScriptSrc = getPublicResourceUri(
+    context,
+    webview,
+    'script/services/representation.js'
+  )
   const leafScriptSrc = getPublicResourceUri(context, webview, 'script/leaf.js')
   const veilScriptSrc = getPublicResourceUri(context, webview, 'script/veil.js')
   const coverScriptSrc = getPublicResourceUri(
@@ -175,6 +185,7 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
     webview.cspSource,
     [
       branchScriptSrc,
+      representationScriptSrc,
       leafScriptSrc,
       veilScriptSrc,
       coverScriptSrc,
