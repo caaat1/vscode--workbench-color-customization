@@ -2,13 +2,15 @@
 // project actually calls — Uri.joinPath/Uri.file, workspace.fs.{readFile,
 // writeFile,readDirectory,delete,createDirectory}, workspace.
 // getConfiguration().{get,inspect,update}, workspace.workspaceFile/
-// workspaceFolders, env.clipboard.{readText,writeText},
-// window.createOutputChannel, plus the FileType/ConfigurationTarget enums.
-// Good enough for two purposes: letting any source file that correctly
-// imports the real `vscode` module (idiomatic — vscode.workspace.fs
-// handles virtual/remote filesystems that node:fs can't) resolve and run
-// at all under `node --test`, and giving the extension-host logic tests
-// (colorData/settings.ts, registry.ts, store/*.ts) real, inspectable
+// workspaceFolders, env.clipboard.{readText,writeText}, commands.
+// registerCommand, window.{createOutputChannel,createWebviewPanel,
+// showInformationMessage,showErrorMessage}, plus the FileType/
+// ConfigurationTarget/ViewColumn enums. Good enough for two purposes:
+// letting any source file that correctly imports the real `vscode` module
+// (idiomatic — vscode.workspace.fs handles virtual/remote filesystems that
+// node:fs can't) resolve and run at all under `node --test`, and giving
+// the extension-host logic tests (colorData/settings.ts, registry.ts,
+// store/*.ts, colorBranchesPanel.ts, extension.ts) real, inspectable
 // behavior to assert against. Registered via test/fakes/register.mjs,
 // which intercepts the bare 'vscode' specifier and redirects here — no
 // changes to src/ itself.
@@ -57,6 +59,12 @@ export const ConfigurationTarget = {
   Global: 1,
   Workspace: 2,
   WorkspaceFolder: 3,
+} as const
+
+// Only the one value colorBranchesPanel.ts actually passes to
+// createWebviewPanel/reveal — no need for the real enum's other members.
+export const ViewColumn = {
+  One: 1,
 } as const
 
 // Seeded/inspected directly by tests via configStore below — keyed
@@ -182,6 +190,64 @@ export const env = {
 
 const outputChannels = new Map<string, string[]>()
 
+// Keyed by command id — registerCommand's whole real purpose is letting a
+// disposal-tracked handler be invoked later by VS Code itself (a Command
+// Palette entry, a keybinding, ...); here a test plays that "later
+// invoker" role directly via getRegisteredCommand.
+const registeredCommands = new Map<string, (...args: unknown[]) => unknown>()
+
+export const commands = {
+  registerCommand(
+    id: string,
+    handler: (...args: unknown[]) => unknown
+  ): { dispose: () => void } {
+    registeredCommands.set(id, handler)
+    return {
+      dispose: (): void => {
+        registeredCommands.delete(id)
+      },
+    }
+  },
+}
+
+const informationMessages: string[] = []
+const errorMessages: string[] = []
+
+/**
+ * The fake webview panel createWebviewPanel below returns — deliberately
+ * keeps `onDidReceiveMessage`'s registered listeners as a per-instance
+ * array, not a single "last one wins" slot: a future regression where
+ * colorBranchesPanel.ts's reveal branch *also* registers a second listener
+ * (rather than only the create branch, as today) would be invisible to a
+ * "last wins" fake — both look identical afterward. getListenerCount()
+ * exists specifically so a test can assert there's still exactly one.
+ */
+interface FakeWebviewPanel {
+  title: string
+  iconPath: unknown
+  webview: {
+    html: string
+    readonly cspSource: string
+    asWebviewUri: (uri: Uri) => Uri
+    onDidReceiveMessage: (listener: (message: unknown) => unknown) => {
+      dispose: () => void
+    }
+    /** Invokes every listener currently registered on *this* panel instance. */
+    receiveMessage: (message: unknown) => Promise<void>
+    getListenerCount: () => number
+    /** How many times `.html` has been assigned — see renderColorEditor's
+     * own "runs once per open/reveal, never per keystroke" contract. */
+    getHtmlSetCount: () => number
+  }
+  reveal: (viewColumn?: number) => void
+  getRevealCallCount: () => number
+  onDidDispose: (listener: () => void) => { dispose: () => void }
+  dispose: () => void
+}
+
+let lastWebviewPanel: FakeWebviewPanel | undefined
+let createWebviewPanelCallCount = 0
+
 export const window = {
   createOutputChannel(name: string): {
     appendLine: (text: string) => void
@@ -196,6 +262,81 @@ export const window = {
         outputChannels.delete(name)
       },
     }
+  },
+  createWebviewPanel(
+    _viewType: string,
+    title: string,
+    _showOptions: number,
+    _options: unknown
+  ): FakeWebviewPanel {
+    createWebviewPanelCallCount += 1
+    let html = ''
+    let htmlSetCount = 0
+    let revealCallCount = 0
+    const messageListeners: ((message: unknown) => unknown)[] = []
+    let disposeListener: (() => void) | undefined
+    const panel: FakeWebviewPanel = {
+      title,
+      iconPath: undefined,
+      webview: {
+        get html(): string {
+          return html
+        },
+        set html(value: string) {
+          html = value
+          htmlSetCount += 1
+        },
+        cspSource: 'fake-csp-source',
+        asWebviewUri: (uri: Uri): Uri => uri,
+        onDidReceiveMessage: (
+          listener: (message: unknown) => unknown
+        ): { dispose: () => void } => {
+          messageListeners.push(listener)
+          return {
+            dispose: (): void => {
+              const index = messageListeners.indexOf(listener)
+              if (index !== -1) {
+                messageListeners.splice(index, 1)
+              }
+            },
+          }
+        },
+        receiveMessage: async (message: unknown): Promise<void> => {
+          for (const listener of messageListeners) {
+            await listener(message)
+          }
+        },
+        getListenerCount: (): number => messageListeners.length,
+        getHtmlSetCount: (): number => htmlSetCount,
+      },
+      reveal: (): void => {
+        revealCallCount += 1
+      },
+      getRevealCallCount: (): number => revealCallCount,
+      onDidDispose: (listener: () => void): { dispose: () => void } => {
+        disposeListener = listener
+        return {
+          dispose: (): void => {
+            disposeListener = undefined
+          },
+        }
+      },
+      dispose: (): void => {
+        disposeListener?.()
+      },
+    }
+    lastWebviewPanel = panel
+    return panel
+  },
+  // eslint-disable-next-line @typescript-eslint/require-await
+  async showInformationMessage(message: string): Promise<string | undefined> {
+    informationMessages.push(message)
+    return undefined
+  },
+  // eslint-disable-next-line @typescript-eslint/require-await
+  async showErrorMessage(message: string): Promise<string | undefined> {
+    errorMessages.push(message)
+    return undefined
   },
 }
 
@@ -219,6 +360,33 @@ export function getOutputChannelLines(name: string): string[] {
   return outputChannels.get(name) ?? []
 }
 
+/** The handler passed to `commands.registerCommand(id, ...)`, if any. */
+export function getRegisteredCommand(
+  id: string
+): ((...args: unknown[]) => unknown) | undefined {
+  return registeredCommands.get(id)
+}
+
+/** Every message ever passed to `window.showInformationMessage`, in order. */
+export function getInformationMessages(): string[] {
+  return informationMessages
+}
+
+/** Every message ever passed to `window.showErrorMessage`, in order. */
+export function getErrorMessages(): string[] {
+  return errorMessages
+}
+
+/** The most recent panel `window.createWebviewPanel` returned, if any. */
+export function getLastWebviewPanel(): FakeWebviewPanel | undefined {
+  return lastWebviewPanel
+}
+
+/** How many times `window.createWebviewPanel` has been called. */
+export function getCreateWebviewPanelCallCount(): number {
+  return createWebviewPanelCallCount
+}
+
 /** Clears all fake state — call between tests that share a process. */
 export function resetVscodeFake(): void {
   configStore.clear()
@@ -226,4 +394,9 @@ export function resetVscodeFake(): void {
   workspace.workspaceFile = undefined
   workspace.workspaceFolders = undefined
   clipboardText = ''
+  registeredCommands.clear()
+  informationMessages.length = 0
+  errorMessages.length = 0
+  lastWebviewPanel = undefined
+  createWebviewPanelCallCount = 0
 }
