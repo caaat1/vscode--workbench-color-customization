@@ -11,8 +11,11 @@ import { fileURLToPath } from 'node:url'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.join(dirname, '..')
 const registryPath = path.join(rootDir, 'color', 'registry.json')
-const probeRootDir = path.join(rootDir, 'color', 'registry', 'probe')
-const workspacePath = path.join(probeRootDir, 'registry-probe.code-workspace')
+const registryDir = path.join(rootDir, 'color', 'registry')
+const probeRootDir = path.join(registryDir, 'probe')
+// A sibling of probe/, not nested inside it — folders array entries below
+// are each prefixed "probe/" to match.
+const workspacePath = path.join(registryDir, 'probe.code-workspace')
 
 const PLACEHOLDER = '#ff00ffff'
 // Mirrors colorData/branch.ts's BASE_BRANCH: a handful of real color IDs
@@ -109,8 +112,9 @@ function shardHeader(letter, isEmpty) {
     : ''
   return `{
   // Registry-completeness probe shard for keys starting with "${letter}" — one
-  // slice of the split color/registry/probe workspace (see registry-probe.code-workspace
-  // to open every letter together with schema completion). Not real
+  // slice of the split color/registry/probe workspace (see
+  // color/registry/probe.code-workspace to open every letter together with
+  // schema completion). Not real
   // configuration — do not hand-edit the known block; this file is
   // regenerated automatically by tool/sync-registry-probe.js (wired into
   // pre-commit via lint-staged, see package.json) whenever
@@ -167,9 +171,11 @@ const workspaceContent = `{
   // as its own workspace root — that's what gets each shard's settings.json
   // real schema completion/hover (VS Code only recognizes .vscode/settings.json
   // for a workspace *root*, not one nested deeper). Regenerated automatically
-  // alongside the shards by tool/sync-registry-probe.js.
+  // alongside the shards by tool/sync-registry-probe.js. Lives one level up
+  // from probe/ itself (a sibling, not nested inside it) — every path below
+  // is relative to *this* file's own location, hence the "probe/" prefix.
   "folders": [
-${neededLetters.map((letter) => `    { "path": "${letter}" }`).join(',\n')}
+${neededLetters.map((letter) => `    { "path": "probe/${letter}" }`).join(',\n')}
   ]
 }
 `

@@ -1,7 +1,8 @@
 {
   // Registry-completeness probe shard for keys starting with "t" — one
-  // slice of the split color/registry/probe workspace (see registry-probe.code-workspace
-  // to open every letter together with schema completion). Not real
+  // slice of the split color/registry/probe workspace (see
+  // color/registry/probe.code-workspace to open every letter together with
+  // schema completion). Not real
   // configuration — do not hand-edit the known block; this file is
   // regenerated automatically by tool/sync-registry-probe.js (wired into
   // pre-commit via lint-staged, see package.json) whenever
@@ -12,7 +13,7 @@
   // `npm run registry:verify` for a systematic completeness check instead
   // of manual browsing.
   //
-  // Last regenerated: 2026-07-26
+  // Last regenerated: 2026-07-29
   "workbench.colorCustomizations": {
     "tab.activeBackground": "#ff00ffff",
     "tab.activeBorder": "#ff00ffff",
@@ -99,9 +100,9 @@
     "terminalSymbolIcon.pullRequestForeground": "#ff00ffff",
     "terminalSymbolIcon.remoteForeground": "#ff00ffff",
     "terminalSymbolIcon.stashForeground": "#ff00ffff",
+    "terminalSymbolIcon.symbolText": "#ff00ffff",
     "terminalSymbolIcon.symbolicLinkFileForeground": "#ff00ffff",
     "terminalSymbolIcon.symbolicLinkFolderForeground": "#ff00ffff",
-    "terminalSymbolIcon.symbolText": "#ff00ffff",
     "terminalSymbolIcon.tagForeground": "#ff00ffff",
     "testing.coverCountBadgeBackground": "#ff00ffff",
     "testing.coverCountBadgeForeground": "#ff00ffff",

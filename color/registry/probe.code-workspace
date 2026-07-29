@@ -1,0 +1,37 @@
+{
+  // Multi-root workspace so every letter shard under color/registry/probe/ opens
+  // as its own workspace root — that's what gets each shard's settings.json
+  // real schema completion/hover (VS Code only recognizes .vscode/settings.json
+  // for a workspace *root*, not one nested deeper). Regenerated automatically
+  // alongside the shards by tool/sync-registry-probe.js. Lives one level up
+  // from probe/ itself (a sibling, not nested inside it) — every path below
+  // is relative to *this* file's own location, hence the "probe/" prefix.
+  "folders": [
+    { "path": "probe/a" },
+    { "path": "probe/b" },
+    { "path": "probe/c" },
+    { "path": "probe/d" },
+    { "path": "probe/e" },
+    { "path": "probe/f" },
+    { "path": "probe/g" },
+    { "path": "probe/h" },
+    { "path": "probe/i" },
+    { "path": "probe/j" },
+    { "path": "probe/k" },
+    { "path": "probe/l" },
+    { "path": "probe/m" },
+    { "path": "probe/n" },
+    { "path": "probe/o" },
+    { "path": "probe/p" },
+    { "path": "probe/q" },
+    { "path": "probe/r" },
+    { "path": "probe/s" },
+    { "path": "probe/t" },
+    { "path": "probe/u" },
+    { "path": "probe/v" },
+    { "path": "probe/w" },
+    { "path": "probe/x" },
+    { "path": "probe/y" },
+    { "path": "probe/z" }
+  ]
+}

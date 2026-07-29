@@ -16,6 +16,7 @@
 .vscode/**
 CLAUDE.md
 color/.cspell.config.yml
+color/registry/probe.code-workspace
 color/registry/probe/**
 dist/**
 esbuild.js

@@ -1,7 +1,8 @@
 {
   // Registry-completeness probe shard for keys starting with "n" — one
-  // slice of the split color/registry/probe workspace (see registry-probe.code-workspace
-  // to open every letter together with schema completion). Not real
+  // slice of the split color/registry/probe workspace (see
+  // color/registry/probe.code-workspace to open every letter together with
+  // schema completion). Not real
   // configuration — do not hand-edit the known block; this file is
   // regenerated automatically by tool/sync-registry-probe.js (wired into
   // pre-commit via lint-staged, see package.json) whenever
@@ -12,7 +13,7 @@
   // `npm run registry:verify` for a systematic completeness check instead
   // of manual browsing.
   //
-  // Last regenerated: 2026-07-26
+  // Last regenerated: 2026-07-29
   "workbench.colorCustomizations": {
     "notebook.cellBorderColor": "#ff00ffff",
     "notebook.cellEditorBackground": "#ff00ffff",
@@ -42,12 +43,12 @@
     "notificationCenterHeader.background": "#ff00ffff",
     "notificationCenterHeader.foreground": "#ff00ffff",
     "notificationLink.foreground": "#ff00ffff",
+    "notificationToast.border": "#ff00ffff",
     "notifications.background": "#ff00ffff",
     "notifications.border": "#ff00ffff",
     "notifications.foreground": "#ff00ffff",
     "notificationsErrorIcon.foreground": "#ff00ffff",
     "notificationsInfoIcon.foreground": "#ff00ffff",
-    "notificationsWarningIcon.foreground": "#ff00ffff",
-    "notificationToast.border": "#ff00ffff"
+    "notificationsWarningIcon.foreground": "#ff00ffff"
   }
 }
