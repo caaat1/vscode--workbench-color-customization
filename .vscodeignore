@@ -27,7 +27,6 @@ out/**/*.tsbuildinfo*
 playwright.config.mjs
 src/**
 stylelint.config.mjs
-test-results/**
 test/**
 tool/**
 tsconfig.json
