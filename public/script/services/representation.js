@@ -268,6 +268,11 @@ let activeRepresentation = 'hex'
 // (empty fields have no value to disturb), so an empty field always
 // hints at the syntax actually expected right now.
 function reformatAllColorInputs() {
+  // Drives .rgb-input's own representation-specific width (leaf.css) —
+  // body carries this rather than each field individually, since every
+  // field switches representation together, in lockstep, never one at a
+  // time.
+  document.body.dataset.representation = activeRepresentation
   const placeholder = REPRESENTATION_PLACEHOLDERS[activeRepresentation]
   for (const input of document.querySelectorAll('.rgb-input')) {
     input.placeholder = placeholder

@@ -32,13 +32,14 @@ test.describe('search', () => {
     await expect(searchClear).toBeHidden()
     await expect(resultCount).toBeHidden()
 
-    // "debugging" only occurs in one leaf's own rendered name
+    // "debugging" occurs in one leaf's own rendered name
     // (statusBar.debuggingBackground shows as "debuggingBackground:") —
     // unlike a query spanning a branch/leaf boundary (e.g.
     // "statusBar.background"), this is guaranteed to actually highlight
-    // somewhere in the visible row, landing as a "by name" match rather
-    // than the "by description" bucket every other kind of match (however
-    // it was found) falls into.
+    // somewhere in the visible row. It also happens to occur in that same
+    // leaf's description ("Deprecated status bar debugging background.")
+    // — the "both at once, independently" case has its own dedicated test
+    // below, so this one only asserts the name-match half.
     await searchInput.fill('debugging')
     await expect(searchClear).toBeVisible()
     await page.waitForTimeout(SEARCH_SETTLE_MS)
@@ -83,8 +84,60 @@ test.describe('search', () => {
     const matchingRow = leafRow(page, 'editorOverviewRuler.errorForeground')
     await expect(matchingRow).not.toHaveClass(/search-hidden/)
     // Nothing in this row's own visible name was highlighted — the match
-    // lives entirely in the (never-rendered-as-text) description.
+    // lives entirely in the (never-rendered-as-text) description. The
+    // row-level tint is what stands in for a <mark> here instead.
     await expect(matchingRow.locator('mark.search-match')).toHaveCount(0)
+    await expect(matchingRow).toHaveClass(/search-description-match/)
+
+    expect(consoleErrors).toEqual([])
+    expect(pageErrors).toEqual([])
+  })
+
+  test('a match in both the name and the description gets both highlights, independently', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = await openFixturePage(
+      page,
+      fixturePageUrl('default')
+    )
+
+    const searchInput = page.locator('#search-input')
+
+    // "background" is both the tail of statusBar.debuggingBackground's own
+    // name (fullKey) and a word inside its own description ("...debugging
+    // background."), see the fixture — a genuine both-at-once case, not
+    // one masking the other.
+    await searchInput.fill('background')
+    await page.waitForTimeout(SEARCH_SETTLE_MS)
+
+    const matchingRow = leafRow(page, 'statusBar.debuggingBackground')
+    await expect(matchingRow).not.toHaveClass(/search-hidden/)
+    await expect(matchingRow.locator('mark.search-match')).toBeVisible()
+    await expect(matchingRow).toHaveClass(/search-description-match/)
+
+    expect(consoleErrors).toEqual([])
+    expect(pageErrors).toEqual([])
+  })
+
+  test('clearing the search removes the description-match tint too', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = await openFixturePage(
+      page,
+      fixturePageUrl('default')
+    )
+
+    const searchInput = page.locator('#search-input')
+    const searchClear = page.locator('#search-clear')
+    const matchingRow = leafRow(page, 'editorOverviewRuler.errorForeground')
+
+    await searchInput.fill('marker')
+    await page.waitForTimeout(SEARCH_SETTLE_MS)
+    await expect(matchingRow).toHaveClass(/search-description-match/)
+
+    await searchClear.click()
+    await page.waitForTimeout(SEARCH_SETTLE_MS)
+    await expect(matchingRow).not.toHaveClass(/search-description-match/)
 
     expect(consoleErrors).toEqual([])
     expect(pageErrors).toEqual([])

@@ -84,6 +84,11 @@ function endSearch() {
     )) {
       hidden.classList.remove('search-hidden')
     }
+    for (const descriptionMatch of searchPropertyList.querySelectorAll(
+      '.search-description-match'
+    )) {
+      descriptionMatch.classList.remove('search-description-match')
+    }
     for (const nameSpan of searchPropertyList.querySelectorAll('.entry-name')) {
       highlightText(nameSpan, '')
     }
@@ -126,6 +131,20 @@ function filterEntry(li, query, ancestorNameMatched) {
   if (li.classList.contains('leaf')) {
     const matches = (li.dataset.searchText ?? '').includes(query)
     li.classList.toggle('search-hidden', !matches)
+    // Independent of pathNameMatched deliberately — tests the description
+    // text itself (the name span's own title attribute, leaf.ts's
+    // descriptionAttr) rather than inferring "must be description-only"
+    // from "name didn't match." A leaf whose query matches both its name
+    // and its description gets both the <mark> (from highlightText above)
+    // and this row-level tint — the two are shown independent of each
+    // other, not one instead of the other.
+    const descriptionMatched = (nameSpan?.title ?? '')
+      .toLowerCase()
+      .includes(query)
+    li.classList.toggle(
+      'search-description-match',
+      matches && descriptionMatched
+    )
     if (!matches) {
       return { byName: 0, total: 0 }
     }

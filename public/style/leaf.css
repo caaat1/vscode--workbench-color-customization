@@ -14,6 +14,25 @@
 .entry.leaf {
   padding-left: var(--padding-left--base);
 }
+/**
+ * A pale, whole-row tint for a leaf that matched search only through its
+ * description (search.js's filterEntry: pathNameMatched false) — the
+ * <mark> a "by name" match gets (page.css's .search-match) has nothing to
+ * wrap here, since a description is never rendered as visible text (see
+ * leaf.ts's descriptionAttr) — this row-level tint is the only visible
+ * sign such a row survived the filter at all. Reuses the exact same
+ * list.filterMatchBackground token .search-match itself keys off, not a
+ * new color, but heavily diluted via color-mix() — this covers the
+ * *entire* row rather than one matched substring, so the same alpha
+ * .search-match uses would read as a much stronger fill than intended.
+ */
+.entry.leaf.search-description-match {
+  background-color: color-mix(
+    in oklch,
+    var(--vscode-list-filterMatchBackground, oklch(85% 0.15 90deg / 0.4)) 25%,
+    transparent
+  );
+}
 .hint.deprecation {
   --hint-deprecation-gap-right: 0.2em;
   color: var(--warning-color);
@@ -71,19 +90,41 @@
   padding-top: var(--rgb-input-padding-vertical);
   text-transform: lowercase;
   /**
-   * ch, not em — this field's own font-family above already leans
-   * monospace, so ch (the width of one "0" character in it) sizes
-   * against the same real unit the content is measured in, rather than
-   * another em-based guess. 30ch comfortably fits the longest string any
-   * representation actually produces: "hsla(360, 100%, 100%, 0.996)" is
-   * 28 characters, the longest of the three (script/services/
-   * representation.js) — hex alone never needed more than 5.5em's worth,
-   * but switching representations (services.css) reuses this one field
-   * for whichever is active, and a width that changes per selection
-   * would just reintroduce the kind of layout jolt this project spent a
-   * long stretch chasing out of the letter-jump buttons.
+   * Animates rather than snapping — representation.js sets
+   * body[data-representation] the instant #representation-select changes,
+   * and every field switches width in that same tick; without this, that
+   * would read as the exact kind of layout jolt this project spent a long
+   * stretch chasing out of the letter-jump buttons. width is set per
+   * body[data-representation] below, not here.
    */
-  width: 30ch;
+  transition-duration: 0.15s;
+  transition-property: width;
+  transition-timing-function: ease-out;
+}
+/**
+ * ch, not em — this field's own font-family above already leans
+ * monospace, so ch (the width of one "0" character in it) sizes against
+ * the same real unit the content is measured in, rather than an em-based
+ * guess. Each width fits its own representation's worst case exactly
+ * (script/services/representation.js's formatRgbColor/formatHslColor),
+ * with a little breathing room — not one width shared across all three
+ * the way this project used to do it on purpose, specifically to avoid
+ * the jolt a per-representation width reintroduces; the transition above
+ * is what actually closes that gap now instead. "default" (7 characters,
+ * shown verbatim regardless of representation — see
+ * isRepresentationDefaultValue) fits every one of these comfortably.
+ */
+body[data-representation='hex'] .rgb-input {
+  /** "rrggbbaa" itself, 8 characters — the longest a hex field ever holds. */
+  width: 10ch;
+}
+body[data-representation='rgb'] .rgb-input {
+  /** "rgba(255, 255, 255, 0.996)" — 26 characters, the longest rgb()/rgba() actually produces. */
+  width: 27ch;
+}
+body[data-representation='hsl'] .rgb-input {
+  /** "hsla(360, 100%, 100%, 0.996)" — 28 characters, the longest of all three. */
+  width: 29ch;
 }
 .rgb-input.invalid {
   border-color: var(

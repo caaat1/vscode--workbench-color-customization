@@ -63,6 +63,11 @@ export function renderPage(
   z-index: 2147483647;
 }
 </style>`
+  // body's own data-representation starts at "hex" — representation.js's
+  // own activeRepresentation always starts there too (no persistence yet,
+  // see its header comment) — so leaf.css's representation-driven
+  // .rgb-input width is correct from the very first paint, not just after
+  // representation.js's change listener first fires.
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -72,7 +77,7 @@ export function renderPage(
 ${criticalVeilStyle}
 ${styles}
 </head>
-<body>
+<body data-representation="hex">
 <div id="loading-veil" class="loading-veil" aria-hidden="true"></div>
 <div id="cover-page" class="cover-page">
 <img class="cover-page-logo" src="${logoSrc}" alt="workbench.colorCustomizations hue-ring logo" />
