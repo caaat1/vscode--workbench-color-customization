@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-import { openFixturePage } from './harness/pageSetup.ts'
-import { fixturePageUrl } from './harness/paths.ts'
-import { SEARCH_SETTLE_MS } from './harness/timing.ts'
+import { openFixturePage } from '../harness/pageSetup.ts'
+import { fixturePageUrl } from '../harness/paths.ts'
+import { SEARCH_SETTLE_MS } from '../harness/timing.ts'
 
 // .menu-dropdown's own .hidden is opacity/pointer-events only, never
 // display (menu.css) — Playwright's toBeVisible()/toBeHidden() would pass

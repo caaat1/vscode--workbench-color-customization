@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-import { openFixturePage } from './harness/pageSetup.ts'
-import { fixturePageUrl } from './harness/paths.ts'
-import { BULK_TOGGLE_SETTLE_MS } from './harness/timing.ts'
+import { openFixturePage } from '../harness/pageSetup.ts'
+import { fixturePageUrl } from '../harness/paths.ts'
+import { BULK_TOGGLE_SETTLE_MS } from '../harness/timing.ts'
 
 // The fixture's aPrimaryColor is #ff0000ff (see harness/fixture.ts) —
 // opaque red, chosen specifically so its rgb()/hsl() renderings are

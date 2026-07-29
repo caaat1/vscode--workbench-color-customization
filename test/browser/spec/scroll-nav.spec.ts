@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-import { openFixturePage } from './harness/pageSetup.ts'
-import { fixturePageUrl } from './harness/paths.ts'
+import { openFixturePage } from '../harness/pageSetup.ts'
+import { fixturePageUrl } from '../harness/paths.ts'
 import {
   BULK_TOGGLE_SETTLE_MS,
   SCROLL_ANIMATION_SETTLE_MS,
   SCROLL_EVENT_SETTLE_MS,
-} from './harness/timing.ts'
+} from '../harness/timing.ts'
 
 // Mirrors playwright.config.mjs's own use.viewport.height — only used as a
 // fallback if Playwright ever reports no viewport at all.

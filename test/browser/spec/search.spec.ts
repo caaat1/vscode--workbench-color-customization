@@ -1,9 +1,9 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
-import { openFixturePage } from './harness/pageSetup.ts'
-import { fixturePageUrl } from './harness/paths.ts'
-import { SEARCH_SETTLE_MS } from './harness/timing.ts'
+import { openFixturePage } from '../harness/pageSetup.ts'
+import { fixturePageUrl } from '../harness/paths.ts'
+import { SEARCH_SETTLE_MS } from '../harness/timing.ts'
 
 // data-full-key lives on the row's own <input>/buttons (leaf.ts), never on
 // the <li> itself (only data-search-text does) — :has() is what actually

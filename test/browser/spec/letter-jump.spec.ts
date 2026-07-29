@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-import { openFixturePage } from './harness/pageSetup.ts'
-import { fixturePageUrl } from './harness/paths.ts'
+import { openFixturePage } from '../harness/pageSetup.ts'
+import { fixturePageUrl } from '../harness/paths.ts'
 import {
   BULK_TOGGLE_SETTLE_MS,
   LETTER_JUMP_REBUILD_SETTLE_MS,
   SCROLL_ANIMATION_SETTLE_MS,
-} from './harness/timing.ts'
+} from '../harness/timing.ts'
 
 test.describe('letter-jump', () => {
   test('the letter-jump row height stays reserved as buttons populate/empty', async ({
