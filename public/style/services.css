@@ -17,8 +17,17 @@
   position: sticky;
   row-gap: 0.4em;
 }
+/**
+ * align-items: flex-start, not center — .search-wrapper grows taller the
+ * instant #search-result-count has text to show (a line below the input,
+ * see .search-wrapper below), and center would recompute every sibling's
+ * vertical position against that *new*, taller height — visibly pulling
+ * #settings-button/.menu-wrapper down and away from the search bar they'd
+ * been sitting level with. flex-start anchors every child's own top edge
+ * instead, which never moves just because a sibling grew taller below it.
+ */
 .services-controls {
-  align-items: center;
+  align-items: flex-start;
   column-gap: 0.75em;
   display: flex;
   min-height: 3.5em;
@@ -153,6 +162,20 @@
   font-variant-caps: small-caps;
   margin-left: 0.3em;
 }
+/**
+ * A <div> in the markup (footer.ts), not a <span> — this wraps
+ * .search-input-row and #search-result-count, two block-level rows
+ * stacked vertically, which is exactly what a <div> is for. (An earlier
+ * version of this markup did use <span> here — which still worked, since
+ * once any element becomes a flex item, its cross-axis box is
+ * "blockified" per the flexbox spec regardless of its own tag's default
+ * display; a <span> flex item and a <div> flex item behave identically.
+ * That's a real, standard mechanism, not a workaround — but it meant an
+ * inline-by-default tag was doing a block-level job, which read as
+ * confusing/inconsistent with the semantics its own tag implies. <div> is
+ * what this element actually is, tag matching role rather than relying on
+ * that mechanism to paper over the mismatch.)
+ */
 .search-wrapper {
   flex-grow: 1;
 }

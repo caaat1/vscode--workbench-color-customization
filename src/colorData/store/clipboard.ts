@@ -22,6 +22,10 @@ export async function exportColorDataToClipboard(
  * Reads and validates the clipboard's contents but does not itself call
  * `saveColorData` — the caller decides what to do with the result, same as
  * `loadLiveColorData`/`loadMockColorData` only ever fetch, never persist.
+ * The clipboard must hold the `colorCustomizations` object itself (what
+ * `exportColorDataToClipboard` above produces) — see
+ * `parseColorCustomizationsJson`'s own doc comment for what happens if a
+ * whole `settings.json` is pasted instead.
  */
 export async function importColorDataFromClipboard(): Promise<
   Record<string, string>

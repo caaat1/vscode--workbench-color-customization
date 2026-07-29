@@ -16,6 +16,14 @@ const IMPORTED_HEX_PATTERN = /^#[0-9a-f]{8}$/i
  * only the *value*'s shape is this function's concern. Throws a single
  * `Error` describing the first problem found, since a fail-fast message the
  * user can act on immediately beats collecting every problem in one blob.
+ *
+ * `text` must be the `colorCustomizations` object itself, exactly what
+ * `exportColorDataToClipboard` (store/clipboard.ts) produces — never a
+ * whole `settings.json`. Pasting a full settings file parses as valid JSON
+ * (this function's `JSON.parse` step succeeds), but then fails on the
+ * first unrelated top-level setting whose value isn't a color string (e.g.
+ * `"json.schemas"`, an array/object) — a real, observed point of confusion,
+ * see CLAUDE.md's "Import/Export" section.
  */
 export function parseColorCustomizationsJson(
   text: string

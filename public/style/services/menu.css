@@ -67,21 +67,47 @@
   margin-top: 0.4em;
   top: 100%;
 }
+/**
+ * white-space: nowrap — "Import from Clipboard"/"Export to Clipboard"
+ * (footer.ts) would otherwise wrap across two lines against
+ * .menu-dropdown's own min-width (8em, sized for "Settings"/"Help"),
+ * which read as cramped/misaligned against their own icon. A shrink-to-
+ * fit absolutely-positioned box like .menu-dropdown sizes itself off its
+ * widest child's own content width — nowrap here is what lets that
+ * actually be the full unwrapped phrase, rather than min-width forcing
+ * an early wrap before the box ever considers growing wider.
+ */
 .menu-item {
+  align-items: center;
   background-color: transparent;
   border-style: none;
   color: var(--vscode-foreground);
+  column-gap: 0.4em;
   cursor: pointer;
-  display: block;
+  display: flex;
   padding-bottom: 0.3em;
   padding-left: 0.75em;
   padding-right: 0.75em;
   padding-top: 0.3em;
   text-align: left;
+  white-space: nowrap;
   width: 100%;
 }
 .menu-item:focus,
 .menu-item:hover {
   background-color: var(--vscode-list-hoverBackground, oklch(0% 0 0deg / 0.1));
   outline-style: none;
+}
+/**
+ * Import/Export's own icon (see footer.ts) — sized off font-size (1em),
+ * not a fixed px value, so it scales the same way the button's own text
+ * does rather than needing its own separate size constant. flex-shrink: 0
+ * keeps it from ever compressing narrower than its own square aspect if
+ * the dropdown's min-width (above) ever gets tight against a long label.
+ */
+.menu-item-icon {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  height: 1em;
+  width: 1em;
 }

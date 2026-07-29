@@ -37,7 +37,7 @@ export function renderServicesHtml(
   const representationHtml =
     leaves.length === 0
       ? ''
-      : `<label class="tier-caption setting representation-picker">Show colors as <select id="representation-select"><option value="hex" selected>Hex</option><option value="rgb">RGB</option><option value="hsl">HSL</option></select></label>\n`
+      : `<label class="tier-caption setting representation-picker">Show colors as <select id="representation-select"><option value="hex" selected>hex</option><option value="rgb">RGB</option><option value="hsl">HSL</option></select></label>\n`
   // branches.length + leaves.length is what the letter groups above actually
   // sum to (leaves render as their own root-level rows right alongside
   // branch entries), but "branches" on its own only ever means real
@@ -85,17 +85,37 @@ export function renderServicesHtml(
   //
   // search itself is real now (see script/services/search.js) — filters
   // the tree client-side, nothing posted back to the extension host, so
-  // it's the one control here with no data-command of its own. Settings,
-  // Help, Import, and Export all post a stub webview command instead
-  // (see colorBranchesPanel.ts's STUB_FEATURE_LABELS) that just tells the
-  // user the feature isn't built yet — every trigger here is genuinely
-  // clickable, none are disabled placeholders. About is the one item
-  // with real behavior already (see getAboutMessage). Settings is its
-  // own standalone cog, not a menu item — the one action common enough
-  // (and familiar enough from before the menu existed) to deserve a
-  // direct trigger rather than a click-through-the-menu detour; Help,
-  // Import, and Export share the dropdown since none of them are that
-  // frequent yet.
+  // it's the one control here with no data-command of its own. Settings
+  // and Help still post a stub webview command (see
+  // colorBranchesPanel.ts's STUB_FEATURE_LABELS) that just tells the user
+  // the feature isn't built yet. About, Import, and Export all have real
+  // behavior now (see getAboutMessage/exportRequested/importRequested) —
+  // Import/Export's own title tooltips below spell out their clipboard
+  // contract, and their visible labels say so too ("...Clipboard", not
+  // bare "Import"/"Export") for the same reason: pasting a whole
+  // settings.json instead of just the colorCustomizations object was a
+  // real, observed mistake. Shorten back to plain "Import"/"Export" once
+  // a real scope-picker/file-dialog variant exists (see CLAUDE.md's
+  // Import/Export section) — until then the label is honest about what
+  // this actually does.
+  // Import/Export also carry a small inline <svg> icon each (a clipboard
+  // with a small directional-arrow badge at its corner — down into it for
+  // Import/paste, up out of it for Export/copy, the same metaphor most
+  // icon sets use for paste/copy) — same hand-drawn-line-art approach as
+  // .search-icon above, not a shared icon font, since nothing else in
+  // this project pulls one in. The badge circle is deliberately
+  // fill="none" like every other icon here, not a filled background
+  // "punched out" of the clipboard behind it — a hardcoded fill color
+  // would mismatch .menu-item's own hover background-color (and any
+  // theme), where fill="none" holds up regardless. Help/About/Settings
+  // stay text-only: nothing about them is directional the way
+  // import/export's data flow is, so an icon wouldn't add information,
+  // just visual noise.
+  // Settings is its own standalone cog, not a menu item — the one action
+  // common enough (and familiar enough from before the menu existed) to
+  // deserve a direct trigger rather than a click-through-the-menu detour;
+  // Help, Import, and Export share the dropdown since none of them are
+  // that frequent yet.
   //
   // The search icon's width/height="16" attributes duplicate what
   // .search-icon's CSS already sets via --size — deliberately: an <svg>
@@ -124,21 +144,21 @@ export function renderServicesHtml(
   return `<footer class="services"><div class="field-auxiliary"></div>
 <span id="footer-letter-jump-buttons" class="letter-jump-buttons"></span>
 ${coverageCaptionHtml}${commitModeHtml}${representationHtml}<div class="services-controls">
-<span class="search-wrapper">
+<div class="search-wrapper">
 <span class="search-input-row">
 <svg class="search-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><line x1="10" y1="10" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></line></svg>
 <input type="search" id="search-input" class="search-input" placeholder="Search colors…" />
 <button type="button" id="search-clear" class="search-clear hidden" title="Clear search" aria-label="Clear search">✕</button>
 </span>
 <p id="search-result-count" class="search-result-count hidden"></p>
-</span>
+</div>
 <button type="button" id="settings-button" class="settings-button" title="Settings" aria-label="Settings" data-command="settingsRequested">&#9881;</button>
 <span class="menu-wrapper">
 <button type="button" id="menu-button" class="menu-button" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-dropdown">☰</button>
 <ul id="menu-dropdown" class="menu-dropdown hidden" role="menu" aria-label="More options">
 <li role="none"><button type="button" class="menu-item" role="menuitem" data-command="helpRequested">Help</button></li>
-<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="importRequested">Import</button></li>
-<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="exportRequested">Export</button></li>
+<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="importRequested" title="Replace workbench.colorCustomizations with JSON from the clipboard — paste only that object itself, not a whole settings.json"><svg class="menu-item-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.3" width="8.4" height="12.2" rx="1.2"></rect><rect x="5.2" y="0.9" width="3.6" height="1.8" rx="0.6"></rect><circle cx="11.6" cy="11.6" r="3.4"></circle><path d="M 11.6 10 L 11.6 13.2 M 10 11.6 L 11.6 13.2 L 13.2 11.6"></path></svg>Import from Clipboard</button></li>
+<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="exportRequested" title="Copy the current workbench.colorCustomizations as JSON to the clipboard"><svg class="menu-item-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.3" width="8.4" height="12.2" rx="1.2"></rect><rect x="5.2" y="0.9" width="3.6" height="1.8" rx="0.6"></rect><circle cx="11.6" cy="11.6" r="3.4"></circle><path d="M 11.6 13.2 L 11.6 10 M 10 11.6 L 11.6 10 L 13.2 11.6"></path></svg>Export to Clipboard</button></li>
 <li role="none"><button type="button" class="menu-item" role="menuitem" data-command="aboutRequested">About</button></li>
 </ul>
 </span>
