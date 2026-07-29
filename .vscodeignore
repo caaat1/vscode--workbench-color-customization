@@ -1,5 +1,7 @@
+&*/**
 *.vsix
 -*/**
+.claude/**
 .cspell.config.yml
 .depcheckrc
 .editorconfig
@@ -21,9 +23,11 @@ eslint.config.mjs
 eslint.config/**
 node_modules/**
 out/**/*.map
-out/**/*.tsbuildinfo
+out/**/*.tsbuildinfo*
+playwright.config.mjs
 src/**
 stylelint.config.mjs
+test-results/**
 test/**
 tool/**
 tsconfig.json
