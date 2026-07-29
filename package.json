@@ -86,6 +86,7 @@
   "engines": {
     "vscode": "^1.125.0"
   },
+  "icon": "public/image/logo/hueRing.png",
   "license": "ISC",
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,cts,tsx,jsx}": [
@@ -153,5 +154,5 @@
     "watch": "node esbuild.js --watch"
   },
   "type": "module",
-  "version": "0.1.50"
+  "version": "0.1.51"
 }
