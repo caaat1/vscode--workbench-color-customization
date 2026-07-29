@@ -31,6 +31,11 @@ export interface LeafColor {
 // strict `===`, not case-insensitive.
 export const DEFAULT_COLOR_VALUE = 'default'
 
+// Case-insensitive on input (matches the webview's own leaf.js normalization,
+// and a hand-pasted import) — DEFAULT_COLOR_VALUE itself stays exact-lowercase
+// for what's actually written, per VS Code's own strict runtime check.
+export const DEFAULT_VALUE_PATTERN = /^default$/i
+
 export interface TierBranch {
   segment: string
   isSet: boolean

@@ -2,15 +2,16 @@
 // project actually calls — Uri.joinPath/Uri.file, workspace.fs.{readFile,
 // writeFile,readDirectory,delete,createDirectory}, workspace.
 // getConfiguration().{get,inspect,update}, workspace.workspaceFile/
-// workspaceFolders, window.createOutputChannel, plus the FileType/
-// ConfigurationTarget enums. Good enough for two purposes: letting any
-// source file that correctly imports the real `vscode` module (idiomatic
-// — vscode.workspace.fs handles virtual/remote filesystems that
-// node:fs can't) resolve and run at all under `node --test`, and giving
-// the extension-host logic tests (colorData/settings.ts, registry.ts,
-// store/*.ts) real, inspectable behavior to assert against. Registered
-// via test/fakes/register.mjs, which intercepts the bare 'vscode'
-// specifier and redirects here — no changes to src/ itself.
+// workspaceFolders, env.clipboard.{readText,writeText},
+// window.createOutputChannel, plus the FileType/ConfigurationTarget enums.
+// Good enough for two purposes: letting any source file that correctly
+// imports the real `vscode` module (idiomatic — vscode.workspace.fs
+// handles virtual/remote filesystems that node:fs can't) resolve and run
+// at all under `node --test`, and giving the extension-host logic tests
+// (colorData/settings.ts, registry.ts, store/*.ts) real, inspectable
+// behavior to assert against. Registered via test/fakes/register.mjs,
+// which intercepts the bare 'vscode' specifier and redirects here — no
+// changes to src/ itself.
 //
 // workspace.fs is backed by real node:fs/promises calls against each
 // Uri's own fsPath, not a hand-rolled virtual filesystem — simpler, and
@@ -164,6 +165,21 @@ export const workspace = {
   },
 }
 
+let clipboardText = ''
+
+export const env = {
+  clipboard: {
+    // eslint-disable-next-line @typescript-eslint/require-await
+    async readText(): Promise<string> {
+      return clipboardText
+    },
+    // eslint-disable-next-line @typescript-eslint/require-await
+    async writeText(text: string): Promise<void> {
+      clipboardText = text
+    },
+  },
+}
+
 const outputChannels = new Map<string, string[]>()
 
 export const window = {
@@ -209,4 +225,5 @@ export function resetVscodeFake(): void {
   outputChannels.clear()
   workspace.workspaceFile = undefined
   workspace.workspaceFolders = undefined
+  clipboardText = ''
 }

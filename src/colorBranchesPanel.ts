@@ -3,10 +3,13 @@ import * as vscode from 'vscode'
 import type { ColorRegistry } from './colorData.js'
 import {
   DEFAULT_COLOR_VALUE,
+  DEFAULT_VALUE_PATTERN,
+  exportColorDataToClipboard,
   getColorCustomizationsScope,
   getCommitMode,
   getDataSourceMode,
   getImmediateDebounceMs,
+  importColorDataFromClipboard,
   loadColorData,
   loadColorRegistry,
   loadColorRegistryMeta,
@@ -18,10 +21,6 @@ import { isWebviewMessage } from './webviewMessage.js'
 import { renderColorEditorHtml } from './webviewRender.js'
 
 const HEX_PATTERN = /^[0-9a-f]{8}$/i
-// Case-insensitive on input (matches the webview's own leaf.js normalization)
-// — DEFAULT_COLOR_VALUE itself stays exact-lowercase for what's actually
-// written, per VS Code's own strict runtime check.
-const DEFAULT_VALUE_PATTERN = /^default$/i
 
 // One entry per stylesheet file (paths relative to public/) to link into
 // the page — split more of page.css out here later and this is the only
@@ -91,18 +90,17 @@ async function getAboutMessage(
   return `${name} v${version}${description === '' ? '' : ` — ${description}`}${verifiedLine}`
 }
 
-// Every service-footer trigger besides About posts one of these — a real
-// implementation isn't built yet, so the handler is just this label,
-// shown back as "<label> isn't implemented yet." When one of these gains
-// real behavior, pull its command out into its own switch case (see
-// 'aboutRequested' below) and drop it from this map.
+// Every remaining service-footer trigger besides About/Export/Import posts
+// one of these — a real implementation isn't built yet, so the handler is
+// just this label, shown back as "<label> isn't implemented yet." When one
+// of these gains real behavior, pull its command out into its own switch
+// case (see 'aboutRequested'/'exportRequested'/'importRequested' below) and
+// drop it from this map.
 const STUB_FEATURE_LABELS: Record<
-  'settingsRequested' | 'helpRequested' | 'importRequested' | 'exportRequested',
+  'settingsRequested' | 'helpRequested',
   string
 > = {
-  exportRequested: 'Export',
   helpRequested: 'Help',
-  importRequested: 'Import',
   settingsRequested: 'Settings',
 }
 
@@ -235,10 +233,38 @@ async function handleWebviewMessage(
       await vscode.window.showInformationMessage(await getAboutMessage(context))
       return
     }
-    case 'settingsRequested':
-    case 'helpRequested':
-    case 'importRequested':
     case 'exportRequested': {
+      await exportColorDataToClipboard(currentColorSource)
+      await vscode.window.showInformationMessage(
+        'Copied workbench.colorCustomizations to the clipboard.'
+      )
+      return
+    }
+    case 'importRequested': {
+      // Same no-blind-write caution as leafEdited/leafRemoved: only replace
+      // currentColorSource — and only re-render, since unlike a single-leaf
+      // edit this can add/remove/change any number of leaves at once, none
+      // of which the webview could have already reflected optimistically
+      // on its own — once the clipboard's contents are known-good.
+      try {
+        const imported = await importColorDataFromClipboard()
+        await saveColorData(context, imported)
+        currentColorSource = imported
+        renderColorEditor(context)
+        await vscode.window.showInformationMessage(
+          'Imported workbench.colorCustomizations from the clipboard.'
+        )
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error)
+        await vscode.window.showErrorMessage(
+          `Failed to import from clipboard: ${errorMessage}`
+        )
+      }
+      return
+    }
+    case 'settingsRequested':
+    case 'helpRequested': {
       const label: string = STUB_FEATURE_LABELS[message.command]
       await vscode.window.showInformationMessage(
         `${label} isn't implemented yet.`
