@@ -5,6 +5,7 @@ ignoreWords: []
 import: []
 version: '0.2'
 words:
+  - blockified
   - depcheckrc
   - ehthumbs
   - esbuild
