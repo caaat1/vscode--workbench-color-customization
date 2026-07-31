@@ -27,6 +27,7 @@ out/**/*.map
 out/**/*.tsbuildinfo*
 playwright.config.mjs
 src/**
+stats/**
 stylelint.config.mjs
 test/**
 tool/**

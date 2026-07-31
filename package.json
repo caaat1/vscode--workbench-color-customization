@@ -81,6 +81,7 @@
     "stylelint": "^17.14.1",
     "stylelint-config-standard": "^40.0.0",
     "stylelint-order": "^8.1.1",
+    "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   },
   "engines": {
@@ -138,6 +139,7 @@
     "probe:sync": "node tool/sync-registry-probe.js",
     "registry:schema": "node tool/validate-registry-schema.mjs",
     "registry:verify": "node tool/verify-registry.mjs",
+    "stats": "tsx stats/general.ts",
     "test": "npm run test:unit && npm run test:browser",
     "test:browser": "playwright test",
     "test:unit": "node --import ./test/setup/register.mjs --test \"test/unit/**/*.test.ts\"",
