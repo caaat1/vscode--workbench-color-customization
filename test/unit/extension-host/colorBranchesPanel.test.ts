@@ -5,9 +5,12 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import type * as vscode from 'vscode'
 
+import { palettePath } from '@fibber/hwb-workbench/palette'
 import { registryMeta } from '@fibber/hwb-workbench/registry'
 
 import { editWorkbenchColorCustomizations } from '../../../src/colorBranchesPanel.ts'
+import { message } from '../../../src/message.ts'
+import { escapeHtml } from '../../../src/webviewRender/page.ts'
 import {
   env,
   getCreateWebviewPanelCallCount,
@@ -17,6 +20,7 @@ import {
   resetVscodeFake,
   seedConfig,
   Uri,
+  workspace,
 } from '../../fakes/vscode.ts'
 
 const MOCK_FIXTURE = {
@@ -284,6 +288,62 @@ await test('colorBranchesPanel', async (t): Promise<void> => {
     })
     assert.deepEqual(getErrorMessages(), [
       'Failed to save color: No workspace settings file to save colors into.',
+    ])
+  })
+
+  await t.test('two quick edits are both saved', async () => {
+    const context = await makeContext()
+    await editWorkbenchColorCustomizations(context)
+    const panel = getLastWebviewPanel()
+    assert.ok(panel !== undefined)
+    await Promise.all([
+      panel.webview.receiveMessage({
+        command: 'leafEdited',
+        fullKey: 'statusBar.background',
+        hex: 'aabbccdd',
+      }),
+      panel.webview.receiveMessage({
+        command: 'leafEdited',
+        fullKey: 'statusBar.foreground',
+        hex: '00000011',
+      }),
+    ])
+    assert.deepEqual(await readMockData(context), {
+      ...MOCK_FIXTURE,
+      'statusBar.background': '#aabbccdd',
+      'statusBar.foreground': '#00000011',
+    })
+  })
+
+  await t.test('a TypeScript palette opens the page read-only', async () => {
+    const context = await makeContext()
+    const folderDir = await mkdtemp(join(tmpdir(), 'wcc-palette-'))
+    await mkdir(join(folderDir, '.vscode', 'settings'), { recursive: true })
+    await writeFile(join(folderDir, ...palettePath.split('/')), '')
+    workspace.workspaceFolders = [{ uri: Uri.file(folderDir) }]
+    await editWorkbenchColorCustomizations(context)
+    assert.match(
+      getLastWebviewPanel()?.webview.html ?? '',
+      /data-read-only="false"/
+    )
+
+    seedConfig('workbench-color-customization', 'dataSource', 'live')
+    await editWorkbenchColorCustomizations(context)
+    const panel = getLastWebviewPanel()
+    assert.ok(panel !== undefined)
+    assert.match(panel.webview.html, /data-read-only="true"/)
+    assert.ok(
+      panel.webview.html.includes(
+        escapeHtml(message.warning.paletteReadOnly(palettePath))
+      )
+    )
+    await panel.webview.receiveMessage({
+      command: 'leafEdited',
+      fullKey: 'statusBar.background',
+      hex: 'aabbccdd',
+    })
+    assert.deepEqual(getErrorMessages(), [
+      `Failed to save color: ${message.error.paletteSource(palettePath)}`,
     ])
   })
 

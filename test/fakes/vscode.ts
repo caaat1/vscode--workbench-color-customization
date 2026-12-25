@@ -96,11 +96,29 @@ function targetField(
   return 'globalValue'
 }
 
+export class FileSystemError extends Error {
+  readonly code: string
+
+  constructor(code: string, message: string) {
+    super(message)
+    this.code = code
+  }
+}
+
+function isMissingFile(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
+}
+
 export const workspace = {
   fs: {
     async readFile(uri: Uri): Promise<Uint8Array> {
-      const buffer = await readFile(uri.fsPath)
-      return new Uint8Array(buffer)
+      try {
+        return new Uint8Array(await readFile(uri.fsPath))
+      } catch (error) {
+        throw isMissingFile(error)
+          ? new FileSystemError('FileNotFound', uri.fsPath)
+          : error
+      }
     },
     async writeFile(uri: Uri, content: Uint8Array): Promise<void> {
       await mkdir(dirname(uri.fsPath), { recursive: true })
@@ -120,6 +138,7 @@ export const workspace = {
       await mkdir(uri.fsPath, { recursive: true })
     },
   },
+  textDocuments: [] as { isDirty: boolean; uri: Uri }[],
   workspaceFile: undefined as Uri | undefined,
   workspaceFolders: undefined as { uri: Uri }[] | undefined,
   getConfiguration(section: string): {
@@ -391,6 +410,7 @@ export function getCreateWebviewPanelCallCount(): number {
 export function resetVscodeFake(): void {
   configStore.clear()
   outputChannels.clear()
+  workspace.textDocuments = []
   workspace.workspaceFile = undefined
   workspace.workspaceFolders = undefined
   clipboardText = ''

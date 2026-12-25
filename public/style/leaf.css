@@ -406,3 +406,7 @@ li:focus-within > .sliders {
     transform: translateX(3px);
   }
 }
+#color-editor[data-read-only='true'] .default-button,
+#color-editor[data-read-only='true'] .remove-button {
+  display: none;
+}

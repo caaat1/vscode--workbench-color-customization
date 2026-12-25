@@ -57,6 +57,7 @@ export interface FixturePageOptions {
   commitMode?: CommitMode
   immediateDebounceMs?: number
   warningMessage?: string
+  isReadOnly?: boolean
 }
 
 /**
@@ -84,7 +85,8 @@ export async function writeFixturePage(
     'file: data:',
     SCRIPT_FILE_NAMES.map(publicFileUrl),
     STYLE_FILE_NAMES.map(publicFileUrl),
-    options.warningMessage
+    options.warningMessage,
+    options.isReadOnly
   )
   await mkdir(GENERATED_DIR, { recursive: true })
   const filePath = join(GENERATED_DIR, `${name}.html`)

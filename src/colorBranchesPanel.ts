@@ -7,6 +7,7 @@ import {
   DEFAULT_COLOR_VALUE,
   DEFAULT_VALUE_PATTERN,
   exportColorDataToClipboard,
+  findReadOnlyPalette,
   getColorCustomizationsScope,
   getCommitMode,
   getDataSourceMode,
@@ -17,6 +18,7 @@ import {
   withRemovedLeaf,
   withUpdatedLeafColor,
 } from './colorData.js'
+import { message as shownText } from './message.js'
 import { isWebviewMessage } from './webviewMessage.js'
 import { renderColorEditorHtml } from './webviewRender.js'
 
@@ -43,6 +45,34 @@ const STYLE_FILE_NAMES = [
 
 let colorBranchesPanel: vscode.WebviewPanel | undefined
 let currentColorSource: unknown
+let currentPalette: string | undefined
+let lastSave: Promise<void> = Promise.resolve()
+
+async function saveAfter(
+  earlier: Promise<void>,
+  context: vscode.ExtensionContext,
+  change: (source: unknown) => unknown
+): Promise<void> {
+  await Promise.allSettled([earlier])
+  const previous = currentColorSource
+  const next = change(previous)
+  await saveColorData(context, { next, previous })
+  currentColorSource = next
+}
+
+async function saveChange(
+  context: vscode.ExtensionContext,
+  change: (source: unknown) => unknown
+): Promise<void> {
+  lastSave = saveAfter(lastSave, context, change)
+  await lastSave
+}
+
+function getWarning(): string | undefined {
+  return currentPalette === undefined
+    ? getUserOnlyWarning()
+    : shownText.warning.paletteReadOnly(currentPalette)
+}
 
 function getUserOnlyWarning(): string | undefined {
   if (
@@ -182,7 +212,8 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
       searchScriptSrc,
     ],
     styleSrcs,
-    getUserOnlyWarning()
+    getWarning(),
+    currentPalette !== undefined
   )
 }
 
@@ -202,14 +233,14 @@ async function handleWebviewMessage(
       if (!isDefaultValue && !HEX_PATTERN.test(message.hex)) {
         return
       }
-      const updated = withUpdatedLeafColor(
-        currentColorSource,
-        message.fullKey,
-        isDefaultValue ? DEFAULT_COLOR_VALUE : message.hex
-      )
       try {
-        await saveColorData(context, updated)
-        currentColorSource = updated
+        await saveChange(context, (source): unknown =>
+          withUpdatedLeafColor(
+            source,
+            message.fullKey,
+            isDefaultValue ? DEFAULT_COLOR_VALUE : message.hex
+          )
+        )
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : String(error)
@@ -238,8 +269,7 @@ async function handleWebviewMessage(
       // on its own — once the clipboard's contents are known-good.
       try {
         const imported = await importColorDataFromClipboard()
-        await saveColorData(context, imported)
-        currentColorSource = imported
+        await saveChange(context, (): unknown => imported)
         renderColorEditor(context)
         await vscode.window.showInformationMessage(
           'Imported workbench.colorCustomizations from the clipboard.'
@@ -263,10 +293,10 @@ async function handleWebviewMessage(
     }
     case 'leafRemoved': {
       // Same no-re-render reasoning as leafEdited above.
-      const updated = withRemovedLeaf(currentColorSource, message.fullKey)
       try {
-        await saveColorData(context, updated)
-        currentColorSource = updated
+        await saveChange(context, (source): unknown =>
+          withRemovedLeaf(source, message.fullKey)
+        )
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : String(error)
@@ -283,6 +313,7 @@ export async function editWorkbenchColorCustomizations(
 ): Promise<void> {
   try {
     currentColorSource = await loadColorData(context)
+    currentPalette = await findReadOnlyPalette()
     const panelTitle = `workbench.colorCustomizations (${getDataSourceMode()})`
 
     if (colorBranchesPanel !== undefined) {

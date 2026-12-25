@@ -29,7 +29,8 @@ export function renderColorEditorHtml(
   cspImageSource: string,
   scriptSrcs: string[],
   styleSrcs: string | string[],
-  warningMessage?: string
+  warningMessage?: string,
+  isReadOnly = false
 ): string {
   const heading = 'workbench.colorCustomizations'
   const { branches, leaves } = getTierContents(source, registry, [])
@@ -49,10 +50,11 @@ ${listHtml}
     leaves,
     leafCount,
     commitMode,
-    immediateDebounceMs
+    immediateDebounceMs,
+    isReadOnly
   )
   const scrollHtml = renderScrollHtml()
-  const body = `<div id="color-editor" data-commit-mode="${escapeHtml(commitMode)}" data-immediate-debounce-ms="${immediateDebounceMs}">
+  const body = `<div id="color-editor" data-commit-mode="${escapeHtml(commitMode)}" data-immediate-debounce-ms="${immediateDebounceMs}" data-read-only="${isReadOnly}">
 ${content}
 </div>
 ${scrollHtml}

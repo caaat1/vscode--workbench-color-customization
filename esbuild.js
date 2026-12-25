@@ -33,6 +33,7 @@ async function main() {
     sourcemap: !production,
     sourcesContent: false,
     platform: 'node',
+    mainFields: ['module', 'main'],
     outfile: 'out/extension.cjs',
     external: ['vscode'],
     logLevel: 'silent',

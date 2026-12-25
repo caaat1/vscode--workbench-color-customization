@@ -23,7 +23,24 @@ function isDefaultValue(value) {
   return value.trim().toLowerCase() === DEFAULT_VALUE
 }
 
-document.querySelectorAll('.rgb-input').forEach((input) => {
+const isReadOnly = colorEditor.dataset.readOnly === 'true'
+
+if (isReadOnly) {
+  document.querySelectorAll('.rgb-input').forEach((input) => {
+    input.readOnly = true
+  })
+  document
+    .querySelectorAll('.slider, .default-button, .remove-button')
+    .forEach((control) => {
+      control.disabled = true
+    })
+}
+
+const editableInputs = isReadOnly
+  ? []
+  : [...document.querySelectorAll('.rgb-input')]
+
+editableInputs.forEach((input) => {
   const li = input.closest('li')
   const sliders = li ? [...li.querySelectorAll('.slider')] : []
   const unsetAlpha = input.dataset.unsetAlpha

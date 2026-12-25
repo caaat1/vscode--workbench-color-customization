@@ -1,29 +1,23 @@
 import * as vscode from 'vscode'
 
+import { settingsKey } from '@fibber/hwb-workbench/settings'
+
+import { message } from '../../message.js'
+import type { ColorChange, ColorEdit } from '../change.js'
+import { listColorEdits } from '../change.js'
+import { writeColorEdits } from '../settingsText.js'
+
+import { readFileIfPresent } from './file.js'
+import {
+  findPalette,
+  findSettingsTarget,
+  type SettingsTarget,
+} from './target.js'
+
 export function loadLiveColorData(): unknown {
   return vscode.workspace
     .getConfiguration('workbench')
     .get('colorCustomizations')
-}
-
-/**
- * `workbench.colorCustomizations` is `window`-scoped in VS Code's own
- * configuration registry (no per-property scope override), which means it
- * can only live at User or Workspace level — never per-folder. At Workspace
- * level, the physical file differs by workspace kind: a multi-root window
- * has `workspace.workspaceFile` pointing at the `.code-workspace` file
- * itself; a single-folder window has no workspace file at all, and the
- * setting lives in that folder's `.vscode/settings.json`.
- */
-function getWorkspaceSettingsUri(): vscode.Uri | undefined {
-  const workspaceFile = vscode.workspace.workspaceFile
-  if (workspaceFile?.scheme === 'file') {
-    return workspaceFile
-  }
-  const folder = vscode.workspace.workspaceFolders?.[0]
-  return folder === undefined
-    ? undefined
-    : vscode.Uri.joinPath(folder.uri, '.vscode', 'settings.json')
 }
 
 const BACKUP_HISTORY_DIR_NAME = '.workbench-color-customization-backup'
@@ -39,17 +33,6 @@ function timestampForFilename(): string {
   return new Date().toISOString().replaceAll(/[.:]/g, '-')
 }
 
-/**
- * `getConfiguration().update()` rewrites the whole `colorCustomizations`
- * object as freshly-serialized JSON — any inline comments on keys it
- * touches are gone the moment it runs, every time, not just on the edited
- * key (see CLAUDE.md). This is the one safety net: back up the *entire*
- * settings file exactly once, before this profile's very first live write
- * ever touches it, so there's one reliable "what it looked like before this
- * tool existed" restore point. Lives in the same backup folder as the
- * rolling history below, marked by `GENESIS_FILE_PREFIX` so pruning always
- * skips it — it's the one snapshot that's never deleted.
- */
 async function ensureGenesisBackup(
   historyDirUri: vscode.Uri,
   bytes: Uint8Array
@@ -98,17 +81,70 @@ async function writeRollingBackup(
   }
 }
 
-export async function saveLiveColorData(data: unknown): Promise<void> {
-  const settingsUri = getWorkspaceSettingsUri()
-  if (settingsUri === undefined) {
-    throw new Error('No workspace settings file to save colors into.')
-  }
+async function backUp(
+  settingsUri: vscode.Uri,
+  bytes: Uint8Array
+): Promise<void> {
   const historyDirUri = getBackupHistoryDirUri(settingsUri)
   await vscode.workspace.fs.createDirectory(historyDirUri)
-  const bytes = await vscode.workspace.fs.readFile(settingsUri)
   await ensureGenesisBackup(historyDirUri, bytes)
   await writeRollingBackup(historyDirUri, bytes)
-  await vscode.workspace
-    .getConfiguration('workbench')
-    .update('colorCustomizations', data, vscode.ConfigurationTarget.Workspace)
+}
+
+function getFileName(uri: vscode.Uri): string {
+  return uri.fsPath.split(/[/\\]/).at(-1) ?? uri.fsPath
+}
+
+function assertSaved(uri: vscode.Uri): void {
+  const isDirty = vscode.workspace.textDocuments.some(
+    (document): boolean =>
+      document.isDirty && document.uri.toString() === uri.toString()
+  )
+  if (isDirty) {
+    throw new Error(message.error.settingsUnsaved(getFileName(uri)))
+  }
+}
+
+function writeText(
+  { path, uri }: SettingsTarget,
+  text: string,
+  edits: readonly ColorEdit[]
+): string {
+  try {
+    return writeColorEdits({
+      edits,
+      path: [...path, settingsKey],
+      text,
+    })
+  } catch (error) {
+    throw new Error(message.error.settingsInvalid(getFileName(uri)), {
+      cause: error,
+    })
+  }
+}
+
+export async function saveLiveColorData(change: ColorChange): Promise<void> {
+  const target = findSettingsTarget()
+  if (target === undefined) {
+    throw new Error('No workspace settings file to save colors into.')
+  }
+  const edits = listColorEdits(change)
+  if (edits.length === 0) {
+    return
+  }
+  const palette = await findPalette()
+  if (palette !== undefined) {
+    throw new Error(message.error.paletteSource(palette))
+  }
+  assertSaved(target.uri)
+  const bytes = await readFileIfPresent(target.uri)
+  const text = Buffer.from(bytes ?? []).toString('utf8')
+  const written = writeText(target, text, edits)
+  if (written === text) {
+    return
+  }
+  if (bytes !== undefined) {
+    await backUp(target.uri, bytes)
+  }
+  await vscode.workspace.fs.writeFile(target.uri, Buffer.from(written, 'utf8'))
 }

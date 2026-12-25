@@ -16,14 +16,16 @@ export function renderServicesHtml(
   leaves: LeafColor[],
   leafCount: number,
   commitMode: CommitMode,
-  immediateDebounceMs: number
+  immediateDebounceMs: number,
+  isReadOnly = false
 ): string {
   // .setting, not bare .tier-caption like coverageHtml below — this one
   // reflects an actual configured value (and immediateDebounceMs may
   // join it here later), not just a descriptive fact about the tree, so
   // it earns a subtly different tint tying it to the <code> it contains.
+  const importDisabled = isReadOnly ? ' disabled' : ''
   const commitModeHtml =
-    leaves.length === 0
+    leaves.length === 0 || isReadOnly
       ? ''
       : `<p class="tier-caption setting"><code>commitMode: ${escapeHtml(commitMode)}</code> — ${describeCommitMode(commitMode, immediateDebounceMs)}</p>\n`
   // Session-only for now, deliberately — this switches how every leaf's
@@ -157,7 +159,7 @@ ${coverageCaptionHtml}${commitModeHtml}${representationHtml}<div class="services
 <button type="button" id="menu-button" class="menu-button" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-dropdown">☰</button>
 <ul id="menu-dropdown" class="menu-dropdown hidden" role="menu" aria-label="More options">
 <li role="none"><button type="button" class="menu-item" role="menuitem" data-command="helpRequested">Help</button></li>
-<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="importRequested" title="Replace workbench.colorCustomizations with JSON from the clipboard — paste only that object itself, not a whole settings.json"><svg class="menu-item-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.3" width="8.4" height="12.2" rx="1.2"></rect><rect x="5.2" y="0.9" width="3.6" height="1.8" rx="0.6"></rect><circle cx="11.6" cy="11.6" r="3.4"></circle><path d="M 11.6 10 L 11.6 13.2 M 10 11.6 L 11.6 13.2 L 13.2 11.6"></path></svg>Import from Clipboard</button></li>
+<li role="none"><button type="button" class="menu-item" role="menuitem" data-command="importRequested"${importDisabled} title="Replace workbench.colorCustomizations with JSON from the clipboard — paste only that object itself, not a whole settings.json"><svg class="menu-item-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.3" width="8.4" height="12.2" rx="1.2"></rect><rect x="5.2" y="0.9" width="3.6" height="1.8" rx="0.6"></rect><circle cx="11.6" cy="11.6" r="3.4"></circle><path d="M 11.6 10 L 11.6 13.2 M 10 11.6 L 11.6 13.2 L 13.2 11.6"></path></svg>Import from Clipboard</button></li>
 <li role="none"><button type="button" class="menu-item" role="menuitem" data-command="exportRequested" title="Copy the current workbench.colorCustomizations as JSON to the clipboard"><svg class="menu-item-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.3" width="8.4" height="12.2" rx="1.2"></rect><rect x="5.2" y="0.9" width="3.6" height="1.8" rx="0.6"></rect><circle cx="11.6" cy="11.6" r="3.4"></circle><path d="M 11.6 13.2 L 11.6 10 M 10 11.6 L 11.6 10 L 13.2 11.6"></path></svg>Export to Clipboard</button></li>
 <li role="none"><button type="button" class="menu-item" role="menuitem" data-command="aboutRequested">About</button></li>
 </ul>
