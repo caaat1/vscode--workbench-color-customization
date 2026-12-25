@@ -1,40 +1,39 @@
-import * as vscode from 'vscode'
+import { Uri, workspace } from 'vscode'
 
 import { palettePath } from '@fibber/hwb-workbench/palette'
 
-import { readFileIfPresent } from './file.js'
+import { readFileIfPresent } from './file.ts'
 
-const SETTINGS_FILE_SEGMENTS = ['.vscode', 'settings.json']
-const WORKSPACE_FILE_PATH = ['settings']
+type SettingsTarget = Readonly<{
+  folder: Readonly<Uri> | undefined
+  path: readonly string[]
+  uri: Readonly<Uri>
+}>
 
-export interface SettingsTarget {
-  readonly folder: vscode.Uri | undefined
-  readonly path: readonly string[]
-  readonly uri: vscode.Uri
-}
-
-export function findSettingsTarget(): SettingsTarget | undefined {
-  const workspaceFile = vscode.workspace.workspaceFile
+function findSettingsTarget(): SettingsTarget | undefined {
+  const { workspaceFile, workspaceFolders } = workspace
   if (workspaceFile?.scheme === 'file') {
-    return { folder: undefined, path: WORKSPACE_FILE_PATH, uri: workspaceFile }
+    return { folder: undefined, path: ['settings'], uri: workspaceFile }
   }
-  const folder = vscode.workspace.workspaceFolders?.[0]?.uri
-  return folder === undefined
-    ? undefined
-    : {
-        folder,
-        path: [],
-        uri: vscode.Uri.joinPath(folder, ...SETTINGS_FILE_SEGMENTS),
-      }
+  const folder = workspaceFolders?.at(0)?.uri
+  if (folder === undefined) {
+    return undefined
+  }
+  const uri = Uri.joinPath(folder, '.vscode', 'settings.json')
+  return { folder, path: [], uri }
 }
 
-export async function findPalette(): Promise<string | undefined> {
+async function findPalette(): Promise<string | undefined> {
   const folder = findSettingsTarget()?.folder
   if (folder === undefined) {
     return undefined
   }
-  const palette = await readFileIfPresent(
-    vscode.Uri.joinPath(folder, ...palettePath.split('/'))
-  )
-  return palette === undefined ? undefined : palettePath
+  const uri = Uri.joinPath(folder, ...palettePath.split('/'))
+  if ((await readFileIfPresent(uri)) === undefined) {
+    return undefined
+  }
+  return palettePath
 }
+
+export { findPalette, findSettingsTarget }
+export type { SettingsTarget }

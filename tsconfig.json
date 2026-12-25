@@ -1,74 +1,45 @@
 {
   "compilerOptions": {
-    // Type Checking
-
+    "allowImportingTsExtensions": true,
+    "allowSyntheticDefaultImports": true,
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "declaration": false,
+    "esModuleInterop": true,
     "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "incremental": true,
+    "isolatedModules": true,
+    "lib": ["ES2024", "ESNext.Error", "ESNext.Iterator"],
+    "module": "NodeNext",
+    "moduleDetection": "force",
+    "moduleResolution": "nodenext",
+    "newLine": "lf",
+    "noEmit": true,
+    "noErrorTruncation": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noPropertyAccessFromIndexSignature": true,
     "noUncheckedIndexedAccess": true,
+    "noUncheckedSideEffectImports": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "strict": true,
-
-    // Modules
-
-    // Only test/ actually uses a literal `.ts` import specifier (needed
-    // for Node's own native TypeScript execution under `node --test` —
-    // see test/setup/resolveHooks.mjs's own header comment) — src/ still
-    // writes every local import as `.js` per NodeNext convention, matching
-    // esbuild.js's real compiled output. Harmless to enable project-wide:
-    // it only *permits* the `.ts` specifier shape, it doesn't require it.
-    "allowImportingTsExtensions": true,
-    "module": "NodeNext",
-    "moduleResolution": "nodenext",
-    "noUncheckedSideEffectImports": true,
     "paths": {
       "@/*": ["./src/*"]
     },
+    "pretty": true,
+    "removeComments": true,
     "resolveJsonModule": true,
     "rootDir": "./",
-    "types": ["node"],
-    "typeRoots": ["types", "./node_modules/@types"],
-
-    // Emit
-
-    "declaration": false,
-    "newLine": "lf",
-    "noEmit": true,
-    "removeComments": true,
+    "skipLibCheck": true,
     "sourceMap": false,
-
-    // Interop Constraints
-
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-
-    // Language and Environment
-
-    "lib": ["ES2022"],
-    "moduleDetection": "force",
-    "target": "ES2022",
-
-    // Projects
-
-    "incremental": true,
+    "strict": true,
+    "target": "ES2024",
     "tsBuildInfoFile": "./out/.tsbuildinfo",
-
-    // Output Formatting
-
-    "noErrorTruncation": true,
-    "pretty": true,
-
-    // Completeness
-
-    "skipLibCheck": true
+    "typeRoots": ["types", "./node_modules/@types"],
+    "types": ["node"],
+    "verbatimModuleSyntax": true
   },
   "exclude": [
     "**/&*",
@@ -79,13 +50,8 @@
     "**/tmp",
     "node_modules",
     "out",
-    // Checked separately via test/browser/tsconfig.json instead — it
-    // needs the DOM lib (page.evaluate() callbacks run browser-side, not
-    // under Node), which this config deliberately doesn't carry project-
-    // wide (src/ and the rest of test/ are real Node/extension-host code;
-    // leaking DOM globals into their type-checking would hide a real class
-    // of mistake there instead of catching it).
+    "src/page",
     "test/browser"
   ],
-  "include": ["src", "test", "types"]
+  "include": ["eslint.config.ts", "src", "test", "tool", "types"]
 }

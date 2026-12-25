@@ -1,59 +1,27 @@
-import type { Registry, RegistryEntry } from '@fibber/hwb-workbench/registry'
-import { writeRegistryId } from '@fibber/hwb-workbench/registry'
+import {
+  type Registry,
+  type RegistryEntry,
+  writeRegistryId,
+} from '@fibber/hwb-workbench/registry'
 
-import { BRANCH_HINT } from './branchHint.js'
-import { splitHex } from './hex.js'
+import { readRecord } from '../record/read.ts'
+import type { UnknownRecord } from '../record.ts'
+import { compareText } from '../text/compare.ts'
 
-export interface LeafColor {
-  key: string
-  fullKey: string
-  rgb: string
-  alpha: string
-  isSet: boolean
-  isDefault: boolean
-  needsTransparency: boolean
-  isNonStandard: boolean
-  defaultAlpha?: string
-  description?: string
-  deprecationMessage?: string
-}
+import { readBranchHint } from './branch/hint/read.ts'
+import { DEFAULT_COLOR_VALUE } from './default.ts'
+import { createLeaf } from './leaf/create.ts'
+import type { TierBranch, TierContents } from './tier.ts'
 
-// VS Code's own workbench-colors JSON schema offers this exact literal as a
-// oneOf alternative to a real hex value for every single colorCustomizations
-// property (confirmed directly in the bundled workbench.desktop.main.js —
-// ColorRegistry.registerColor's schema-building code, and the runtime
-// ColorThemeData.overwriteCustomColors/getColor pair both special-case this
-// precise string) — not this project's own invention. Storing it explicitly
-// means "use the theme's own resolution for this token," which is *not*
-// quite the same as the key being absent entirely: an absent key still
-// checks whether the active theme itself defines this color before falling
-// back to the registry's generic per-kind default, whereas this literal
-// skips straight to that generic default regardless of what the active
-// theme says. Case must be exact lowercase — VS Code's runtime check is a
-// strict `===`, not case-insensitive.
-export const DEFAULT_COLOR_VALUE = 'default'
+type KnownColor = Readonly<{
+  entry: ReadonlyMap<string, Readonly<RegistryEntry>>
+  value: ReadonlyMap<string, string>
+}>
 
-// Case-insensitive on input (matches the webview's own leaf.js normalization,
-// and a hand-pasted import) — DEFAULT_COLOR_VALUE itself stays exact-lowercase
-// for what's actually written, per VS Code's own strict runtime check.
-export const DEFAULT_VALUE_PATTERN = /^default$/i
-
-export interface TierBranch {
-  segment: string
-  isSet: boolean
-  hasNonStandard: boolean
-  hint?: string
-}
-
-export interface TierContents {
-  branches: TierBranch[]
-  leaves: LeafColor[]
-}
-
-function registryFullKeys(registry: Registry): Map<string, RegistryEntry> {
+function readEntryMap(registry: Registry): KnownColor['entry'] {
   return new Map(
-    registry.flatMap(([group, entries]): [string, RegistryEntry][] =>
-      entries.map((entry): [string, RegistryEntry] => [
+    registry.flatMap(([group, entryList]) =>
+      entryList.map((entry) => [
         writeRegistryId({ group, name: entry.name }),
         entry,
       ])
@@ -61,204 +29,83 @@ function registryFullKeys(registry: Registry): Map<string, RegistryEntry> {
   )
 }
 
-function sourceFullKeys(source: unknown): Map<string, string> {
-  const record =
-    typeof source === 'object' && source !== null
-      ? (source as Record<string, unknown>)
-      : {}
-  const map = new Map<string, string>()
-  for (const [key, value] of Object.entries(record)) {
-    if (typeof value === 'string') {
-      map.set(key, value)
-    }
-  }
-  return map
+function readValueMap(source: unknown): KnownColor['value'] {
+  return new Map(
+    Object.entries(readRecord(source)).filter(
+      (pair): pair is [string, string] => typeof pair.at(1) === 'string'
+    )
+  )
 }
 
-/**
- * The single navigation primitive: given how far `path` has already drilled
- * in (`[]` at the root), partitions every key known either from `source` or
- * `registry` and sharing that path as a prefix into two buckets — a key that
- * terminates exactly at this depth becomes a real editable leaf right here
- * (the same treatment `(base)` properties always got at the root, now
- * general to any depth); a key with more segments beyond this point groups
- * by its next segment into a branch button leading one tier deeper.
- *
- * A key `source` actually has a value for but `registry` has never heard of
- * is still picked up and rendered (never silently dropped) — the only way
- * a settings-editing tool can also manage properties it doesn't recognize,
- * e.g. a color contributed by some other installed extension, or a real
- * VS Code color newer than this registry's own last mining pass. Flagged
- * via `isNonStandard`/`hasNonStandard` rather than hidden, and bubbled up
- * to every ancestor branch the same way `isSet` already is.
- */
-export function getTierContents(
+function createBranch(
+  path: readonly string[],
+  { hasNonStandard, isSet }: Pick<TierBranch, 'hasNonStandard' | 'isSet'>
+): TierBranch {
+  const hint = readBranchHint(path.join('.'))
+  return {
+    hasNonStandard,
+    isSet,
+    segment: path.at(-1) ?? '',
+    ...(hint !== undefined && { hint }),
+  }
+}
+
+function getTierContents(
   source: unknown,
   registry: Registry,
-  path: string[]
+  path: readonly string[]
 ): TierContents {
-  const prefix = path.length === 0 ? '' : `${path.join('.')}.`
-  const meta = registryFullKeys(registry)
-  const values = sourceFullKeys(source)
-  const allKeys = new Set([...meta.keys(), ...values.keys()])
-  const relevantKeys = [...allKeys].filter((key): boolean =>
-    key.startsWith(prefix)
+  const prefix = path.map((segment) => `${segment}.`).join('')
+  const known = { entry: readEntryMap(registry), value: readValueMap(source) }
+  const keyList = [...new Set([...known.entry.keys(), ...known.value.keys()])]
+    .filter((fullKey) => fullKey.startsWith(prefix))
+    .map((fullKey) => fullKey.slice(prefix.length))
+    .toSorted(compareText)
+  const nested = Map.groupBy(
+    keyList.filter((key) => key.includes('.')),
+    (key) => key.slice(0, key.indexOf('.'))
   )
-
-  const branchIsSet = new Map<string, boolean>()
-  const branchHasNonStandard = new Map<string, boolean>()
-  const leafKeys: string[] = []
-  for (const fullKey of relevantKeys) {
-    const rest = fullKey.slice(prefix.length)
-    const dotIndex = rest.indexOf('.')
-    if (dotIndex === -1) {
-      leafKeys.push(fullKey)
-      continue
-    }
-    const segment = rest.slice(0, dotIndex)
-    const isSet = values.has(fullKey) || (branchIsSet.get(segment) ?? false)
-    branchIsSet.set(segment, isSet)
-    // A key the registry has never heard of can only have gotten this far
-    // via `values` (an actual set customization) — never synthesized out of
-    // thin air — so this bubbles the same way `isSet` does: true for this
-    // segment the moment any descendant key, at any depth, isn't in `meta`.
-    const hasNonStandard =
-      !meta.has(fullKey) || (branchHasNonStandard.get(segment) ?? false)
-    branchHasNonStandard.set(segment, hasNonStandard)
+  return {
+    branchList: [...nested]
+      .toSorted(([left], [right]) => compareText(left, right))
+      .map(([segment, inner]) =>
+        createBranch([...path, segment], {
+          hasNonStandard: inner.some((key) => !known.entry.has(prefix + key)),
+          isSet: inner.some((key) => known.value.has(prefix + key)),
+        })
+      ),
+    leafList: keyList
+      .filter((key) => !key.includes('.'))
+      .map((key) =>
+        createLeaf({
+          entry: known.entry.get(prefix + key),
+          fullKey: prefix + key,
+          key,
+          value: known.value.get(prefix + key),
+        })
+      ),
   }
-
-  const branches = [...branchIsSet.entries()]
-    .sort(([a], [b]): number => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([segment, isSet]): TierBranch => {
-      // Keyed by full path, not bare segment, so a hint never bleeds onto
-      // an unrelated branch elsewhere in the tree sharing the same last
-      // segment at a different depth — see branchHint.ts.
-      const hint = BRANCH_HINT[[...path, segment].join('.')]
-      return {
-        segment,
-        isSet,
-        hasNonStandard: branchHasNonStandard.get(segment) ?? false,
-        ...(hint === undefined ? {} : { hint }),
-      }
-    })
-
-  const leaves = leafKeys.sort().map((fullKey): LeafColor => {
-    const key = fullKey.slice(prefix.length)
-    const hex = values.get(fullKey)
-    const leafMeta = meta.get(fullKey)
-    const needsTransparency = leafMeta?.requiresTransparency ?? false
-    const isNonStandard = leafMeta === undefined
-    // exactOptionalPropertyTypes forbids assigning `undefined` to an
-    // optional field directly — spread each in only when it's really there.
-    const defaultAlpha =
-      leafMeta?.defaultAlpha === undefined
-        ? {}
-        : { defaultAlpha: leafMeta.defaultAlpha }
-    const description =
-      leafMeta?.description === undefined
-        ? {}
-        : { description: leafMeta.description }
-    const deprecation =
-      leafMeta?.deprecationMessage === undefined
-        ? {}
-        : { deprecationMessage: leafMeta.deprecationMessage }
-    if (hex === undefined) {
-      return {
-        key,
-        fullKey,
-        rgb: '',
-        alpha: '',
-        isSet: false,
-        isDefault: false,
-        needsTransparency,
-        isNonStandard,
-        ...defaultAlpha,
-        ...description,
-        ...deprecation,
-      }
-    }
-    if (hex === DEFAULT_COLOR_VALUE) {
-      return {
-        key,
-        fullKey,
-        rgb: '',
-        alpha: '',
-        isSet: true,
-        isDefault: true,
-        needsTransparency,
-        isNonStandard,
-        ...defaultAlpha,
-        ...description,
-        ...deprecation,
-      }
-    }
-    return {
-      key,
-      fullKey,
-      isSet: true,
-      isDefault: false,
-      needsTransparency,
-      isNonStandard,
-      ...defaultAlpha,
-      ...description,
-      ...deprecation,
-      ...splitHex(hex),
-    }
-  })
-
-  return { branches, leaves }
 }
 
-/**
- * Updates `fullKey`'s stored color to `hex` (8 hex digits: RRGGBBAA, alpha
- * always explicit — the webview's color input carries both together) if
- * the key already exists, or adds it as a new entry if it doesn't. The
- * latter is how editing a leaf the registry knows about but the source
- * never held a value for turns it into a real, persisted customization —
- * `source` itself only ever contains what's actually set, same shape
- * either way. `hex` may also be the literal `DEFAULT_COLOR_VALUE` sentinel
- * (already validated by the caller) — that one writes through unprefixed,
- * exactly as VS Code's own schema expects it, rather than as `#default`.
- */
-export function withUpdatedLeafColor(
+function writeColorValue(hex: string): string {
+  if (hex === DEFAULT_COLOR_VALUE) {
+    return DEFAULT_COLOR_VALUE
+  }
+  return `#${hex}`
+}
+
+function withUpdatedLeafColor(
   source: unknown,
   fullKey: string,
   hex: string
-): unknown {
-  const record =
-    typeof source === 'object' && source !== null
-      ? (source as Record<string, unknown>)
-      : {}
-  const value = hex === DEFAULT_COLOR_VALUE ? DEFAULT_COLOR_VALUE : `#${hex}`
-  let found = false
-  const updatedEntries = Object.entries(record).map(
-    ([entryKey, existing]): [string, unknown] => {
-      if (entryKey !== fullKey) {
-        return [entryKey, existing]
-      }
-      found = true
-      return [entryKey, value]
-    }
-  )
-  if (!found) {
-    updatedEntries.push([fullKey, value])
-  }
-  return Object.fromEntries(updatedEntries)
+): UnknownRecord {
+  return { ...readRecord(source), [fullKey]: writeColorValue(hex) }
 }
 
-/**
- * The opposite of adding: drops `fullKey` from `source` entirely, reverting
- * that leaf to unset rather than storing any particular value for it.
- * Removing a key that was never there is a harmless no-op — the filter
- * just keeps everything unchanged.
- */
-export function withRemovedLeaf(source: unknown, fullKey: string): unknown {
-  const record =
-    typeof source === 'object' && source !== null
-      ? (source as Record<string, unknown>)
-      : {}
-  const remainingEntries = Object.entries(record).filter(
-    ([entryKey]): boolean => entryKey !== fullKey
+function withRemovedLeaf(source: unknown, fullKey: string): UnknownRecord {
+  return Object.fromEntries(
+    Object.entries(readRecord(source)).filter(([key]) => key !== fullKey)
   )
-  return Object.fromEntries(remainingEntries)
 }
+
+export { getTierContents, withRemovedLeaf, withUpdatedLeafColor }

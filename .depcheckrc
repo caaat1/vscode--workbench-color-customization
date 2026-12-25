@@ -1,5 +1,0 @@
-{
-  "ignores": [
-    "eslint-import-resolver-typescript"
-  ]
-}

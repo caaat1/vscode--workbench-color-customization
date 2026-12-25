@@ -1,8 +1,3 @@
-/**
- * Service-footer triggers: the standalone Settings cog plus the
- * Help/Import/Export/About dropdown menu next to it (see
- * public/script/services/menu.js)
- */
 .menu-wrapper {
   position: relative;
 }
@@ -36,47 +31,18 @@
   transition-duration: 0.1s;
   transition-property: opacity;
   transition-timing-function: ease-out;
-  /**
-   * Above .page (page.css, max-3) rather than below it — confirmed in
-   * real testing: with the tree collapsed down to nothing (a search with
-   * zero matches), the footer this dropdown pops up from sits close
-   * enough to the sticky masthead that the masthead's higher z-index cut
-   * off the dropdown's own top edge. A transient popup should always
-   * paint above persistent page chrome it happens to overlap, regardless
-   * of how little room is left between them — ties with .cover-page
-   * (cover.css, also max-1) are harmless, since the cover page's own
-   * full-viewport click-to-dismiss gate means it's never still showing by
-   * the time a menu open is even possible.
-   */
   z-index: calc(var(--z-index--max) - 1);
 }
 .menu-dropdown.hidden {
   opacity: 0;
   pointer-events: none;
 }
-/**
- * Toggled by menu.js's shouldFlipMenuDown when opening upward (the
- * default above) wouldn't actually fit above the sticky masthead — swaps
- * which edge the dropdown hangs from and which side carries the gap to
- * its trigger, mirroring the unflipped rule's own bottom/margin-bottom
- * pair rather than just adding top/margin-top alongside them.
- */
 .menu-dropdown.flip-down {
   bottom: auto;
   margin-bottom: 0;
   margin-top: 0.4em;
   top: 100%;
 }
-/**
- * white-space: nowrap — "Import from Clipboard"/"Export to Clipboard"
- * (footer.ts) would otherwise wrap across two lines against
- * .menu-dropdown's own min-width (8em, sized for "Settings"/"Help"),
- * which read as cramped/misaligned against their own icon. A shrink-to-
- * fit absolutely-positioned box like .menu-dropdown sizes itself off its
- * widest child's own content width — nowrap here is what lets that
- * actually be the full unwrapped phrase, rather than min-width forcing
- * an early wrap before the box ever considers growing wider.
- */
 .menu-item {
   align-items: center;
   background-color: transparent;
@@ -98,13 +64,6 @@
   background-color: var(--vscode-list-hoverBackground, oklch(0% 0 0deg / 0.1));
   outline-style: none;
 }
-/**
- * Import/Export's own icon (see footer.ts) — sized off font-size (1em),
- * not a fixed px value, so it scales the same way the button's own text
- * does rather than needing its own separate size constant. flex-shrink: 0
- * keeps it from ever compressing narrower than its own square aspect if
- * the dropdown's min-width (above) ever gets tight against a long label.
- */
 .menu-item-icon {
   color: var(--muted-foreground);
   flex-shrink: 0;

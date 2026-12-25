@@ -1,27 +1,29 @@
-import * as vscode from 'vscode'
+import { Uri, workspace } from 'vscode'
 
-const MOCK_FILE_SEGMENTS = ['color', 'customizations', 'mock.json']
-const JSON_INDENT = 2
+import type { ExtensionHost } from '../../extension/host.ts'
 
-export async function loadMockColorData(
-  context: vscode.ExtensionContext
-): Promise<unknown> {
-  const mockUri = vscode.Uri.joinPath(
-    context.extensionUri,
-    ...MOCK_FILE_SEGMENTS
-  )
-  const bytes = await vscode.workspace.fs.readFile(mockUri)
-  return JSON.parse(Buffer.from(bytes).toString('utf8'))
+type MockHost = Pick<ExtensionHost, 'extensionUri'>
+
+const jsonIndent = 2
+
+function readMockUri({ extensionUri }: MockHost): Uri {
+  return Uri.joinPath(extensionUri, 'color', 'customizations', 'mock.json')
 }
 
-export async function saveMockColorData(
-  context: vscode.ExtensionContext,
+async function loadMockColorData(host: MockHost): Promise<unknown> {
+  const byte = await workspace.fs.readFile(readMockUri(host))
+  return JSON.parse(Buffer.from(byte).toString('utf8'))
+}
+
+async function saveMockColorData(
+  host: MockHost,
   data: unknown
-): Promise<void> {
-  const mockUri = vscode.Uri.joinPath(
-    context.extensionUri,
-    ...MOCK_FILE_SEGMENTS
+): Promise<undefined> {
+  const json = JSON.stringify(data, undefined, jsonIndent)
+  await workspace.fs.writeFile(
+    readMockUri(host),
+    Buffer.from(`${json}\n`, 'utf8')
   )
-  const json = JSON.stringify(data, undefined, JSON_INDENT)
-  await vscode.workspace.fs.writeFile(mockUri, Buffer.from(`${json}\n`, 'utf8'))
 }
+
+export { loadMockColorData, saveMockColorData }

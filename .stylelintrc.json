@@ -1,0 +1,40 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "overrides": [
+    {
+      "files": ["public/style/services/settings.css"],
+      "rules": {
+        "no-empty-source": null
+      }
+    }
+  ],
+  "plugins": ["stylelint-order"],
+  "rules": {
+    "alpha-value-notation": null,
+    "color-no-hex": true,
+    "comment-empty-line-before": null,
+    "custom-property-pattern": null,
+    "declaration-block-no-redundant-longhand-properties": null,
+    "declaration-empty-line-before": null,
+    "declaration-property-value-disallowed-list": {
+      "z-index": ["/^-?\\d+$/"]
+    },
+    "length-zero-no-unit": true,
+    "order/properties-alphabetical-order": true,
+    "property-disallowed-list": [
+      "animation",
+      "background",
+      "border",
+      "flex",
+      "font",
+      "gap",
+      "grid",
+      "list-style",
+      "margin",
+      "outline",
+      "padding",
+      "transition"
+    ],
+    "rule-empty-line-before": null
+  }
+}

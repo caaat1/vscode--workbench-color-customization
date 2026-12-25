@@ -1,107 +1,48 @@
-import * as vscode from 'vscode'
+import { type Uri, workspace } from 'vscode'
 
 import { settingsKey } from '@fibber/hwb-workbench/settings'
 
-import { message } from '../../message.js'
-import type { ColorChange, ColorEdit } from '../change.js'
-import { listColorEdits } from '../change.js'
-import { writeColorEdits } from '../settingsText.js'
+import { message } from '../../message.ts'
+import type { UnknownRecord } from '../../record.ts'
+import { isRecord } from '../../record/is.ts'
+import { type ColorChange, type ColorEdit, listColorEdits } from '../change.ts'
+import { writeColorEdits } from '../settingsText.ts'
 
-import { readFileIfPresent } from './file.js'
+import { writeBackup } from './backup/write.ts'
+import { readFileIfPresent } from './file.ts'
 import {
+  type SettingsTarget,
   findPalette,
   findSettingsTarget,
-  type SettingsTarget,
-} from './target.js'
+} from './target.ts'
 
-export function loadLiveColorData(): unknown {
-  return vscode.workspace
+function loadLiveColorData(): UnknownRecord | undefined {
+  const value = workspace
     .getConfiguration('workbench')
     .get('colorCustomizations')
-}
-
-const BACKUP_HISTORY_DIR_NAME = '.workbench-color-customization-backup'
-const BACKUP_HISTORY_LIMIT = 3
-const GENESIS_FILE_PREFIX = 'genesis-'
-
-function getBackupHistoryDirUri(settingsUri: vscode.Uri): vscode.Uri {
-  const dirUri = vscode.Uri.joinPath(settingsUri, '..')
-  return vscode.Uri.joinPath(dirUri, BACKUP_HISTORY_DIR_NAME)
-}
-
-function timestampForFilename(): string {
-  return new Date().toISOString().replaceAll(/[.:]/g, '-')
-}
-
-async function ensureGenesisBackup(
-  historyDirUri: vscode.Uri,
-  bytes: Uint8Array
-): Promise<void> {
-  const entries = await vscode.workspace.fs.readDirectory(historyDirUri)
-  const hasGenesis = entries.some(([name]): boolean =>
-    name.startsWith(GENESIS_FILE_PREFIX)
-  )
-  if (hasGenesis) {
-    return
+  if (isRecord(value)) {
+    return value
   }
-  const genesisUri = vscode.Uri.joinPath(
-    historyDirUri,
-    `${GENESIS_FILE_PREFIX}${timestampForFilename()}.json`
-  )
-  await vscode.workspace.fs.writeFile(genesisUri, bytes)
+  return undefined
 }
 
-/**
- * A short rolling history on top of the permanent genesis backup, for
- * recovering from the last few saves rather than only the very first one.
- * Capped at `BACKUP_HISTORY_LIMIT` snapshots — oldest ones are pruned on
- * every write, so this stays a lightweight safety net, not a full undo
- * stack (still a deliberately deferred next step, see CLAUDE.md).
- */
-async function writeRollingBackup(
-  historyDirUri: vscode.Uri,
-  bytes: Uint8Array
-): Promise<void> {
-  const snapshotUri = vscode.Uri.joinPath(
-    historyDirUri,
-    `${timestampForFilename()}.json`
+function readFileName({ fsPath }: Readonly<Uri>): string {
+  return fsPath.split(/[\/\\]/v).at(-1) ?? fsPath
+}
+
+function assertSaved(uri: Readonly<Uri>): undefined {
+  const isUnsaved = workspace.textDocuments.some(
+    (document) => document.isDirty && document.uri.toString() === uri.toString()
   )
-  await vscode.workspace.fs.writeFile(snapshotUri, bytes)
-  const entries = await vscode.workspace.fs.readDirectory(historyDirUri)
-  const rollingNames = entries
-    .filter(
-      ([name, type]): boolean =>
-        type === vscode.FileType.File && !name.startsWith(GENESIS_FILE_PREFIX)
-    )
-    .map(([name]): string => name)
-    .sort()
-  const excess = rollingNames.length - BACKUP_HISTORY_LIMIT
-  for (const name of rollingNames.slice(0, Math.max(excess, 0))) {
-    await vscode.workspace.fs.delete(vscode.Uri.joinPath(historyDirUri, name))
+  if (isUnsaved) {
+    throw new Error(message.error.settingsUnsaved(readFileName(uri)))
   }
 }
 
-async function backUp(
-  settingsUri: vscode.Uri,
-  bytes: Uint8Array
-): Promise<void> {
-  const historyDirUri = getBackupHistoryDirUri(settingsUri)
-  await vscode.workspace.fs.createDirectory(historyDirUri)
-  await ensureGenesisBackup(historyDirUri, bytes)
-  await writeRollingBackup(historyDirUri, bytes)
-}
-
-function getFileName(uri: vscode.Uri): string {
-  return uri.fsPath.split(/[/\\]/).at(-1) ?? uri.fsPath
-}
-
-function assertSaved(uri: vscode.Uri): void {
-  const isDirty = vscode.workspace.textDocuments.some(
-    (document): boolean =>
-      document.isDirty && document.uri.toString() === uri.toString()
-  )
-  if (isDirty) {
-    throw new Error(message.error.settingsUnsaved(getFileName(uri)))
+async function assertNoPalette(): Promise<undefined> {
+  const palette = await findPalette()
+  if (palette !== undefined) {
+    throw new Error(message.error.paletteSource(palette))
   }
 }
 
@@ -111,40 +52,43 @@ function writeText(
   edits: readonly ColorEdit[]
 ): string {
   try {
-    return writeColorEdits({
-      edits,
-      path: [...path, settingsKey],
-      text,
-    })
+    return writeColorEdits({ edits, path: [...path, settingsKey], text })
   } catch (error) {
-    throw new Error(message.error.settingsInvalid(getFileName(uri)), {
+    throw new Error(message.error.settingsInvalid(readFileName(uri)), {
       cause: error,
     })
   }
 }
 
-export async function saveLiveColorData(change: ColorChange): Promise<void> {
+async function saveEdits(
+  target: SettingsTarget,
+  edits: readonly ColorEdit[]
+): Promise<undefined> {
+  const byte = await readFileIfPresent(target.uri)
+  const text = Buffer.from(byte ?? []).toString('utf8')
+  const written = writeText(target, text, edits)
+  if (written === text) {
+    return
+  }
+  if (byte !== undefined) {
+    await writeBackup(target.uri)
+  }
+  await workspace.fs.writeFile(target.uri, Buffer.from(written, 'utf8'))
+}
+
+async function saveLiveColorData(change: ColorChange): Promise<undefined> {
   const target = findSettingsTarget()
   if (target === undefined) {
-    throw new Error('No workspace settings file to save colors into.')
+    throw new Error(message.error.settingsMissing)
   }
   const edits = listColorEdits(change)
   if (edits.length === 0) {
     return
   }
-  const palette = await findPalette()
-  if (palette !== undefined) {
-    throw new Error(message.error.paletteSource(palette))
-  }
+
+  await assertNoPalette()
   assertSaved(target.uri)
-  const bytes = await readFileIfPresent(target.uri)
-  const text = Buffer.from(bytes ?? []).toString('utf8')
-  const written = writeText(target, text, edits)
-  if (written === text) {
-    return
-  }
-  if (bytes !== undefined) {
-    await backUp(target.uri, bytes)
-  }
-  await vscode.workspace.fs.writeFile(target.uri, Buffer.from(written, 'utf8'))
+  await saveEdits(target, edits)
 }
+
+export { loadLiveColorData, saveLiveColorData }

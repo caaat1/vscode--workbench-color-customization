@@ -1,21 +1,9 @@
 {
-  // The one place in this project that genuinely runs in a browser, not
-  // Node (Playwright's page.evaluate() callbacks execute page-side) — see
-  // the root tsconfig.json's own "test/browser" exclude comment for why
-  // this needs its own config rather than just adding "DOM" to the root
-  // config's lib.
-  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM"],
+    "lib": ["DOM", "ES2024", "ESNext.Error", "ESNext.Iterator"],
     "tsBuildInfoFile": "../../out/.tsbuildinfo-browser-tests"
   },
-  // Overrides the root config's own inherited "exclude" outright (an
-  // extended config's exclude/include otherwise still resolves against
-  // *its* directory, not this one) — the root list's own "test/browser"
-  // entry would otherwise exclude this entire directory from itself.
-  // Nothing under test/browser needs any of the general scratch/build
-  // excludes anyway (no node_modules, no -generated/*.ts — the harness's
-  // own generated files are .html, which "**/*.ts" below never matches).
   "exclude": [],
+  "extends": "../../tsconfig.json",
   "include": ["**/*.ts"]
 }

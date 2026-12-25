@@ -1,35 +1,17 @@
-import * as vscode from 'vscode'
+import { env } from 'vscode'
 
-import { parseColorCustomizationsJson } from '../importExport.js'
+import { parseColorCustomizationsJson } from '../importExport.ts'
 
-const JSON_INDENT = 2
+const jsonIndent = 2
 
-/**
- * Unlike `saveLiveColorData`/`saveMockColorData`, this never goes through
- * `getDataSourceMode()` — Export always serializes whatever's currently
- * loaded (mock or live alike) straight to the clipboard, since the point is
- * a portable copy of *this* session's data, not a write to either backend.
- */
-export async function exportColorDataToClipboard(
-  source: unknown
-): Promise<void> {
-  await vscode.env.clipboard.writeText(
-    JSON.stringify(source, undefined, JSON_INDENT)
-  )
+async function exportColorDataToClipboard(source: unknown): Promise<undefined> {
+  await env.clipboard.writeText(JSON.stringify(source, undefined, jsonIndent))
 }
 
-/**
- * Reads and validates the clipboard's contents but does not itself call
- * `saveColorData` — the caller decides what to do with the result, same as
- * `loadLiveColorData`/`loadMockColorData` only ever fetch, never persist.
- * The clipboard must hold the `colorCustomizations` object itself (what
- * `exportColorDataToClipboard` above produces) — see
- * `parseColorCustomizationsJson`'s own doc comment for what happens if a
- * whole `settings.json` is pasted instead.
- */
-export async function importColorDataFromClipboard(): Promise<
-  Record<string, string>
+async function importColorDataFromClipboard(): Promise<
+  Readonly<Record<string, string>>
 > {
-  const text = await vscode.env.clipboard.readText()
-  return parseColorCustomizationsJson(text)
+  return parseColorCustomizationsJson(await env.clipboard.readText())
 }
+
+export { exportColorDataToClipboard, importColorDataFromClipboard }
