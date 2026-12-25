@@ -1,4 +1,7 @@
+import path from 'node:path'
+
 import type { Linter } from 'eslint'
+import { includeIgnoreFile } from 'eslint/config'
 import {
   type Project,
   buildLayerList,
@@ -140,14 +143,13 @@ const taut: Project = buildProject({
 })
 
 const config: Linter.Config[] = [
+  includeIgnoreFile(path.join(import.meta.dirname, '.gitignore')),
   {
     ignores: [
       'mockup/',
-      'out/',
       'stats/general/data/',
       'stats/general/graph/',
       'stats/general/latest.md',
-      'test/.results/',
     ],
   },
   ...taut.config,
