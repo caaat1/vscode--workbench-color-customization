@@ -65,7 +65,6 @@
     "@typescript-eslint/eslint-plugin": "^8.64.0",
     "@typescript-eslint/parser": "^8.64.0",
     "@vscode/vsce": "^3.9.2",
-    "ajv": "^8.20.0",
     "esbuild": "^0.28.1",
     "eslint": "^10.7.0",
     "eslint-import-resolver-typescript": "^4.4.5",
@@ -98,9 +97,6 @@
     ],
     "*.{json,md,yml,yaml}": [
       "prettier --write"
-    ],
-    "color/registry.json": [
-      "node tool/sync-registry-probe.js"
     ],
     "public/style/**/*.css": [
       "stylelint --cache --cache-location .stylelintcache --fix"
@@ -135,10 +131,6 @@
     "package": "node tool/vsix/write/script.ts",
     "package:bump": "npm version patch --no-git-tag-version && npm run package",
     "prepare": "husky",
-    "probe:merge": "node tool/merge-registry-probe.mjs",
-    "probe:sync": "node tool/sync-registry-probe.js",
-    "registry:schema": "node tool/validate-registry-schema.mjs",
-    "registry:verify": "node tool/verify-registry.mjs",
     "stats": "tsx stats/general.ts",
     "test": "npm run test:unit && npm run test:browser",
     "test:browser": "playwright test",
@@ -149,8 +141,8 @@
     "validate:fix": "npm run validate:static:fix && npm run test",
     "validate:lint": "npm run lint:src && npm run lint:public && npm run lint:test && npm run lint:css",
     "validate:lint:fix": "npm run lint:src:fix && npm run lint:public:fix && npm run lint:test:fix && npm run lint:css:fix",
-    "validate:static": "npm run validate:types && npm run validate:lint && npm run format:check && npm run registry:schema",
-    "validate:static:fix": "npm run validate:types && npm run validate:lint:fix && npm run format:write && npm run registry:schema",
+    "validate:static": "npm run validate:types && npm run validate:lint && npm run format:check",
+    "validate:static:fix": "npm run validate:types && npm run validate:lint:fix && npm run format:write",
     "validate:types": "npm run type-check && npm run type-check:browser-tests",
     "vscode:prepublish": "npm run compile:production",
     "watch": "node esbuild.js --watch"

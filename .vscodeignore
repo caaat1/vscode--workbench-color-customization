@@ -16,9 +16,6 @@
 .vscode-test/**
 .vscode/**
 CLAUDE.md
-color/.cspell.config.yml
-color/registry.json
-color/registry/**
 esbuild.js
 eslint.config.mjs
 eslint.config/**

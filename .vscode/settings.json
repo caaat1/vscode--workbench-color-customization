@@ -1,10 +1,4 @@
 {
-  "json.schemas": [
-    {
-      "fileMatch": ["/color/registry.json"],
-      "url": "./color/registry/schema.json"
-    }
-  ],
   "workbench-color-customization.commitMode": "onBlurOrEnter",
   "workbench-color-customization.dataSource": "live",
   "workbench.colorCustomizations": {
