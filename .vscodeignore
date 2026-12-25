@@ -9,6 +9,7 @@
 .gitattributes
 .gitignore
 .husky/**
+.npmrc
 .prettierignore
 .prettierrc
 .stylelintcache
@@ -16,8 +17,8 @@
 .vscode/**
 CLAUDE.md
 color/.cspell.config.yml
-color/registry/probe.code-workspace
-color/registry/probe/**
+color/registry.json
+color/registry/**
 esbuild.js
 eslint.config.mjs
 eslint.config/**

@@ -4,7 +4,6 @@
 // so existing `from './colorData.js'` imports keep working unchanged.
 export * from './colorData/branch.js'
 export * from './colorData/importExport.js'
-export * from './colorData/registry.js'
 export * from './colorData/settings.js'
 export * from './colorData/store.js'
 export * from './colorData/store/clipboard.js'

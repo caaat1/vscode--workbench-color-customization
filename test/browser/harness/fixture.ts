@@ -1,4 +1,9 @@
-import type { ColorRegistry } from '../../../src/colorData/registry.ts'
+import type { Registry } from '@fibber/hwb-workbench/registry'
+
+import {
+  buildRegistry,
+  type EntryFixture,
+} from '../../helpers/buildRegistry.ts'
 
 // A small, purpose-built registry/source pair covering the interesting
 // states real specs exercise — not the full ~900-key real registry (see
@@ -9,8 +14,8 @@ import type { ColorRegistry } from '../../../src/colorData/registry.ts'
 // source recognizes, to exercise the non-standard-entry path.
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('')
 
-export function buildFixtureRegistry(): ColorRegistry {
-  const registry: ColorRegistry = { '(base)': [] }
+export function buildFixtureRegistry(): Registry {
+  const registry: Record<string, EntryFixture[]> = { '(base)': [] }
   for (const letter of ALPHABET) {
     registry['(base)']?.push(
       {
@@ -44,10 +49,10 @@ export function buildFixtureRegistry(): ColorRegistry {
     {
       name: 'errorForeground',
       description: 'Overview ruler error marker color.',
-      needsTransparency: true,
+      requiresTransparency: true,
     },
   ]
-  return registry
+  return buildRegistry(registry)
 }
 
 export function buildFixtureSource(): unknown {

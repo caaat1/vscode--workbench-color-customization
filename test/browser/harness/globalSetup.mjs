@@ -15,5 +15,5 @@ const { writeFixturePage } = await import('./render.ts')
 
 export default async function globalSetup() {
   await writeFixturePage('default')
-  await writeFixturePage('empty', { source: {}, registry: {} })
+  await writeFixturePage('empty', { source: {}, registry: [] })
 }

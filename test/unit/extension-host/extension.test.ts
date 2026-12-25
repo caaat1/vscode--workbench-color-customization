@@ -29,10 +29,6 @@ async function makeContext(): Promise<vscode.ExtensionContext> {
   const root = await mkdtemp(join(tmpdir(), 'wcc-extension-'))
   await mkdir(join(root, 'color', 'customizations'), { recursive: true })
   await writeFile(
-    join(root, 'color', 'registry.json'),
-    JSON.stringify({ '(base)': [{ name: 'foreground' }] })
-  )
-  await writeFile(
     join(root, 'color', 'customizations', 'mock.json'),
     JSON.stringify({})
   )

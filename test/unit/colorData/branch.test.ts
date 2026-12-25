@@ -7,20 +7,20 @@ import {
   withRemovedLeaf,
   withUpdatedLeafColor,
 } from '../../../src/colorData/branch.ts'
-import type { ColorRegistry } from '../../../src/colorData/registry.ts'
+import { buildRegistry } from '../../helpers/buildRegistry.ts'
 
-const REGISTRY: ColorRegistry = {
+const REGISTRY = buildRegistry({
   '(base)': [{ name: 'focusBorder' }],
   editor: [
     { name: 'foreground' },
-    { name: 'background', needsTransparency: true, defaultAlpha: '80' },
+    { name: 'background', requiresTransparency: true, defaultAlpha: '80' },
   ],
   'editor.lineHighlight': [{ name: 'background' }],
-}
+})
 
 await test('getTierContents', async (t): Promise<void> => {
   await t.test('empty source and registry yield nothing', (): void => {
-    const { branches, leaves } = getTierContents({}, {}, [])
+    const { branches, leaves } = getTierContents({}, [], [])
     assert.deepEqual(branches, [])
     assert.deepEqual(leaves, [])
   })
@@ -154,10 +154,10 @@ await test('getTierContents', async (t): Promise<void> => {
   )
 
   await t.test('branches and leaves both sort alphabetically', (): void => {
-    const registry: ColorRegistry = {
+    const registry = buildRegistry({
       zeta: [{ name: 'alpha' }, { name: 'beta' }],
       alpha: [{ name: 'zeta' }],
-    }
+    })
     const { branches } = getTierContents({}, registry, [])
     assert.deepEqual(
       branches.map((branch) => branch.segment),
@@ -173,10 +173,10 @@ await test('getTierContents', async (t): Promise<void> => {
   await t.test(
     'a branch hint is attached only at its own exact path',
     (): void => {
-      const registry: ColorRegistry = {
+      const registry = buildRegistry({
         walkThrough: [{ name: 'embeddedEditorBackground' }],
         other: [{ name: 'walkThrough' }],
-      }
+      })
       const { branches: rootBranches } = getTierContents({}, registry, [])
       const walkThroughBranch = rootBranches.find(
         (branch) => branch.segment === 'walkThrough'
@@ -194,14 +194,14 @@ await test('getTierContents', async (t): Promise<void> => {
   )
 
   await t.test('splits every real hex length splitHex supports', (): void => {
-    const registry: ColorRegistry = {
+    const registry = buildRegistry({
       test: [
         { name: 'withAlpha' },
         { name: 'withoutAlpha' },
         { name: 'shorthandWithAlpha' },
         { name: 'shorthandWithoutAlpha' },
       ],
-    }
+    })
     const { leaves } = getTierContents(
       {
         'test.withAlpha': '#ff0000ff',

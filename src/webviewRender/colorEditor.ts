@@ -1,4 +1,6 @@
-import type { ColorRegistry, CommitMode } from '../colorData.js'
+import type { Registry } from '@fibber/hwb-workbench/registry'
+
+import type { CommitMode } from '../colorData.js'
 import { getTierContents } from '../colorData.js'
 
 import { renderPropertyListHtml } from './branch.js'
@@ -19,7 +21,7 @@ import { renderScrollHtml } from './scroll.js'
  */
 export function renderColorEditorHtml(
   source: unknown,
-  registry: ColorRegistry,
+  registry: Registry,
   leafCount: number,
   commitMode: CommitMode,
   immediateDebounceMs: number,

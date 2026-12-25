@@ -2,10 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { getTierContents } from '../../../src/colorData/branch.ts'
-import type { ColorRegistry } from '../../../src/colorData/registry.ts'
 import { renderPropertyListHtml } from '../../../src/webviewRender/branch.ts'
+import {
+  buildRegistry,
+  type RegistryFixture,
+} from '../../helpers/buildRegistry.ts'
 
-function render(source: unknown, registry: ColorRegistry): string {
+function render(source: unknown, fixture: RegistryFixture): string {
+  const registry = buildRegistry(fixture)
   const { branches, leaves } = getTierContents(source, registry, [])
   return renderPropertyListHtml(source, registry, branches, leaves)
 }

@@ -1,6 +1,8 @@
 import * as vscode from 'vscode'
 
-import type { ColorRegistry } from './colorData.js'
+import type { Registry } from '@fibber/hwb-workbench/registry'
+import { registry, registryMeta } from '@fibber/hwb-workbench/registry'
+
 import {
   DEFAULT_COLOR_VALUE,
   DEFAULT_VALUE_PATTERN,
@@ -11,8 +13,6 @@ import {
   getImmediateDebounceMs,
   importColorDataFromClipboard,
   loadColorData,
-  loadColorRegistry,
-  loadColorRegistryMeta,
   saveColorData,
   withRemovedLeaf,
   withUpdatedLeafColor,
@@ -43,7 +43,6 @@ const STYLE_FILE_NAMES = [
 
 let colorBranchesPanel: vscode.WebviewPanel | undefined
 let currentColorSource: unknown
-let currentColorRegistry: ColorRegistry = {}
 
 function getUserOnlyWarning(): string | undefined {
   if (
@@ -55,20 +54,15 @@ function getUserOnlyWarning(): string | undefined {
   return undefined
 }
 
-function countLeaves(registry: ColorRegistry): number {
-  return Object.values(registry).reduce(
-    (total, leaves): number => total + leaves.length,
-    0
-  )
+function countLeaves(list: Registry): number {
+  return list.reduce((total, [, leaves]): number => total + leaves.length, 0)
 }
 
 // packageJSON is typed `any` by @types/vscode (it's just whatever
 // package.json happens to contain) — read each field defensively rather
 // than trusting it, and fall back to the one value guaranteed correct
 // regardless (this extension's own hardcoded name).
-async function getAboutMessage(
-  context: vscode.ExtensionContext
-): Promise<string> {
+function getAboutMessage(context: vscode.ExtensionContext): string {
   const packageJSON: unknown = context.extension.packageJSON
   const record =
     typeof packageJSON === 'object' && packageJSON !== null
@@ -82,11 +76,7 @@ async function getAboutMessage(
     typeof record['version'] === 'string' ? record['version'] : '?'
   const description =
     typeof record['description'] === 'string' ? record['description'] : ''
-  const { lastVerified } = await loadColorRegistryMeta(context)
-  const verifiedLine =
-    lastVerified === undefined
-      ? ''
-      : `\nColor registry last verified: ${lastVerified}`
+  const verifiedLine = `\nColor registry last verified: ${registryMeta.lastVerified}`
   return `${name} v${version}${description === '' ? '' : ` — ${description}`}${verifiedLine}`
 }
 
@@ -175,8 +165,8 @@ function renderColorEditor(context: vscode.ExtensionContext): void {
   )
   webview.html = renderColorEditorHtml(
     currentColorSource,
-    currentColorRegistry,
-    countLeaves(currentColorRegistry),
+    registry,
+    countLeaves(registry),
     getCommitMode(),
     getImmediateDebounceMs(),
     logoSrc,
@@ -230,7 +220,7 @@ async function handleWebviewMessage(
       return
     }
     case 'aboutRequested': {
-      await vscode.window.showInformationMessage(await getAboutMessage(context))
+      await vscode.window.showInformationMessage(getAboutMessage(context))
       return
     }
     case 'exportRequested': {
@@ -293,7 +283,6 @@ export async function editWorkbenchColorCustomizations(
 ): Promise<void> {
   try {
     currentColorSource = await loadColorData(context)
-    currentColorRegistry = await loadColorRegistry(context)
     const panelTitle = `workbench.colorCustomizations (${getDataSourceMode()})`
 
     if (colorBranchesPanel !== undefined) {

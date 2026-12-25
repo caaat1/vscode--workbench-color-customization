@@ -1,4 +1,6 @@
-import type { ColorRegistry, LeafColor, TierBranch } from '../colorData.js'
+import type { Registry } from '@fibber/hwb-workbench/registry'
+
+import type { LeafColor, TierBranch } from '../colorData.js'
 import { getTierContents } from '../colorData.js'
 
 import { NON_STANDARD_HINT, renderLeafRow } from './leaf.js'
@@ -74,7 +76,7 @@ function buildBranchPreviewsByLetter(
  */
 function renderNodeList(
   source: unknown,
-  registry: ColorRegistry,
+  registry: Registry,
   path: string[]
 ): string {
   const { branches, leaves } = getTierContents(source, registry, path)
@@ -90,7 +92,7 @@ function renderNodeList(
  */
 function renderBranchNode(
   source: unknown,
-  registry: ColorRegistry,
+  registry: Registry,
   path: string[],
   { segment, isSet, hasNonStandard, hint }: TierBranch
 ): string {
@@ -131,7 +133,7 @@ ${childHtml}
  */
 function toEntries(
   source: unknown,
-  registry: ColorRegistry,
+  registry: Registry,
   path: string[],
   branches: TierBranch[],
   leaves: LeafColor[]
@@ -179,7 +181,7 @@ function groupByFirstLetter(
  */
 export function renderPropertyListHtml(
   source: unknown,
-  registry: ColorRegistry,
+  registry: Registry,
   branches: TierBranch[],
   leaves: LeafColor[]
 ): string {

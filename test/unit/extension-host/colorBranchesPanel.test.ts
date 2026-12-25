@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import type * as vscode from 'vscode'
 
+import { registryMeta } from '@fibber/hwb-workbench/registry'
+
 import { editWorkbenchColorCustomizations } from '../../../src/colorBranchesPanel.ts'
 import {
   env,
@@ -16,18 +18,6 @@ import {
   seedConfig,
   Uri,
 } from '../../fakes/vscode.ts'
-
-// Small, purpose-built — not the real ~900-key registry (matches
-// test/browser/harness/fixture.ts's own philosophy) — one already-set leaf
-// to edit/remove (statusBar.background), one registry-known-but-unset leaf
-// (statusBar.foreground), and one base-branch leaf.
-const REGISTRY_FIXTURE = {
-  '(base)': [{ name: 'foreground', description: 'The foreground.' }],
-  statusBar: [
-    { name: 'background', description: 'Status bar background.' },
-    { name: 'foreground', description: 'Status bar foreground.' },
-  ],
-}
 
 const MOCK_FIXTURE = {
   foreground: '#e0e0e0ff',
@@ -46,8 +36,7 @@ const CREATE_WEBVIEW_PANEL_CALL_COUNT_AFTER_DISPOSE_AND_REOPEN = 2
 const JSON_INDENT = 2
 
 interface MakeContextOptions {
-  seedRegistry?: boolean
-  meta?: unknown
+  seedMock?: boolean
   packageJSON?: Record<string, unknown>
 }
 
@@ -55,8 +44,7 @@ async function makeContext(
   options: MakeContextOptions = {}
 ): Promise<vscode.ExtensionContext> {
   const {
-    seedRegistry = true,
-    meta,
+    seedMock = true,
     packageJSON = {
       name: 'workbench-color-customization',
       version: '0.0.1',
@@ -65,21 +53,10 @@ async function makeContext(
   } = options
   const root = await mkdtemp(join(tmpdir(), 'wcc-panel-'))
   await mkdir(join(root, 'color', 'customizations'), { recursive: true })
-  await mkdir(join(root, 'color', 'registry'), { recursive: true })
-  if (seedRegistry) {
+  if (seedMock) {
     await writeFile(
-      join(root, 'color', 'registry.json'),
-      JSON.stringify(REGISTRY_FIXTURE)
-    )
-  }
-  await writeFile(
-    join(root, 'color', 'customizations', 'mock.json'),
-    JSON.stringify(MOCK_FIXTURE)
-  )
-  if (meta !== undefined) {
-    await writeFile(
-      join(root, 'color', 'registry', 'meta.json'),
-      JSON.stringify(meta)
+      join(root, 'color', 'customizations', 'mock.json'),
+      JSON.stringify(MOCK_FIXTURE)
     )
   }
   return {
@@ -122,7 +99,7 @@ await test('colorBranchesPanel', async (t): Promise<void> => {
   })
 
   await t.test('load failure shows an error and creates no panel', async () => {
-    const context = await makeContext({ seedRegistry: false })
+    const context = await makeContext({ seedMock: false })
     await editWorkbenchColorCustomizations(context)
     assert.equal(getCreateWebviewPanelCallCount(), 0)
     const errors = getErrorMessages()
@@ -340,23 +317,7 @@ await test('colorBranchesPanel', async (t): Promise<void> => {
   })
 
   await t.test(
-    'aboutRequested: includes the last-verified line when meta.json exists',
-    async () => {
-      const context = await makeContext({
-        meta: { lastVerified: '2026-01-01' },
-      })
-      await editWorkbenchColorCustomizations(context)
-      const panel = getLastWebviewPanel()
-      assert.ok(panel !== undefined)
-      await panel.webview.receiveMessage({ command: 'aboutRequested' })
-      assert.deepEqual(getInformationMessages(), [
-        'workbench-color-customization v0.0.1 — Test description\nColor registry last verified: 2026-01-01',
-      ])
-    }
-  )
-
-  await t.test(
-    'aboutRequested: omits the last-verified line when meta.json is absent',
+    'aboutRequested: says when the registry was last verified',
     async () => {
       const context = await makeContext()
       await editWorkbenchColorCustomizations(context)
@@ -364,7 +325,7 @@ await test('colorBranchesPanel', async (t): Promise<void> => {
       assert.ok(panel !== undefined)
       await panel.webview.receiveMessage({ command: 'aboutRequested' })
       assert.deepEqual(getInformationMessages(), [
-        'workbench-color-customization v0.0.1 — Test description',
+        `workbench-color-customization v0.0.1 — Test description\nColor registry last verified: ${registryMeta.lastVerified}`,
       ])
     }
   )
@@ -378,7 +339,7 @@ await test('colorBranchesPanel', async (t): Promise<void> => {
       assert.ok(panel !== undefined)
       await panel.webview.receiveMessage({ command: 'aboutRequested' })
       assert.deepEqual(getInformationMessages(), [
-        'workbench-color-customization v?',
+        `workbench-color-customization v?\nColor registry last verified: ${registryMeta.lastVerified}`,
       ])
     }
   )

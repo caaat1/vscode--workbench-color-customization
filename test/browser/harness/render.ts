@@ -2,7 +2,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import type { ColorRegistry } from '../../../src/colorData/registry.ts'
+import type { Registry } from '@fibber/hwb-workbench/registry'
+
 import type { CommitMode } from '../../../src/colorData/settings.ts'
 import { renderColorEditorHtml } from '../../../src/webviewRender.ts'
 
@@ -43,16 +44,16 @@ function publicFileUrl(relativePath: string): string {
   return pathToFileURL(join(REPO_ROOT, 'public', relativePath)).href
 }
 
-function countLeaves(registry: ColorRegistry): number {
-  return Object.values(registry).reduce(
-    (total, leaves): number => total + leaves.length,
+function countLeaves(registry: Registry): number {
+  return registry.reduce(
+    (total, [, leaves]): number => total + leaves.length,
     0
   )
 }
 
 export interface FixturePageOptions {
   source?: unknown
-  registry?: ColorRegistry
+  registry?: Registry
   commitMode?: CommitMode
   immediateDebounceMs?: number
   warningMessage?: string

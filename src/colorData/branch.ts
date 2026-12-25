@@ -1,6 +1,8 @@
+import type { Registry, RegistryEntry } from '@fibber/hwb-workbench/registry'
+import { writeRegistryId } from '@fibber/hwb-workbench/registry'
+
 import { BRANCH_HINT } from './branchHint.js'
 import { splitHex } from './hex.js'
-import type { ColorRegistry, LeafMeta } from './registry.js'
 
 export interface LeafColor {
   key: string
@@ -48,25 +50,15 @@ export interface TierContents {
   leaves: LeafColor[]
 }
 
-// A handful of VS Code's own color IDs have no branch at all (contrastBorder,
-// focusBorder, foreground, ...) — the registry file groups these under this
-// reserved key rather than each getting its own one-leaf top-level branch.
-// It's purely a detail of how color/registry.json is laid out on disk:
-// at runtime it's just the special case of the general rule below (a key
-// with zero dots terminates immediately, so it's a leaf right at path []),
-// so nothing outside this file needs to know the sentinel exists.
-const BASE_BRANCH = '(base)'
-
-function registryFullKeys(registry: ColorRegistry): Map<string, LeafMeta> {
-  const map = new Map<string, LeafMeta>()
-  for (const [branch, leaves] of Object.entries(registry)) {
-    for (const leaf of leaves) {
-      const fullKey =
-        branch === BASE_BRANCH ? leaf.name : `${branch}.${leaf.name}`
-      map.set(fullKey, leaf)
-    }
-  }
-  return map
+function registryFullKeys(registry: Registry): Map<string, RegistryEntry> {
+  return new Map(
+    registry.flatMap(([group, entries]): [string, RegistryEntry][] =>
+      entries.map((entry): [string, RegistryEntry] => [
+        writeRegistryId({ group, name: entry.name }),
+        entry,
+      ])
+    )
+  )
 }
 
 function sourceFullKeys(source: unknown): Map<string, string> {
@@ -102,7 +94,7 @@ function sourceFullKeys(source: unknown): Map<string, string> {
  */
 export function getTierContents(
   source: unknown,
-  registry: ColorRegistry,
+  registry: Registry,
   path: string[]
 ): TierContents {
   const prefix = path.length === 0 ? '' : `${path.join('.')}.`
@@ -154,7 +146,7 @@ export function getTierContents(
     const key = fullKey.slice(prefix.length)
     const hex = values.get(fullKey)
     const leafMeta = meta.get(fullKey)
-    const needsTransparency = leafMeta?.needsTransparency ?? false
+    const needsTransparency = leafMeta?.requiresTransparency ?? false
     const isNonStandard = leafMeta === undefined
     // exactOptionalPropertyTypes forbids assigning `undefined` to an
     // optional field directly — spread each in only when it's really there.
