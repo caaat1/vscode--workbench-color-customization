@@ -1,201 +1,103 @@
-import type { Node, ParseError } from 'jsonc-parser'
-import { createScanner, findNodeAtLocation, parseTree } from 'jsonc-parser'
+import { message } from '../message.ts'
+import type { UnknownRecord } from '../record.ts'
 
-import type { ColorEdit } from './change.js'
-import { readLayout, type TextLayout } from './settingsText/layout.js'
+import type { ColorEdit } from './change.ts'
+import type { SettingsNode } from './settingsText/node.ts'
+import { readNodeEnd } from './settingsText/node/end/read.ts'
+import { parseSettingsNode } from './settingsText/node/parse.ts'
+import { findPropertyNode } from './settingsText/node/property/find.ts'
+import { addProperty } from './settingsText/property/add.ts'
+import { removeProperty } from './settingsText/property/remove.ts'
+import { spliceText } from './settingsText/splice.ts'
 
-const COLON = ':'
-const COMMA = ','
-const LINE_BREAK = /\r?\n/
+type SettingsTextOptions = Readonly<{
+  edits: readonly ColorEdit[]
+  path: readonly string[]
+  text: string
+}>
 
-export interface SettingsTextOptions {
-  readonly edits: readonly ColorEdit[]
-  readonly path: readonly string[]
-  readonly text: string
-}
+type SettingsValue = Readonly<{
+  key: string
+  path: readonly string[]
+  value: unknown
+}>
 
-interface PropertyAddition {
-  readonly key: string
-  readonly parent: Node
-  readonly text: string
-  readonly value: unknown
-}
+type FoundParent = Readonly<{
+  missing: readonly string[]
+  node: SettingsNode
+}>
 
-function endOf(node: Node): number {
-  return node.offset + node.length
-}
-
-function splice(
-  text: string,
-  start: number,
-  end: number,
-  inserted: string
-): string {
-  return `${text.slice(0, start)}${inserted}${text.slice(end)}`
-}
-
-function parseSettings(text: string): Node {
-  const errors: ParseError[] = []
-  const root = parseTree(text, errors, { allowTrailingComma: true })
-  if (root?.type !== 'object' || errors.length > 0) {
-    throw new SyntaxError('The settings are not a valid JSON object.')
+function findParent(text: string, path: readonly string[]): FoundParent {
+  let node = parseSettingsNode(text)
+  for (const [index, key] of path.entries()) {
+    const child = findPropertyNode(node, key)?.children?.at(1)
+    if (child === undefined) {
+      return { missing: path.slice(index), node }
+    }
+    if (child.type !== 'object') {
+      const parentPath = path.slice(0, index + 1).join(' > ')
+      throw new TypeError(message.error.settingsPathNoObject(parentPath))
+    }
+    node = child
   }
-  return root
+  return { missing: [], node }
 }
 
-function findMark(
-  text: string,
-  offset: number,
-  mark: string
-): number | undefined {
-  const scanner = createScanner(text, true)
-  scanner.setPosition(offset)
-  scanner.scan()
-  const found = scanner.getTokenOffset()
-  return text.startsWith(mark, found) ? found : undefined
+function nestValue(
+  path: readonly string[],
+  { key, value }: SettingsValue
+): UnknownRecord {
+  let nested: UnknownRecord = { [key]: value }
+  for (const segment of path.toReversed()) {
+    nested = { [segment]: nested }
+  }
+  return nested
 }
 
-function findComma(text: string, offset: number): number | undefined {
-  return findMark(text, offset, COMMA)
-}
-
-function indentAt(text: string, offset: number): string {
-  const lineStart = text.lastIndexOf('\n', offset - 1) + 1
-  return /^[\t ]*/.exec(text.slice(lineStart, offset))?.[0] ?? ''
-}
-
-function writeProperty(
-  { key, value }: { key: string; value: unknown },
-  indent: string,
-  { eol, unit }: TextLayout
-): string {
-  const json = JSON.stringify(value, undefined, unit)
-  return `${JSON.stringify(key)}: ${json.split('\n').join(`${eol}${indent}`)}`
-}
-
-function addToEmpty(addition: PropertyAddition, layout: TextLayout): string {
-  const { parent, text } = addition
-  const outer = indentAt(text, parent.offset)
-  const indent = `${outer}${layout.unit}`
-  const property = writeProperty(addition, indent, layout)
-  const close = endOf(parent) - 1
-  const inner = text.slice(parent.offset + 1, close).trimEnd()
-  return splice(
+function setValue(text: string, target: SettingsValue): string {
+  const { missing, node } = findParent(text, target.path)
+  const [first, ...rest] = missing
+  if (first !== undefined) {
+    return addProperty({
+      key: first,
+      parent: node,
+      text,
+      value: nestValue(rest, target),
+    })
+  }
+  const { key, value } = target
+  const old = findPropertyNode(node, key)?.children?.at(1)
+  if (old === undefined) {
+    return addProperty({ key, parent: node, text, value })
+  }
+  return spliceText(
     text,
-    parent.offset + 1 + inner.length,
-    close,
-    `${layout.eol}${indent}${property}${layout.eol}${outer}`
+    { end: readNodeEnd(old), start: old.offset },
+    JSON.stringify(value)
   )
 }
 
-function addAfterLast(
-  addition: PropertyAddition,
-  last: Node,
-  layout: TextLayout
-): string {
-  const { parent, text } = addition
-  const indent = indentAt(text, last.offset)
-  const property = writeProperty(addition, indent, layout)
-  const comma = findComma(text, endOf(last))
-  const after = comma === undefined ? endOf(last) : comma + 1
-  const lineBreak = LINE_BREAK.exec(text.slice(after))
-  const lineEnd = after + (lineBreak?.index ?? text.length)
-  if (lineEnd >= endOf(parent)) {
-    return splice(text, endOf(last), endOf(last), `, ${property}`)
-  }
-  const beside = text.slice(after, lineEnd)
-  const opensBlock = beside.lastIndexOf('/*') > beside.lastIndexOf('*/')
-  const position = opensBlock && !beside.includes('//') ? after : lineEnd
-  const trailing = comma === undefined ? '' : COMMA
-  const added = splice(
-    text,
-    position,
-    position,
-    `${layout.eol}${indent}${property}${trailing}`
-  )
-  return comma === undefined ? splice(added, after, after, COMMA) : added
-}
-
-function addProperty(addition: PropertyAddition): string {
-  const layout = readLayout(addition.text)
-  const last = addition.parent.children?.at(-1)
-  return last === undefined
-    ? addToEmpty(addition, layout)
-    : addAfterLast(addition, last, layout)
-}
-
-function removeLine(text: string, offset: number): string {
-  const lineStart = text.lastIndexOf('\n', offset - 1) + 1
-  const lineBreak = LINE_BREAK.exec(text.slice(offset))
-  if (lineBreak === null) {
-    return text
-  }
-  const lineEnd = offset + lineBreak.index
-  return text.slice(lineStart, lineEnd).trim() === ''
-    ? splice(text, lineStart, lineEnd + lineBreak[0].length, '')
-    : `${text.slice(0, offset)}${text.slice(offset).trimStart()}`
-}
-
-function readInnerComment(text: string, property: Node): string {
-  const [key, value] = property.children ?? []
-  if (key === undefined || value === undefined) {
-    return ''
-  }
-  const colon = findMark(text, endOf(key), COLON) ?? endOf(key)
-  const beforeColon = text.slice(endOf(key), colon)
-  const afterColon = text.slice(colon + COLON.length, value.offset)
-  return `${beforeColon}${afterColon}`.trimStart()
-}
-
-function removeProperty(text: string, property: Node): string {
-  const siblings = property.parent?.children ?? []
-  const previous = siblings[siblings.indexOf(property) - 1]
-  const own = findComma(text, endOf(property))
-  const before =
-    own === undefined && previous !== undefined
-      ? findComma(text, endOf(previous))
-      : undefined
-  const withoutOwn = own === undefined ? text : splice(text, own, own + 1, '')
-  const removed = splice(
-    withoutOwn,
-    property.offset,
-    endOf(property),
-    readInnerComment(text, property)
-  )
-  const cleaned = removeLine(removed, property.offset)
-  return before === undefined
-    ? cleaned
-    : splice(cleaned, before, before + 1, '')
-}
-
-function nest(path: readonly string[], value: unknown): unknown {
-  const [segment, ...rest] = path
-  return segment === undefined ? value : { [segment]: nest(rest, value) }
-}
-
-function setValue(
+function removeValue(
   text: string,
   path: readonly string[],
-  value: unknown
+  key: string
 ): string {
-  let parent = parseSettings(text)
-  for (const [index, key] of path.entries()) {
-    if (parent.type !== 'object') {
-      throw new TypeError(`${path.slice(0, index).join(' > ')} is no object.`)
-    }
-    const child = findNodeAtLocation(parent, [key])
-    if (child === undefined) {
-      const nested = nest(path.slice(index + 1), value)
-      return addProperty({ key, parent, text, value: nested })
-    }
-    parent = child
+  let node: SettingsNode | undefined = parseSettingsNode(text)
+  for (const segment of path) {
+    node = findPropertyNode(node, segment)?.children?.at(1)
   }
-  return splice(text, parent.offset, endOf(parent), JSON.stringify(value))
+  const property = findPropertyNode(node, key)
+  if (property === undefined) {
+    return text
+  }
+  return removeProperty(text, property)
 }
 
-function removeValue(text: string, path: readonly string[]): string {
-  const node = findNodeAtLocation(parseSettings(text), [...path])
-  return node?.parent === undefined ? text : removeProperty(text, node.parent)
+function fillEmpty(text: string): string {
+  if (text.trim() === '') {
+    return '{}\n'
+  }
+  return text
 }
 
 export function writeColorEdits({
@@ -203,13 +105,13 @@ export function writeColorEdits({
   path,
   text,
 }: SettingsTextOptions): string {
-  let written = text.trim() === '' ? '{}\n' : text
+  let written = fillEmpty(text)
   for (const { key, value } of edits) {
-    const target = [...path, key]
-    written =
-      value === undefined
-        ? removeValue(written, target)
-        : setValue(written, target, value)
+    if (value === undefined) {
+      written = removeValue(written, path, key)
+    } else {
+      written = setValue(written, { key, path, value })
+    }
   }
   return written
 }

@@ -1,31 +1,9 @@
-/** Leaves list: name, swatch, hex input, hints */
-/**
- * Not .entry-name.branch[cursor: inherit] — cursor is an inherited
- * property, and a branch name span's ancestor <summary> already carries
- * .clickable's cursor: pointer, so it inherits that for free with no
- * rule of its own needed. Only the leaf case needs an explicit rule,
- * since nothing upstream of a leaf name already sets cursor: help.
- * [title] keeps it scoped to leaves that actually have a description —
- * a description-less name shouldn't imply a tooltip that isn't there.
- */
 .entry-name.leaf[title] {
   cursor: help;
 }
 .entry.leaf {
   padding-left: var(--padding-left--base);
 }
-/**
- * A pale, whole-row tint for a leaf that matched search only through its
- * description (search.js's filterEntry: pathNameMatched false) — the
- * <mark> a "by name" match gets (page.css's .search-match) has nothing to
- * wrap here, since a description is never rendered as visible text (see
- * leaf.ts's descriptionAttr) — this row-level tint is the only visible
- * sign such a row survived the filter at all. Reuses the exact same
- * list.filterMatchBackground token .search-match itself keys off, not a
- * new color, but heavily diluted via color-mix() — this covers the
- * *entire* row rather than one matched substring, so the same alpha
- * .search-match uses would read as a much stronger fill than intended.
- */
 .entry.leaf.search-description-match {
   background-color: color-mix(
     in oklch,
@@ -38,25 +16,11 @@
   color: var(--warning-color);
   margin-right: var(--hint-deprecation-gap-right);
 }
-/**
- * The hash hint's own gap to its right, toward the input field — separate
- * from page.css's .hint margin-left, which handles the gap on the other
- * side (toward whatever precedes it). This one is the gap actually still
- * undecided, so changing --hint-hash-gap-right to 0 here is the whole
- * experiment, rather than editing the render code to compare both looks.
- */
 .hint.hash {
   --hint-hash-gap-right: 0;
   color: var(--muted-foreground);
   margin-right: var(--hint-hash-gap-right);
 }
-/**
- * Toggled by representation.js whenever the active representation isn't
- * hex — "a leading # is optional" (this hint's own wording, leaf.ts) is
- * specifically about hex syntax and doesn't mean anything for rgb()/
- * hsl(), which have their own placeholder text doing the explaining
- * instead (see REPRESENTATION_PLACEHOLDERS) rather than a tooltip.
- */
 .hint.hash.hidden {
   display: none;
 }
@@ -73,15 +37,6 @@
   border-radius: var(--border-radius);
   border-style: solid;
   border-width: var(--border-width);
-  /**
-   * textPreformat-foreground, not input-foreground — the same VS Code
-   * token .tier-caption.setting (page.css) already uses to set a
-   * literal/code value's own text subtly apart from surrounding prose;
-   * a hex value is exactly that same kind of literal, and this field's
-   * own monospace font-family below already treats it as code-like.
-   * input-foreground stays as the fallback for any theme that leaves
-   * textPreformat-foreground undefined.
-   */
   color: var(--vscode-textPreformat-foreground, var(--vscode-input-foreground));
   font-family: var(--vscode-editor-font-family, monospace);
   padding-bottom: var(--rgb-input-padding-vertical);
@@ -89,41 +44,17 @@
   padding-right: var(--rgb-input-padding-horizontal);
   padding-top: var(--rgb-input-padding-vertical);
   text-transform: lowercase;
-  /**
-   * Animates rather than snapping — representation.js sets
-   * body[data-representation] the instant #representation-select changes,
-   * and every field switches width in that same tick; without this, that
-   * would read as the exact kind of layout jolt this project spent a long
-   * stretch chasing out of the letter-jump buttons. width is set per
-   * body[data-representation] below, not here.
-   */
   transition-duration: 0.15s;
   transition-property: width;
   transition-timing-function: ease-out;
 }
-/**
- * ch, not em — this field's own font-family above already leans
- * monospace, so ch (the width of one "0" character in it) sizes against
- * the same real unit the content is measured in, rather than an em-based
- * guess. Each width fits its own representation's worst case exactly
- * (script/services/representation.js's formatRgbColor/formatHslColor),
- * with a little breathing room — not one width shared across all three
- * the way this project used to do it on purpose, specifically to avoid
- * the jolt a per-representation width reintroduces; the transition above
- * is what actually closes that gap now instead. "default" (7 characters,
- * shown verbatim regardless of representation — see
- * isRepresentationDefaultValue) fits every one of these comfortably.
- */
 body[data-representation='hex'] .rgb-input {
-  /** "rrggbbaa" itself, 8 characters — the longest a hex field ever holds. */
   width: 10ch;
 }
 body[data-representation='rgb'] .rgb-input {
-  /** "rgba(255, 255, 255, 0.996)" — 26 characters, the longest rgb()/rgba() actually produces. */
   width: 27ch;
 }
 body[data-representation='hsl'] .rgb-input {
-  /** "hsla(360, 100%, 100%, 0.996)" — 28 characters, the longest of all three. */
   width: 29ch;
 }
 .rgb-input.invalid {
@@ -139,12 +70,6 @@ body[data-representation='hsl'] .rgb-input {
 .rgb-input::placeholder {
   color: var(--vscode-input-placeholderForeground, var(--muted-foreground));
 }
-/**
- * Commits immediately on click (see leaf.js) — same as a slider release,
- * not the debounced/blur-gated commit typing goes through — so it's styled
- * like a real action button (secondary-background, hover/focus fill)
- * rather than blending in with the plain text input beside it.
- */
 .default-button {
   --default-button-padding-horizontal: 0.3em;
   --default-button-padding-vertical: 0.1em;
@@ -174,14 +99,6 @@ body[data-representation='hsl'] .rgb-input {
   );
   outline-style: none;
 }
-/**
- * Deliberately quieter than .default-button — no border/background at
- * rest, just muted text — so a destructive, occasional action doesn't
- * compete for attention with the controls actually used while typing. It's
- * still a real <button> with its own hover/focus feedback (a warning tint,
- * not just the default-button's neutral fill), not a hint pretending to be
- * inert — see leaf.js's commit for what clicking it actually does.
- */
 .remove-button {
   background-color: oklch(0% 0 0deg / 0);
   border-style: none;
@@ -197,13 +114,6 @@ body[data-representation='hsl'] .rgb-input {
   outline-style: none;
 }
 .swatch {
-  /**
-   * A single theme-colored border can vanish against a same-luminance fill
-   * (a black swatch on a dark theme's near-black editor background is the
-   * worst case) — stacking a light ring just inside a dark ring means at
-   * least one of the two always contrasts against whatever's behind it,
-   * regardless of fill color or theme.
-   */
   border-color: var(--widget-border);
   border-radius: var(--border-radius);
   border-style: solid;
@@ -217,28 +127,7 @@ body[data-representation='hsl'] .rgb-input {
   vertical-align: middle;
   width: var(--swatch-size);
 }
-/**
- * The only state with a real, known color (see leaf.ts's swatchStyle) —
- * layered over a checkerboard so alpha is always told truthfully: opaque
- * fully covers it (looks identical to a plain fill), fully transparent
- * shows pure checkerboard (reads as "a real color is set, it's just
- * see-through" rather than looking blank like .unset/.default below),
- * partial alpha blends. The checkerboard tones are fixed neutrals, not
- * theme-derived — same reasoning as most color pickers' own checkerboards:
- * it's a convention-driven surface, not part of the app's own palette, so
- * it stays recognizable regardless of theme. --swatch-color is painted via
- * a solid-to-solid gradient, not background-color directly — the only way
- * to stack a color *above* the checkerboard image layers, since
- * background-color is always the bottommost layer no matter where it's
- * declared.
- */
 .entry:not(.unset, .default) .swatch {
-  /**
-   * Tied to --swatch-size itself, not a fixed px value — two tiles across
-   * (a plain 2x2 block) reads clearly regardless of swatch size; a small
-   * fixed size here produced enough repetitions to visually blur into a
-   * flat gray instead of reading as a checkerboard at all.
-   */
   --checkerboard-size: calc(var(--swatch-size) / 2);
   background-color: oklch(85% 0 0deg / 1);
   background-image:
@@ -268,19 +157,7 @@ body[data-representation='hsl'] .rgb-input {
     var(--checkerboard-size) var(--checkerboard-size),
     var(--checkerboard-size) var(--checkerboard-size);
 }
-/**
- * A single hard-edged diagonal line (via a gradient hard-stop, not an
- * image) — the common "nothing here" convention, distinct from .default's
- * own glyph below so the two empty-of-color states don't read as the same
- * thing.
- */
 .entry.unset .swatch {
-  /**
-   * Half the line's own total width — a fractional multiple of
-   * --base-unit rather than a second, unrelated px value, same "one base
-   * unit, everything else an explicit multiple of it" convention the
-   * swatch/border/border-radius constants already follow.
-   */
   --unset-line-half-width: calc(var(--base-unit) * 0.5);
   background-image: linear-gradient(
     to bottom right,
@@ -290,11 +167,6 @@ body[data-representation='hsl'] .rgb-input {
     transparent calc(50% + var(--unset-line-half-width))
   );
 }
-/**
- * Echoes the default-button's own glyph (see leaf.ts) — same symbol inside
- * the swatch as on the control that produces this state, rather than
- * inventing a second, unrelated one.
- */
 .entry.default .swatch {
   align-items: center;
   color: var(--muted-foreground);
@@ -306,7 +178,6 @@ body[data-representation='hsl'] .rgb-input {
   font-size: calc(var(--swatch-size) * 0.7);
   line-height: 1;
 }
-/* Leaves list: R/G/B/A sliders */
 .slider {
   width: 4em;
 }
@@ -331,39 +202,9 @@ body[data-representation='hsl'] .rgb-input {
 .slider.a {
   accent-color: var(--muted-foreground);
 }
-/**
- * Overrides all four channels' own accent-color uniformly (higher
- * specificity than .slider.r/g/b/a — three classes vs. two — so this wins
- * regardless of source order) — a shared, distinct hue rather than each
- * channel's usual color, so a default-value leaf's sliders read as
- * noticeably different while scanning the list, not just individually
- * muted. Any drag away from "default" re-renders through the real-color
- * branch instead, reverting to the normal per-channel colors.
- *
- * Violet (300deg), not green (tried first at ~145deg, same L/C) — violet is
- * the "this value is a reference/alias, not a literal" convention some
- * design-tooling ecosystems use (Figma variables, Style Dictionary-derived
- * systems), which fits "default" conceptually (it defers to whatever the
- * active theme resolves, rather than storing a literal color) — precise if
- * the viewer already knows that specific convention, arbitrary-looking
- * otherwise. Green read clearly too and doesn't assume that knowledge, but
- * once both were compared side by side violet was preferred outright —
- * chosen on that basis, not because green had a problem. Revisit if this
- * ever becomes a real user-facing choice (matching the settings.ts pattern
- * commitMode/dataSource already use) rather than a fixed style call.
- */
 .entry.default .slider {
   accent-color: oklch(48.3% 0.117 300deg / 1);
 }
-/**
- * accent-color above themes the thumb and the track together as one native
- * unit — dimming just the track (the passive groove, not the thing you'd
- * actually grab) needs its own pseudo-element instead. Chromium-only
- * naming (::-webkit-slider-runnable-track) is fine here — VS Code's webview
- * is always Chromium/Electron, never Firefox, so there's no ::-moz-range-
- * track case to also cover. Same 0.5 opacity .entry.unset already uses for
- * "de-emphasized," reused rather than picking a new number.
- */
 .entry.default .slider::-webkit-slider-runnable-track {
   opacity: 0.5;
 }
@@ -386,7 +227,7 @@ body[data-representation='hsl'] .rgb-input {
 li:focus-within > .sliders {
   display: inline-flex;
 }
-/* Animations */
+
 @keyframes rgb-input-shake {
   10%,
   90% {

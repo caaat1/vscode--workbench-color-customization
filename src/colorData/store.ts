@@ -1,36 +1,36 @@
-import type * as vscode from 'vscode'
+import type { ExtensionHost } from '../extension/host.ts'
 
-import type { ColorChange } from './change.js'
-import { getDataSourceMode } from './settings.js'
-import { loadLiveColorData, saveLiveColorData } from './store/live.js'
-import { loadMockColorData, saveMockColorData } from './store/mock.js'
-import { findPalette } from './store/target.js'
+import type { ColorChange } from './change.ts'
+import { getDataSourceMode } from './settings.ts'
+import { loadLiveColorData, saveLiveColorData } from './store/live.ts'
+import { loadMockColorData, saveMockColorData } from './store/mock.ts'
+import { findPalette } from './store/target.ts'
 
-/**
- * Real `workbench.colorCustomizations` is a flat object keyed by
- * `"<branch>.<leaf>"` (e.g. `"statusBar.background"`) — the sample file
- * mirrors that shape exactly, so branches/leaves below are derived by
- * splitting each key on its first `.` regardless of which source loaded it.
- */
-export async function loadColorData(
-  context: vscode.ExtensionContext
-): Promise<unknown> {
-  return getDataSourceMode() === 'live'
-    ? loadLiveColorData()
-    : await loadMockColorData(context)
+type StoreHost = Pick<ExtensionHost, 'extensionUri'>
+
+async function loadColorData(host: StoreHost): Promise<unknown> {
+  if (getDataSourceMode() === 'live') {
+    return loadLiveColorData()
+  }
+  return await loadMockColorData(host)
 }
 
-export async function saveColorData(
-  context: vscode.ExtensionContext,
+async function saveColorData(
+  host: StoreHost,
   change: ColorChange
-): Promise<void> {
+): Promise<undefined> {
   if (getDataSourceMode() === 'live') {
     await saveLiveColorData(change)
   } else {
-    await saveMockColorData(context, change.next)
+    await saveMockColorData(host, change.next)
   }
 }
 
-export async function findReadOnlyPalette(): Promise<string | undefined> {
-  return getDataSourceMode() === 'live' ? await findPalette() : undefined
+async function findReadOnlyPalette(): Promise<string | undefined> {
+  if (getDataSourceMode() === 'live') {
+    return await findPalette()
+  }
+  return undefined
 }
+
+export { findReadOnlyPalette, loadColorData, saveColorData }

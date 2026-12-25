@@ -1,63 +1,64 @@
-interface LeafEditedMessage {
+import { isRecord } from './record/is.ts'
+
+type LeafEditedMessage = Readonly<{
   command: 'leafEdited'
   fullKey: string
   hex: string
-}
+}>
 
-interface LeafRemovedMessage {
+type LeafRemovedMessage = Readonly<{
   command: 'leafRemoved'
   fullKey: string
-}
+}>
 
-interface AboutRequestedMessage {
+type AboutRequestedMessage = Readonly<{
   command: 'aboutRequested'
-}
+}>
 
-interface SettingsRequestedMessage {
+type SettingsRequestedMessage = Readonly<{
   command: 'settingsRequested'
-}
+}>
 
-interface HelpRequestedMessage {
+type HelpRequestedMessage = Readonly<{
   command: 'helpRequested'
-}
+}>
 
-interface ImportRequestedMessage {
+type ImportRequestedMessage = Readonly<{
   command: 'importRequested'
-}
+}>
 
-interface ExportRequestedMessage {
+type ExportRequestedMessage = Readonly<{
   command: 'exportRequested'
-}
+}>
 
 export type WebviewMessage =
-  | LeafEditedMessage
-  | LeafRemovedMessage
   | AboutRequestedMessage
-  | SettingsRequestedMessage
+  | ExportRequestedMessage
   | HelpRequestedMessage
   | ImportRequestedMessage
-  | ExportRequestedMessage
+  | LeafEditedMessage
+  | LeafRemovedMessage
+  | SettingsRequestedMessage
 
 export function isWebviewMessage(value: unknown): value is WebviewMessage {
-  if (typeof value !== 'object' || value === null || !('command' in value)) {
+  if (!isRecord(value)) {
     return false
   }
-  if (value.command === 'leafEdited') {
-    return (
-      'fullKey' in value &&
-      typeof value.fullKey === 'string' &&
-      'hex' in value &&
-      typeof value.hex === 'string'
-    )
+  const { command, fullKey, hex } = value
+  if (command === 'leafEdited') {
+    return typeof fullKey === 'string' && typeof hex === 'string'
   }
-  if (value.command === 'leafRemoved') {
-    return 'fullKey' in value && typeof value.fullKey === 'string'
+  if (command === 'leafRemoved') {
+    return typeof fullKey === 'string'
   }
-  return (
-    value.command === 'aboutRequested' ||
-    value.command === 'settingsRequested' ||
-    value.command === 'helpRequested' ||
-    value.command === 'importRequested' ||
-    value.command === 'exportRequested'
-  )
+  if (typeof command !== 'string') {
+    return false
+  }
+  return [
+    'aboutRequested',
+    'exportRequested',
+    'helpRequested',
+    'importRequested',
+    'settingsRequested',
+  ].includes(command)
 }

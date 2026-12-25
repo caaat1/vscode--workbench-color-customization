@@ -1,13 +1,23 @@
-const DEFAULT_UNIT = '  '
+const defaultUnit = '  '
 
-export interface TextLayout {
-  readonly eol: string
-  readonly unit: string
+type TextLayout = Readonly<{
+  eol: string
+  unit: string
+}>
+
+function readEol(text: string): string {
+  if (text.includes('\r\n')) {
+    return '\r\n'
+  }
+  return '\n'
 }
 
-export function readLayout(text: string): TextLayout {
+function readLayout(text: string): TextLayout {
   return {
-    eol: text.includes('\r\n') ? '\r\n' : '\n',
-    unit: /^[\t ]+(?=["}])/m.exec(text)?.[0] ?? DEFAULT_UNIT,
+    eol: readEol(text),
+    unit: /^[\t ]+(?=["\}])/mv.exec(text)?.at(0) ?? defaultUnit,
   }
 }
+
+export { readLayout }
+export type { TextLayout }

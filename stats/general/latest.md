@@ -1,22 +1,31 @@
-# workbench-color-customization stat
+# workbench-color-customization stats
 
-## total
+## files · entries · lines · bytes
 
-| unit |  count |
-| ---- | -----: |
-| byte | 85,945 |
-| line |  2,049 |
-| file |     22 |
+| unit                           | with tests |     trend | without tests | trend |
+| ------------------------------ | ---------: | --------: | ------------: | ----: |
+| byte                           |    125,307 | +39,362 ▲ |       125,307 |       |
+| byte allocated (nominal 4 KiB) |    520,192 |           |       520,192 |       |
+| line                           |      4,508 |  +2,459 ▲ |         4,508 |       |
+| file                           |        125 |    +103 ▲ |           125 |       |
+| entry                          |        193 |           |           193 |       |
 
-## byte
+## bytes / file
 
-| per  | value |
-| ---- | ----: |
-| line |    42 |
-| file | 3,907 |
+| ratio        | with tests |    trend | without tests | trend |
+| ------------ | ---------: | -------: | ------------: | ----: |
+| byte / file  |      1,002 | −2,905 ▼ |         1,002 |       |
+| byte / entry |        649 |          |           649 |       |
 
-## line
+## lines / file
 
-| per  | value |
-| ---- | ----: |
-| file |    93 |
+| ratio        | with tests |   trend | without tests | trend |
+| ------------ | ---------: | ------: | ------------: | ----: |
+| line / file  |       36.1 | −57.0 ▼ |          36.1 |       |
+| line / entry |       23.4 |         |          23.4 |       |
+
+## bytes / line
+
+| ratio       | with tests |   trend | without tests | trend |
+| ----------- | ---------: | ------: | ------------: | ----: |
+| byte / line |       27.8 | −14.1 ▼ |          27.8 |       |

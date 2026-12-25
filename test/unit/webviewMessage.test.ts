@@ -3,98 +3,89 @@ import { test } from 'node:test'
 
 import { isWebviewMessage } from '../../src/webviewMessage.ts'
 
-// Any number works to prove "rejects non-object input" — named so the
-// literal itself doesn't need to mean anything (no-magic-numbers).
 const ARBITRARY_NUMBER = 42
 
-await test('isWebviewMessage', async (t): Promise<void> => {
-  await t.test('accepts a valid leafEdited message', (): void => {
-    assert.equal(
-      isWebviewMessage({
-        command: 'leafEdited',
-        fullKey: 'editor.foreground',
-        hex: 'ff0000ff',
-      }),
-      true
-    )
-  })
+await test('isWebviewMessage: accepts a valid leafEdited message', () => {
+  assert.equal(
+    isWebviewMessage({
+      command: 'leafEdited',
+      fullKey: 'editor.foreground',
+      hex: 'ff0000ff',
+    }),
+    true
+  )
+})
 
-  await t.test('rejects leafEdited missing hex', (): void => {
-    assert.equal(
-      isWebviewMessage({ command: 'leafEdited', fullKey: 'editor.foreground' }),
-      false
-    )
-  })
+await test('isWebviewMessage: rejects leafEdited missing hex', () => {
+  assert.equal(
+    isWebviewMessage({ command: 'leafEdited', fullKey: 'editor.foreground' }),
+    false
+  )
+})
 
-  await t.test('rejects leafEdited with a non-string hex', (): void => {
-    assert.equal(
-      isWebviewMessage({
-        command: 'leafEdited',
-        fullKey: 'editor.foreground',
-        hex: 12,
-      }),
-      false
-    )
-  })
+await test('isWebviewMessage: rejects leafEdited with a non-string hex', () => {
+  assert.equal(
+    isWebviewMessage({
+      command: 'leafEdited',
+      fullKey: 'editor.foreground',
+      hex: 12,
+    }),
+    false
+  )
+})
 
-  await t.test('accepts a valid leafRemoved message', (): void => {
-    assert.equal(
-      isWebviewMessage({
-        command: 'leafRemoved',
-        fullKey: 'editor.foreground',
-      }),
-      true
-    )
-  })
+await test('isWebviewMessage: accepts a valid leafRemoved message', () => {
+  assert.equal(
+    isWebviewMessage({
+      command: 'leafRemoved',
+      fullKey: 'editor.foreground',
+    }),
+    true
+  )
+})
 
-  await t.test('rejects leafRemoved missing fullKey', (): void => {
-    assert.equal(isWebviewMessage({ command: 'leafRemoved' }), false)
-  })
+await test('isWebviewMessage: rejects leafRemoved missing fullKey', () => {
+  assert.equal(isWebviewMessage({ command: 'leafRemoved' }), false)
+})
 
-  // The four stub commands and aboutRequested all share the same shape —
-  // just the literal command string, nothing else required.
-  for (const command of [
+await Promise.all(
+  [
     'aboutRequested',
     'settingsRequested',
     'helpRequested',
     'importRequested',
     'exportRequested',
-  ]) {
-    await t.test(`accepts a bare ${command} message`, (): void => {
+  ].map(async (command) => {
+    await test(`isWebviewMessage: accepts a bare ${command} message`, () => {
       assert.equal(isWebviewMessage({ command }), true)
     })
-  }
-
-  await t.test('rejects an unknown command', (): void => {
-    assert.equal(isWebviewMessage({ command: 'somethingElse' }), false)
   })
+)
 
-  await t.test('rejects a message with no command at all', (): void => {
-    assert.equal(isWebviewMessage({ fullKey: 'editor.foreground' }), false)
-  })
+await test('isWebviewMessage: rejects an unknown command', () => {
+  assert.equal(isWebviewMessage({ command: 'somethingElse' }), false)
+})
 
-  await t.test('rejects null', (): void => {
-    // A literal `null` on purpose, distinct from the "rejects undefined"
-    // case below — isWebviewMessage's own `value !== null` check treats
-    // the two differently at the type level, so both are real, separate
-    // inputs worth asserting against rather than one implying the other.
-    // eslint-disable-next-line unicorn/no-null
-    assert.equal(isWebviewMessage(null), false)
-  })
+await test('isWebviewMessage: rejects a message with no command at all', () => {
+  assert.equal(isWebviewMessage({ fullKey: 'editor.foreground' }), false)
+})
 
-  await t.test('rejects a bare string', (): void => {
-    assert.equal(isWebviewMessage('leafEdited'), false)
-  })
+await test('isWebviewMessage: rejects null', () => {
+  assert.equal(isWebviewMessage(JSON.parse('null')), false)
+})
 
-  await t.test('rejects a number', (): void => {
-    assert.equal(isWebviewMessage(ARBITRARY_NUMBER), false)
-  })
+await test('isWebviewMessage: rejects a bare string', () => {
+  assert.equal(isWebviewMessage('leafEdited'), false)
+})
 
-  await t.test('rejects undefined', (): void => {
-    assert.equal(isWebviewMessage(undefined), false)
-  })
+await test('isWebviewMessage: rejects a number', () => {
+  assert.equal(isWebviewMessage(ARBITRARY_NUMBER), false)
+})
 
-  await t.test('rejects an array', (): void => {
-    assert.equal(isWebviewMessage([{ command: 'aboutRequested' }]), false)
-  })
+await test('isWebviewMessage: rejects undefined', () => {
+  assert.equal(isWebviewMessage(undefined), false)
+})
+
+await test('isWebviewMessage: rejects an array', () => {
+  assert.equal(isWebviewMessage([{ command: 'aboutRequested' }]), false)
 })

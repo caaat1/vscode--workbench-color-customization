@@ -1,30 +1,29 @@
-export interface ColorChange {
-  readonly previous: unknown
-  readonly next: unknown
-}
+import { readRecord } from '../record/read.ts'
 
-export interface ColorEdit {
-  readonly key: string
-  readonly value: unknown
-}
+type ColorChange = Readonly<{
+  next: unknown
+  previous: unknown
+}>
 
-function toValueMap(source: unknown): Map<string, unknown> {
-  return new Map(
-    typeof source === 'object' && source !== null ? Object.entries(source) : []
-  )
-}
+type ColorEdit = Readonly<{
+  key: string
+  value: unknown
+}>
 
-export function listColorEdits({ previous, next }: ColorChange): ColorEdit[] {
-  const before = toValueMap(previous)
-  const after = toValueMap(next)
-  const removed = [...before.keys()]
-    .filter((key): boolean => !after.has(key))
-    .map((key): ColorEdit => ({ key, value: undefined }))
+function listColorEdits({ next, previous }: ColorChange): readonly ColorEdit[] {
+  const before = new Map(Object.entries(readRecord(previous)))
+  const after = new Map(Object.entries(readRecord(next)))
+  const removed = [...before]
+    .filter(([key]) => !after.has(key))
+    .map(([key]) => ({ key, value: undefined }))
   const written = [...after]
     .filter(
-      ([key, value]): boolean =>
+      ([key, value]) =>
         JSON.stringify(before.get(key)) !== JSON.stringify(value)
     )
-    .map(([key, value]): ColorEdit => ({ key, value }))
+    .map(([key, value]) => ({ key, value }))
   return [...removed, ...written]
 }
+
+export { listColorEdits }
+export type { ColorChange, ColorEdit }

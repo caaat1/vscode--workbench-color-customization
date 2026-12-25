@@ -1,5 +1,3 @@
-/** Services: coverage/commitMode captions, then search + settings +
-   menu, pinned under the letter list */
 .services {
   --padding--horizontal: 0.25em;
   --padding--vertical: 0.25em;
@@ -17,15 +15,6 @@
   position: sticky;
   row-gap: 0.4em;
 }
-/**
- * align-items: flex-start, not center — .search-wrapper grows taller the
- * instant #search-result-count has text to show (a line below the input,
- * see .search-wrapper below), and center would recompute every sibling's
- * vertical position against that *new*, taller height — visibly pulling
- * #settings-button/.menu-wrapper down and away from the search bar they'd
- * been sitting level with. flex-start anchors every child's own top edge
- * instead, which never moves just because a sibling grew taller below it.
- */
 .services-controls {
   align-items: flex-start;
   column-gap: 0.75em;
@@ -43,13 +32,6 @@
   transform: translateY(-50%);
   width: var(--size);
 }
-/**
- * The positioning context for .search-icon/.search-clear below — not
- * .search-wrapper itself (which now also contains .search-result-count),
- * specifically so those two only ever center themselves against the
- * input's own row height, never against the taller box .search-wrapper
- * becomes once the result count is showing beneath it.
- */
 .search-input-row {
   position: relative;
 }
@@ -68,24 +50,9 @@
   padding-top: var(--padding--vertical);
   width: 100%;
 }
-/**
- * Chromium's own native <input type="search"> cancel button is exactly
- * what .search-clear below replaces — that native one only ever shows
- * while the field has focus (or focus-or-hover, depending on engine/
- * theme), not whenever there's text in it regardless of focus, which is
- * the actual requirement here. appearance: none removes it outright
- * rather than fighting its own default visibility rules with opacity/
- * display overrides.
- */
 .search-input::-webkit-search-cancel-button {
   appearance: none;
 }
-/**
- * Positioned at the field's right edge, mirroring .search-icon's own
- * left-edge placement — unlike that icon, though, this is a real,
- * clickable control (search.js), so pointer-events stays at its default
- * rather than being turned off.
- */
 .search-clear {
   background-color: oklch(0% 0 0deg / 0);
   border-style: none;
@@ -110,14 +77,6 @@
   color: var(--vscode-foreground);
   outline-style: none;
 }
-/**
- * Deliberately not .tier-caption (page.css) — that class is the shared
- * "aside about the tree" register the coverage/commitMode captions use;
- * this is a result of what's currently typed, one flight up in
- * .search-wrapper (below the input, via search-input-row above), and
- * italic here is what keeps the two visually distinct even though both
- * end up a similar muted, small size.
- */
 .search-result-count {
   color: var(--muted-foreground);
   font-size: smaller;
@@ -127,15 +86,6 @@
 .search-result-count.hidden {
   display: none;
 }
-/**
- * The label/text register itself is .tier-caption.setting (page.css),
- * same as commitModeHtml's own caption — a chosen representation is that
- * same kind of "configured value," not a static fact about the tree, so
- * it earns the identical tint rather than a new one. Only the <select>'s
- * own physical control styling lives here, alongside the search box's —
- * dropdown-*, not input-* tokens, since that's VS Code's own theme pair
- * for a real <select> rather than a text field.
- */
 .representation-picker select {
   background-color: var(
     --vscode-dropdown-background,
@@ -149,33 +99,9 @@
   border-style: solid;
   border-width: var(--border-width);
   color: var(--vscode-dropdown-foreground, var(--vscode-input-foreground));
-  /**
-   * font-variant-caps, the real longhand — not the font-variant
-   * shorthand it's one part of (this project's own no-shorthand
-   * convention; font-variant itself just isn't in stylelint's
-   * property-disallowed-list yet, not an exception to it). Small caps
-   * for "Hex"/"RGB"/"HSL" specifically because it's genuinely unclear
-   * which of those should be capitalized like a title vs. spelled out in
-   * full-height caps like an acronym — small caps reads as neither,
-   * sidestepping the question rather than picking a side.
-   */
   font-variant-caps: small-caps;
   margin-left: 0.3em;
 }
-/**
- * A <div> in the markup (footer.ts), not a <span> — this wraps
- * .search-input-row and #search-result-count, two block-level rows
- * stacked vertically, which is exactly what a <div> is for. (An earlier
- * version of this markup did use <span> here — which still worked, since
- * once any element becomes a flex item, its cross-axis box is
- * "blockified" per the flexbox spec regardless of its own tag's default
- * display; a <span> flex item and a <div> flex item behave identically.
- * That's a real, standard mechanism, not a workaround — but it meant an
- * inline-by-default tag was doing a block-level job, which read as
- * confusing/inconsistent with the semantics its own tag implies. <div> is
- * what this element actually is, tag matching role rather than relying on
- * that mechanism to paper over the mismatch.)
- */
 .search-wrapper {
   flex-grow: 1;
 }

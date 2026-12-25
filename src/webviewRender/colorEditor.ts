@@ -1,70 +1,33 @@
-import type { Registry } from '@fibber/hwb-workbench/registry'
+import { getTierContents } from '../colorData/branch.ts'
+import { renderHtmlElement } from '../html/element/render.ts'
 
-import type { CommitMode } from '../colorData.js'
-import { getTierContents } from '../colorData.js'
+import { renderPropertyListHtml } from './branch.ts'
+import { renderServicesHtml } from './footer.ts'
+import { renderMastheadHtml } from './masthead.ts'
+import type { ColorEditorOption } from './option.ts'
+import { renderPage } from './page.ts'
+import { renderScrollHtml } from './scroll.ts'
 
-import { renderPropertyListHtml } from './branch.js'
-import { renderServicesHtml } from './footer.js'
-import { renderMastheadHtml } from './masthead.js'
-import { escapeHtml, renderPage } from './page.js'
-import { renderScrollHtml } from './scroll.js'
-
-/**
- * The single render entry point for the whole page. There's only one page
- * now — a branch expands to its own children inline (see branch.ts's
- * renderBranchNode) rather than navigating anywhere — so this just wires
- * each region's own render function together (masthead, property list,
- * scroll-nav, footer) and hands the assembled body to page.ts's renderPage
- * for the outer document shell. No rendering logic of its own belongs
- * here: a new region gets its own file and one more call below, not a
- * block of markup inlined into this function.
- */
-export function renderColorEditorHtml(
-  source: unknown,
-  registry: Registry,
-  leafCount: number,
-  commitMode: CommitMode,
-  immediateDebounceMs: number,
-  logoSrc: string,
-  cspImageSource: string,
-  scriptSrcs: string[],
-  styleSrcs: string | string[],
-  warningMessage?: string,
-  isReadOnly = false
-): string {
-  const heading = 'workbench.colorCustomizations'
-  const { branches, leaves } = getTierContents(source, registry, [])
-  const hasEntries = branches.length + leaves.length > 0
-  const mastheadHtml = renderMastheadHtml(heading, warningMessage, hasEntries)
-  const listHtml = renderPropertyListHtml(source, registry, branches, leaves)
-  // Its own wrapper (not just #color-editor, which also contains the
-  // masthead) so branch.js's bulk collapse/expand-all fade has a target
-  // covering exactly the tree — not the heading, toggle buttons, or
-  // warning banner sitting alongside it.
-  const content = `${mastheadHtml}
-<div id="property-list">
-${listHtml}
-</div>`
-  const servicesHtml = renderServicesHtml(
-    branches,
-    leaves,
-    leafCount,
-    commitMode,
-    immediateDebounceMs,
-    isReadOnly
+export function renderColorEditorHtml(option: ColorEditorOption): string {
+  const tier = getTierContents(option.source, option.registry, [])
+  const hasEntry = tier.branchList.length + tier.leafList.length > 0
+  const list = renderHtmlElement(
+    'div',
+    { id: 'property-list' },
+    `\n${renderPropertyListHtml(option)}\n`
   )
-  const scrollHtml = renderScrollHtml()
-  const body = `<div id="color-editor" data-commit-mode="${escapeHtml(commitMode)}" data-immediate-debounce-ms="${immediateDebounceMs}" data-read-only="${isReadOnly}">
-${content}
-</div>
-${scrollHtml}
-${servicesHtml}`
+  const editor = renderHtmlElement(
+    'div',
+    {
+      'data-commit-mode': option.commitMode,
+      'data-immediate-debounce-ms': option.immediateDebounceMs,
+      'data-read-only': String(option.isReadOnly),
+      id: 'color-editor',
+    },
+    `\n${renderMastheadHtml(option.warning, hasEntry)}\n${list}\n`
+  )
   return renderPage(
-    heading,
-    logoSrc,
-    cspImageSource,
-    body,
-    scriptSrcs,
-    styleSrcs
+    option,
+    `${editor}\n${renderScrollHtml()}\n${renderServicesHtml(tier, option)}`
   )
 }

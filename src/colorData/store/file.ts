@@ -1,19 +1,18 @@
-import * as vscode from 'vscode'
+import { FileSystemError, type Uri, workspace } from 'vscode'
 
-const FILE_NOT_FOUND = 'FileNotFound'
+import { readErrorText } from '../../error/text/read.ts'
+
+const missingCode = 'FileNotFound'
 
 export async function readFileIfPresent(
-  uri: vscode.Uri
+  uri: Readonly<Uri>
 ): Promise<Uint8Array | undefined> {
   try {
-    return await vscode.workspace.fs.readFile(uri)
+    return await workspace.fs.readFile(uri)
   } catch (error) {
-    if (
-      error instanceof vscode.FileSystemError &&
-      error.code === FILE_NOT_FOUND
-    ) {
+    if (error instanceof FileSystemError && error.code === missingCode) {
       return undefined
     }
-    throw error
+    throw new Error(readErrorText(error), { cause: error })
   }
 }

@@ -1,7 +1,3 @@
-/**
- * Cover page: dismissible splash shown before the tree — a visualization
- * aid, not a production feature (see public/script/cover.js)
- */
 .cover-page {
   --gap: 1em;
   align-items: center;

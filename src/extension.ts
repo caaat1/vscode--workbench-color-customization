@@ -1,25 +1,24 @@
-import * as vscode from 'vscode'
+import { commands, window } from 'vscode'
 
-import { editWorkbenchColorCustomizations } from './colorBranchesPanel.js'
+import { ColorBranchesPanel } from './colorBranchesPanel.ts'
+import type { ExtensionHost } from './extension/host.ts'
+import { message } from './message.ts'
 
-export function activate(context: vscode.ExtensionContext): void {
-  const helloWorld = vscode.commands.registerCommand(
-    'workbench-color-customization.helloWorld',
-    (): void => {
-      vscode.window.showInformationMessage(
-        'Hello from workbench-color-customization!'
-      )
-    }
+const commandPrefix = 'workbench-color-customization'
+
+export function activate(host: ExtensionHost): undefined {
+  const panel = new ColorBranchesPanel(host)
+  host.subscriptions.push(
+    commands.registerCommand(`${commandPrefix}.helloWorld`, async () => {
+      await window.showInformationMessage(message.information.greeting)
+    })
   )
-  context.subscriptions.push(helloWorld)
-
-  const editColorCustomizations = vscode.commands.registerCommand(
-    'workbench-color-customization.editWorkbenchColorCustomizations',
-    async (): Promise<void> => {
-      await editWorkbenchColorCustomizations(context)
-    }
+  host.subscriptions.push(
+    commands.registerCommand(
+      `${commandPrefix}.editWorkbenchColorCustomizations`,
+      async () => {
+        await panel.open()
+      }
+    )
   )
-  context.subscriptions.push(editColorCustomizations)
 }
-
-export function deactivate(): void {}
