@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 echo "Running pre-commit checks..."
-npx lint-staged
-npx --no-install code-growth pre-commit || true
+pnpm exec lint-staged
+pnpm exec codebase-growth pre-commit || true

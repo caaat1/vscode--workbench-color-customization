@@ -1,5 +1,5 @@
 {
-  "$schema": "../../node_modules/code-growth/schema/config.json",
+  "$schema": "../../node_modules/codebase-growth/schema/config.json",
   "include": ["src"],
   "project": "workbench-color-customization"
 }

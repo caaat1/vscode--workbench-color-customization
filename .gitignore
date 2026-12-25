@@ -16,7 +16,7 @@ tmp/
 node_modules/
 # House convention: lockfile not committed (OneDrive-synced solo repos;
 # revisit if the project gains consumers or CI).
-package-lock.json
+pnpm-lock.yaml
 
 # ===== ENVIRONMENT =====
 .env

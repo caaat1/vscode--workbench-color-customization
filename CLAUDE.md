@@ -4,29 +4,29 @@ GUI for editing VS Code's workbench.colorCustomizations.
 
 ## Commands
 
-- `npm run watch` — esbuild in watch mode (also runs automatically as the F5 pre-launch task)
+- `pnpm run watch` — esbuild in watch mode (also runs automatically as the F5 pre-launch task)
 - `F5` — launch the Extension Development Host ("Run Extension")
-- `npm run validate` — `validate:static` (every check short of the tests) + `test` (the full suite); must pass before push. `test:browser` needs `npx playwright install chromium` once. See "## Testing" for what each layer covers.
-- `npm run validate:static` — `validate:types` + `lint` + `lint:taut` + `lint:css`: everything that never opens a browser.
-- `npm run validate:types` — `type-check` (extension and unit tests), `type-check:page` (`src/page`) and `type-check:browser-tests` (`test/browser`); the last two run in a browser, so each has its own `tsconfig.json`.
-- `npm run lint` / `lint:fix` — ESLint with taut, which also formats; `npm run lint:taut` checks that each exception in `eslint.config.ts` is still recorded and used.
-- `npm run test` / `test:unit` / `test:browser` — the test suite, standalone (see "## Testing")
-- `npm run compile` / `npm run compile:production` — one-shot esbuild bundle (dev / minified)
-- `npm run package:bump` — patch-bump the version (no git commit/tag) then package; use this for every test install so the Extensions view visibly shows which build is running. `npm run package` alone (no bump) is for a deliberate release only. Both run `tool/vsix/write/script.ts`, which writes `vsix/<version>.vsix` (and creates the folder, which `vsce` doesn't do itself) and leaves earlier versions' builds in place.
-- `npm run lint:css` / `npm run lint:css:fix` — stylelint over `public/style/**/*.css`, wired into `validate`/`validate:fix` and `lint-staged` (autofix on any staged `.css` file). New `.stylelintrc.json` rules are still added gradually, one at a time, each proven zero-backlog locally before landing — see "## CSS Conventions" below for which of this project's CSS conventions are stylelint-enforced (and which aren't, and can't be).
+- `pnpm run validate` — `validate:static` (every check short of the tests) + `test` (the full suite); must pass before push. `test:browser` needs `pnpm exec playwright install chromium` once. See "## Testing" for what each layer covers.
+- `pnpm run validate:static` — `validate:types` + `lint` + `lint:taut` + `lint:css`: everything that never opens a browser.
+- `pnpm run validate:types` — `type-check` (extension and unit tests), `type-check:page` (`src/page`) and `type-check:browser-tests` (`test/browser`); the last two run in a browser, so each has its own `tsconfig.json`.
+- `pnpm run lint` / `lint:fix` — ESLint with taut, which also formats; `pnpm run lint:taut` checks that each exception in `eslint.config.ts` is still recorded and used.
+- `pnpm run test` / `test:unit` / `test:browser` — the test suite, standalone (see "## Testing")
+- `pnpm run compile` / `pnpm run compile:production` — one-shot esbuild bundle (dev / minified)
+- `pnpm run package:bump` — patch-bump the version (no git commit/tag) then package; use this for every test install so the Extensions view visibly shows which build is running. `pnpm run package` alone (no bump) is for a deliberate release only. Both run `tool/vsix/write/script.ts`, which writes `vsix/<version>.vsix` (and creates the folder, which `vsce` doesn't do itself) and leaves earlier versions' builds in place.
+- `pnpm run lint:css` / `pnpm run lint:css:fix` — stylelint over `public/style/**/*.css`, wired into `validate`/`validate:fix` and `lint-staged` (autofix on any staged `.css` file). New `.stylelintrc.json` rules are still added gradually, one at a time, each proven zero-backlog locally before landing — see "## CSS Conventions" below for which of this project's CSS conventions are stylelint-enforced (and which aren't, and can't be).
 
-- `npm run stats:general` — a size snapshot of `src/` with code-growth, rendered to `stats/general/graph.html`; the pre-commit hook takes one per commit, and `stats:general:check` in `validate` checks that what is rendered matches.
+- `pnpm run stats:general` — a size snapshot of `src/` with codebase-growth, rendered to `stats/general/graph.html`; the pre-commit hook takes one per commit, and `stats:general:check` in `validate` checks that what is rendered matches.
 
 ## Color registry
 
-The extension reads VS Code's color ids, descriptions, transparency flags and deprecations from `@fibber/hwb-workbench/registry` (repo `caaat1/npm--workbench-color-customizations--hwb`), a typed module esbuild bundles into `out/extension.cjs`; `registryMeta` there gives the About message its date. For newer colors, run `npm run refresh` in that repo, release it, and raise the tag in this `package.json`.
+The extension reads VS Code's color ids, descriptions, transparency flags and deprecations from `@fibber/hwb-workbench/registry` (repo `caaat1/npm--workbench-color-customizations--hwb`), a typed module esbuild bundles into `out/extension.cjs`; `registryMeta` there gives the About message its date. For newer colors, run `pnpm run refresh` in that repo, release it, and raise the tag in this `package.json`.
 
 ## Conventions
 
 - Text shown to the user sits in `src/message.ts`, never beside its logic.
 - Type names use a `T_` prefix (`T_Name`, not `TName`) — the underscore makes `T` a separate word boundary.
 - Files and directories starting with `-` are temporary: git-ignored and excluded from tsconfig.
-- `package-lock.json` is intentionally not committed.
+- `pnpm-lock.yaml` is intentionally not committed.
 - Keep JSON keys and config lists in ASCII order (`&` < `*` < `-` < `.` < digits < uppercase < lowercase) unless order is load-bearing.
 - `verbatimModuleSyntax` is on — use `import type` for type-only imports.
 - `moduleDetection: "force"` — every file is a module; global augmentations must use `declare global {}`.
@@ -37,7 +37,7 @@ The extension reads VS Code's color ids, descriptions, transparency flags and de
 
 ## CSS Conventions
 
-All CSS lives flat under `public/style/*.css` (+ `public/style/services/`). A `stylelint` rollout is in progress (`npm run lint:css`, wired into `validate`/`validate:fix`/pre-commit — see the Commands entry above) to enforce as many of these mechanically as actually have a rule for it; each is marked below with its current status. `.stylelintrc.json` extends `stylelint-config-standard`, whose own defaults conflict with several of these conventions — each conflicting standard rule is explicitly disabled there rather than silently overridden by a later custom rule.
+All CSS lives flat under `public/style/*.css` (+ `public/style/services/`). A `stylelint` rollout is in progress (`pnpm run lint:css`, wired into `validate`/`validate:fix`/pre-commit — see the Commands entry above) to enforce as many of these mechanically as actually have a rule for it; each is marked below with its current status. `.stylelintrc.json` extends `stylelint-config-standard`, whose own defaults conflict with several of these conventions — each conflicting standard rule is explicitly disabled there rather than silently overridden by a later custom rule.
 
 - **No shorthand properties** (`border`, `margin`, `padding`, `gap`, `background`, `animation`, `outline`, `flex`, `font`, `grid`, `list-style`, ...) — fully unfold into constituent longhands (`border: 1px solid red` → `border-width: 1px; border-style: solid; border-color: red`). **Exceptions: `border-radius`, `border-color`, `border-style`, `border-width`** stay as-is deliberately — `border-radius`'s 4 corners are always conceptually identical, never independently varied, so collapsing to one value loses no real information (closer in spirit to the custom-property-for-coupled-values convention below than to a real shorthand violation); `border-color`/`border-style`/`border-width` each address one single concern across sides rather than bundling independent properties together the way `border` itself does, so unlike `border` there's nothing further to unfold them into. _(Stylelint: `property-disallowed-list` bans the real bundling shorthands; `stylelint-config-standard`'s own `declaration-block-no-redundant-longhand-properties` — the exact opposite rule — is disabled.)_
 - **Alphabetical property order within each selector**, unless the order itself conveys meaning (e.g. `@keyframes` percentage steps stay in temporal order). _(Stylelint: `stylelint-order`'s `order/properties-alphabetical-order` — the dedicated boolean rule, not `order/properties-order`'s explicit-list form. The `@keyframes` exception is a separate axis — selector order, not property order — that this rule doesn't touch, so no conflict/exception was needed.)_
@@ -54,7 +54,7 @@ All CSS lives flat under `public/style/*.css` (+ `public/style/services/`). A `s
 
 The code carries no comments. What the code can't show on its own:
 
-- **The page script is a bundle.** `src/page/script.ts` and what it imports become `out/page/script.js`; a change shows after `npm run compile` (or under `watch`). The veil is wired first, so that it still lifts when a later part throws.
+- **The page script is a bundle.** `src/page/script.ts` and what it imports become `out/page/script.js`; a change shows after `pnpm run compile` (or under `watch`). The veil is wired first, so that it still lifts when a later part throws.
 - **`acquireVsCodeApi()` may be called once per page**; `script.ts` calls it and passes `post` to whatever sends messages.
 - **Values written twice** (disclosure duration, the loading veil's rule) are held equal by `test/unit/duplicate.test.ts`. The veil is repeated inline since the stylesheet can arrive after the first paint.
 - **The `default` value must be written in lowercase**: VS Code compares it exactly. It means "skip the theme, use VS Code's own default", which differs from leaving the color out.
@@ -91,13 +91,13 @@ This is deliberately the cheapest version of import/export: a clipboard bridge t
 
 ## Testing
 
-Two layers, both wired into `validate`/`validate:fix` (and therefore `pre-push`): `npm run test:unit` (pure logic + the `vscode`-touching extension-host layer, together) and `npm run test:browser` (Playwright, the real webview). `npm run test` runs both.
+Two layers, both wired into `validate`/`validate:fix` (and therefore `pre-push`): `pnpm run test:unit` (pure logic + the `vscode`-touching extension-host layer, together) and `pnpm run test:browser` (Playwright, the real webview). `pnpm run test` runs both.
 
-- **`npm run test:unit`** — `node --test`, with Node running the TypeScript as it is. `test/setup/register.ts` points the bare `vscode` import at `test/fake/vscode.ts`: the package exists only inside VS Code.
+- **`pnpm run test:unit`** — `node --test`, with Node running the TypeScript as it is. `test/setup/register.ts` points the bare `vscode` import at `test/fake/vscode.ts`: the package exists only inside VS Code.
   - `test/unit/` mirrors `src/`: the test of `src/a/b.ts` is `test/unit/a/b.test.ts`.
   - `test/fake/vscode/` holds the parts of the fake, exactly the surface this project calls. Files, settings, messages, commands and panels live in memory, in `FakeState`. A test arranges and reads them through `fake` (`test/fake/vscode/control.ts`) and calls `fake.reset()` after each test, since the tests of one file share a process.
-- **`npm run test:browser`** — `playwright test`, driving the real webview HTML/CSS/JS in an actual Chromium. It bundles first, since the page loads `out/page/script.js`. Almost every real bug this project has shipped in that layer has been a DOM/layout problem (z-index stacking, baseline alignment, scroll geometry) that jsdom can't catch, since it never computes real layout.
-  - One-time local setup: `npx playwright install chromium` (add `--with-deps` on a fresh machine missing system libraries).
+- **`pnpm run test:browser`** — `playwright test`, driving the real webview HTML/CSS/JS in an actual Chromium. It bundles first, since the page loads `out/page/script.js`. Almost every real bug this project has shipped in that layer has been a DOM/layout problem (z-index stacking, baseline alignment, scroll geometry) that jsdom can't catch, since it never computes real layout.
+  - One-time local setup: `pnpm exec playwright install chromium` (add `--with-deps` on a fresh machine missing system libraries).
   - `FixturePage` (`test/browser/fixture/page.ts`) renders the page with the real `renderColorEditorHtml` over a small registry of its own and serves it at `https://fixture.test`, a host that exists only inside the test: Playwright answers its requests from memory and from the project's files. It stands in for `acquireVsCodeApi`, dismisses the cover and collects console and page errors, which every test asserts to be none.
   - `test/browser/tsconfig.json` type-checks this folder separately with the `DOM` library added: in the root `tsconfig.json` it would leak browser globals into the type-checking of `src/`.
 - `@vscode/test-electron` (real VS Code, higher fidelity, slower) is explicitly deferred — nothing on the extension-host side has actually broken the way the webview layer repeatedly did, so the in-memory `vscode` fake covers it for now.

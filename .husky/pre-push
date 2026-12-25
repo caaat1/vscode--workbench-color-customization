@@ -16,4 +16,4 @@ if [ "$delete_only" = true ]; then
 fi
 
 echo "🚀 Running pre-push/production checks..."
-npm run validate
+pnpm run validate
