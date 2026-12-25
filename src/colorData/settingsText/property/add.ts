@@ -7,9 +7,12 @@ import { textMark } from '../mark.ts'
 import { readNodeEnd } from '../node/end/read.ts'
 import { spliceText } from '../splice.ts'
 
+const commentOnLine = /\/\*.*?\*\/|\/\/.*/gv
+
 type PropertyAddition = Readonly<{
   key: string
   parent: SettingsNode
+  previous: SettingsNode | undefined
   text: string
   value: unknown
 }>
@@ -51,9 +54,8 @@ function findLinePosition(
   after: number,
   lineEnd: number
 ): number {
-  const beside = text.slice(after, lineEnd)
-  const isBlockOpen = beside.lastIndexOf('/*') > beside.lastIndexOf('*/')
-  if (isBlockOpen && !beside.includes('//')) {
+  const beside = text.slice(after, lineEnd).replaceAll(commentOnLine, '')
+  if (beside.includes('/*')) {
     return after
   }
   return lineEnd
@@ -61,14 +63,14 @@ function findLinePosition(
 
 function addLine(
   text: string,
-  lastEnd: number,
+  previousEnd: number,
   { line, lineEnd }: Readonly<{ line: string; lineEnd: number }>
 ): string {
-  const comma = findTextMark(text, lastEnd, textMark.comma)
+  const comma = findTextMark(text, previousEnd, textMark.comma)
   if (comma === undefined) {
-    const position = findLinePosition(text, lastEnd, lineEnd)
+    const position = findLinePosition(text, previousEnd, lineEnd)
     const added = insertText(text, position, line)
-    return insertText(added, lastEnd, textMark.comma)
+    return insertText(added, previousEnd, textMark.comma)
   }
   return insertText(
     text,
@@ -77,31 +79,60 @@ function addLine(
   )
 }
 
-function addAfterLast(
+function readNextStart(parent: SettingsNode, { offset }: SettingsNode): number {
+  const next = parent.children?.find((child) => child.offset > offset)
+  return next?.offset ?? readNodeEnd(parent)
+}
+
+function addAfter(
   addition: PropertyAddition,
-  last: SettingsNode,
+  previous: SettingsNode,
   layout: TextLayout
 ): string {
   const { parent, text } = addition
-  const indent = readIndent(text, last.offset)
+  const indent = readIndent(text, previous.offset)
   const property = writeProperty(addition, indent, layout)
-  const lastEnd = readNodeEnd(last)
-  const comma = findTextMark(text, lastEnd, textMark.comma) ?? lastEnd - 1
+  const end = readNodeEnd(previous)
+  const comma = findTextMark(text, end, textMark.comma) ?? end - 1
   const lineEnd = findLineBreak(text, comma + 1)?.start ?? text.length
-  if (lineEnd >= readNodeEnd(parent)) {
-    return insertText(text, lastEnd, `, ${property}`)
+  if (lineEnd >= readNextStart(parent, previous)) {
+    return insertText(text, end, `, ${property}`)
   }
-  return addLine(text, lastEnd, {
+  return addLine(text, end, {
     line: layout.eol + indent + property,
     lineEnd,
   })
 }
 
+function addFirst(
+  addition: PropertyAddition,
+  { offset }: SettingsNode,
+  layout: TextLayout
+): string {
+  const { parent, text } = addition
+  const indent = readIndent(text, offset)
+  const property = writeProperty(addition, indent, layout) + textMark.comma
+  const start = parent.offset + 1
+  const lineEnd = findLineBreak(text, start)?.start ?? text.length
+  if (lineEnd >= offset) {
+    return insertText(text, offset, `${property} `)
+  }
+  return insertText(
+    text,
+    findLinePosition(text, start, lineEnd),
+    layout.eol + indent + property
+  )
+}
+
 export function addProperty(addition: PropertyAddition): string {
   const layout = readLayout(addition.text)
-  const last = addition.parent.children?.at(-1)
-  if (last === undefined) {
+  const { parent, previous } = addition
+  const first = parent.children?.at(0)
+  if (first === undefined) {
     return addToEmpty(addition, layout)
   }
-  return addAfterLast(addition, last, layout)
+  if (previous === undefined) {
+    return addFirst(addition, first, layout)
+  }
+  return addAfter(addition, previous, layout)
 }

@@ -5,6 +5,7 @@ import type { ColorEdit } from './change.ts'
 import type { SettingsNode } from './settingsText/node.ts'
 import { readNodeEnd } from './settingsText/node/end/read.ts'
 import { parseSettingsNode } from './settingsText/node/parse.ts'
+import { findPropertyNodeBefore } from './settingsText/node/property/before/find.ts'
 import { findPropertyNode } from './settingsText/node/property/find.ts'
 import { addProperty } from './settingsText/property/add.ts'
 import { removeProperty } from './settingsText/property/remove.ts'
@@ -61,6 +62,7 @@ function setValue(text: string, target: SettingsValue): string {
     return addProperty({
       key: first,
       parent: node,
+      previous: node.children?.at(-1),
       text,
       value: nestValue(rest, target),
     })
@@ -68,7 +70,8 @@ function setValue(text: string, target: SettingsValue): string {
   const { key, value } = target
   const old = findPropertyNode(node, key)?.children?.at(1)
   if (old === undefined) {
-    return addProperty({ key, parent: node, text, value })
+    const previous = findPropertyNodeBefore(node, key)
+    return addProperty({ key, parent: node, previous, text, value })
   }
   return spliceText(
     text,

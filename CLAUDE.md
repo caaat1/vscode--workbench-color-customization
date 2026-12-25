@@ -73,6 +73,7 @@ The code carries no comments. What the code can't show on its own:
 A save edits the settings file's text, one color at a time (`colorData/settingsText.ts`), and never goes through `getConfiguration().update()`, which rewrites the whole `workbench.colorCustomizations` object and drops its comments. `jsonc-parser` only locates the nodes: its own `modify` deletes a neighbour's comment when a property is removed and moves the last one's comment onto a property that is added.
 
 - Only what the user changed is written (`colorData/change.ts` compares the panel's colors before and after the edit), so a color that comes from User settings, or was typed into the file since the panel opened, stays as it is.
+- A new color goes to its alphabetical place, the order lint asks of the file's keys; colors already there are never moved.
 - Every comment stays, a removed color's own included.
 - A file with unsaved changes in an editor, or one that is not valid JSON, is refused with a message and left untouched.
 - A single-folder workspace holding a TypeScript palette at hwb-workbench's `palettePath` opens read-only: `npx hwb-workbench write` generates its `settings.json`, so an edit there would be overwritten. The page disables its controls (`data-read-only`), and `saveLiveColorData` refuses as well, for a palette that appears while the panel is open. A palette kept elsewhere (`--palette=<file>`) is not detected.

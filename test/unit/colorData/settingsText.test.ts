@@ -41,6 +41,57 @@ await test('writeColorEdits: a new color goes below the last one and its comment
   )
 })
 
+await test('writeColorEdits: a new color goes to its alphabetical place', () => {
+  assert.equal(
+    write(COMMENTED, { key: 'aa', value: '3' }),
+    COMMENTED.replace('// beside a\n', '// beside a\n    "aa": "3",\n')
+  )
+  assert.equal(
+    write(COMMENTED, { key: 'A', value: '3' }),
+    COMMENTED.replace('"colors": {\n', '"colors": {\n    "A": "3",\n')
+  )
+})
+
+await test('writeColorEdits: a new first color leaves the comment beside the brace', () => {
+  const text = '{\n  "colors": { // mine\n    "b": "2"\n  }\n}\n'
+  assert.equal(
+    write(text, { key: 'a', value: '1' }),
+    text.replace('// mine\n', '// mine\n    "a": "1",\n')
+  )
+})
+
+await test('writeColorEdits: colors sharing a line are joined on it in order', () => {
+  const text = '{ "colors": { "b": "2", "d": "4" } }'
+  const added = '{ "colors": { "a": "1", "b": "2", "c": "3", "d": "4" } }'
+  assert.equal(
+    write(text, { key: 'c', value: '3' }, { key: 'a', value: '1' }),
+    added
+  )
+  assert.equal(
+    write('{\n  "colors": {\n    "a": "1", "c": "3"\n  }\n}\n', {
+      key: 'b',
+      value: '2',
+    }),
+    '{\n  "colors": {\n    "a": "1", "b": "2", "c": "3"\n  }\n}\n'
+  )
+})
+
+await test('writeColorEdits: colors out of order stay where they are', () => {
+  const text =
+    '{\n  "colors": {\n    "z": "9",\n    "a": "1",\n    "c": "3"\n  }\n}\n'
+  assert.equal(
+    write(text, { key: 'b', value: '2' }),
+    text.replace('"a": "1",\n', '"a": "1",\n    "b": "2",\n')
+  )
+})
+
+await test('writeColorEdits: a missing block goes last, its settings untouched', () => {
+  assert.equal(
+    write('{\n  "z": 1\n}\n', { key: 'a', value: '1' }),
+    '{\n  "z": 1,\n  "colors": {\n    "a": "1"\n  }\n}\n'
+  )
+})
+
 await test('writeColorEdits: a removed first color leaves every comment', () => {
   assert.equal(
     write(COMMENTED, { key: 'a', value: undefined }),
@@ -118,6 +169,16 @@ await test('writeColorEdits: a comment running over the line is not split', () =
       value: '2',
     }),
     '{\n  "colors": {\n    "a": "1",\n    "b": "2" /* one\n    two */\n  }\n}\n'
+  )
+})
+
+await test('writeColorEdits: a web address does not hide an open comment', () => {
+  assert.equal(
+    write('{\n  "colors": {\n    "a": "1" /* http://b\n    c */\n  }\n}\n', {
+      key: 'b',
+      value: '2',
+    }),
+    '{\n  "colors": {\n    "a": "1",\n    "b": "2" /* http://b\n    c */\n  }\n}\n'
   )
 })
 
