@@ -21,6 +21,7 @@ color/registry/probe/**
 esbuild.js
 eslint.config.mjs
 eslint.config/**
+mockup/**
 node_modules/**
 out/**/*.map
 out/**/*.tsbuildinfo*
