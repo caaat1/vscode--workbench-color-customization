@@ -54,7 +54,7 @@
     }
   },
   "dependencies": {
-    "@fibber/hwb-workbench": "github:caaat1/npm--workbench-color-customizations--hwb#v0.3.1",
+    "@fibber/hwb-workbench": "github:caaat1/npm--workbench-color-customizations--hwb#v0.4.0",
     "jsonc-parser": "^3.3.1"
   },
   "description": "GUI for editing VS Code's workbench.colorCustomizations.",
