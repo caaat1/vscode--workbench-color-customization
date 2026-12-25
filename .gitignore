@@ -33,7 +33,6 @@ package-lock.json
 .workbench-color-customization-backup/
 /build/
 /coverage/
-/dist/
 /out/
 
 # ===== DATABASE & GENERATED =====

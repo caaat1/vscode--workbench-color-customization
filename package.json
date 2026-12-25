@@ -115,7 +115,6 @@
   "scripts": {
     "compile": "node esbuild.js",
     "compile:production": "node esbuild.js --production",
-    "dist:clean": "rimraf --glob \"dist/vsix/*.vsix\"",
     "format:check": "prettier --check .",
     "format:write": "prettier --write .",
     "lint": "eslint --cache --format=stylish --cache-location .eslintcache --no-warn-ignored --max-warnings 0",
@@ -132,7 +131,7 @@
     "lint:test": "npm run lint -- ./test",
     "lint:test:fix": "npm run lint:test -- --fix",
     "out:clean": "rimraf out",
-    "package": "npm run dist:clean && node tool/prepare-dist.mjs && vsce package --out dist/vsix/",
+    "package": "node tool/vsix/write/script.ts",
     "package:bump": "npm version patch --no-git-tag-version && npm run package",
     "prepare": "husky",
     "probe:merge": "node tool/merge-registry-probe.mjs",
