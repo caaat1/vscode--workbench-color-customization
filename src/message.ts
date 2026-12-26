@@ -50,7 +50,7 @@ const message = {
       `Failed to load color branches: ${reason}`,
     paletteSource: (palette: string): string =>
       `This workspace's colors are written from ${palette}. ` +
-      'Edit that file, then run "npx hwb-workbench write".',
+      'Edit that file, then run "hwb-workbench write".',
     removeFailed: (reason: string): string =>
       `Failed to remove color: ${reason}`,
     saveFailed: (reason: string): string => `Failed to save color: ${reason}`,
@@ -161,7 +161,7 @@ const message = {
   warning: {
     paletteReadOnly: (palette: string): string =>
       `Read-only: this workspace's colors are written from ${palette}. ` +
-      'Edit that file, then run "npx hwb-workbench write".',
+      'Edit that file, then run "hwb-workbench write".',
     userOnly:
       'workbench.colorCustomizations is currently only set in your User ' +
       'settings. Editing here creates a new Workspace-scope override on top ' +

@@ -14,7 +14,7 @@ tmp/
 
 # ===== DEPENDENCIES & LOCKFILE =====
 node_modules/
-# House convention: lockfile not committed (OneDrive-synced solo repos;
+# House convention: lockfile not committed (solo repos;
 # revisit if the project gains consumers or CI).
 pnpm-lock.yaml
 

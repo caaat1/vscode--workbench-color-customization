@@ -2,20 +2,20 @@
 
 ## files · entries · lines · bytes
 
-| unit                           | with tests |    trend | without tests |    trend |
-| ------------------------------ | ---------: | -------: | ------------: | -------: |
-| byte                           |    126,802 | +1,495 ▲ |       126,802 | +1,495 ▲ |
-| byte allocated (nominal 4 KiB) |    528,384 | +8,192 ▲ |       528,384 | +8,192 ▲ |
-| line                           |      4,554 |    +46 ▲ |         4,554 |    +46 ▲ |
-| file                           |        126 |     +1 ▲ |           126 |     +1 ▲ |
-| entry                          |        195 |     +2 ▲ |           195 |     +2 ▲ |
+| unit                           | with tests | trend | without tests | trend |
+| ------------------------------ | ---------: | ----: | ------------: | ----: |
+| byte                           |    126,794 |  −8 ▼ |       126,794 |  −8 ▼ |
+| byte allocated (nominal 4 KiB) |    528,384 |       |       528,384 |       |
+| line                           |      4,554 |       |         4,554 |       |
+| file                           |        126 |       |           126 |       |
+| entry                          |        195 |       |           195 |       |
 
 ## bytes / file
 
 | ratio        | with tests | trend | without tests | trend |
 | ------------ | ---------: | ----: | ------------: | ----: |
-| byte / file  |      1,006 |  +4 ▲ |         1,006 |  +4 ▲ |
-| byte / entry |        650 |  +1 ▲ |           650 |  +1 ▲ |
+| byte / file  |      1,006 |       |         1,006 |       |
+| byte / entry |        650 |       |           650 |       |
 
 ## lines / file
 
